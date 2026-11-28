@@ -2,6 +2,7 @@ export type BookingGroup = "current" | "upcoming" | "past";
 
 const ON_STAGE = new Set([
   "arrived",
+  "arrival_confirmed",
   "performing",
   "finished",
   "venue_verified",

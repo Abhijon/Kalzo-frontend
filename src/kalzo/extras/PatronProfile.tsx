@@ -358,8 +358,8 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                                 className="kl-code-alert"
                               >
                                 {x.workflow_stage === "arrived"
-                                  ? "Your artist has arrived · tap to see your arrival code"
-                                  : "Show finished · tap to see your closing code"}
+                                  ? "Your artist has arrived · tap to share your arrival OTP"
+                                  : "Show finished · tap to share your closing OTP"}
                               </Link>
                             )}
                           </div>

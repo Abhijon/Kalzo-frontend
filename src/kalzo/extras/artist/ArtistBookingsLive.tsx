@@ -8,6 +8,7 @@ import {
   Clock3,
   ListFilter,
   MailOpen,
+  MapPin,
   Play,
   XCircle,
 } from "lucide-react";
@@ -44,7 +45,16 @@ type Pagination = {
 };
 
 const PAGE_SIZE = 10;
-const PREFERRED_STATUSES = ["pending", "accepted", "rejected", "job_started", "completed"];
+const PREFERRED_STATUSES = [
+  "pending",
+  "accepted",
+  "arrived",
+  "arrival_confirmed",
+  "performing",
+  "finished",
+  "completed",
+  "rejected",
+];
 const FALLBACK_STATUSES = PREFERRED_STATUSES;
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
@@ -66,7 +76,11 @@ function statusIcon(status: string): ReactNode {
   if (status === "pending") return <Clock3 className="ka-filter-status-icon" size={16} />;
   if (status === "accepted") return <CheckCircle2 className="ka-filter-status-icon is-accepted" size={16} />;
   if (status === "rejected") return <XCircle className="ka-filter-status-icon is-rejected" size={16} />;
-  if (status === "job_started") return <Play className="ka-filter-status-icon" size={16} />;
+  if (status === "arrived" || status === "arrival_confirmed")
+    return <MapPin className="ka-filter-status-icon" size={16} />;
+  if (status === "performing" || status === "job_started")
+    return <Play className="ka-filter-status-icon" size={16} />;
+  if (status === "finished") return <Clock3 className="ka-filter-status-icon" size={16} />;
   if (status === "completed") return <CheckCircle2 className="ka-filter-status-icon" size={16} />;
   return <Circle className="ka-filter-status-icon" size={16} />;
 }

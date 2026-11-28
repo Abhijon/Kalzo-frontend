@@ -472,7 +472,7 @@ const storageAdapter = {
 /** Direct-to-S3 artist media (presigned single or multipart). */
 const mediaApi = {
   startUpload: (body: {
-    purpose: "photo" | "artPhoto" | "faceVideo" | "reel";
+    purpose: "photo" | "artPhoto" | "faceVideo" | "reel" | "venueVideo";
     contentType: string;
     fileSize: number;
     fileName?: string;
@@ -670,11 +670,32 @@ export const api = {
       limit?: number;
       status?: string;
     }) => req(`${API_V1}/artist/bookings`, { params }),
-    /** Artist status: accepted | rejected | job_started | completed */
+    /** Artist status: accepted | rejected | arrived | finished */
     updateStatus: (id: string, status: string) =>
       req(`${API_V1}/artist/bookings/${encodeURIComponent(id)}/status`, {
         method: "PATCH",
         body: { status },
+      }),
+    /** Patron — current-stage OTP digits */
+    codes: (id: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/codes`),
+    /** Artist — verify patron arrival OTP */
+    verifyArrival: (id: string, code: string) =>
+      req(`${API_V1}/artist/bookings/${encodeURIComponent(id)}/arrival/verify`, {
+        method: "POST",
+        body: { code },
+      }),
+    /** Artist — submit venue check-in video path after S3 upload */
+    submitVenueVideo: (id: string, path: string) =>
+      req(`${API_V1}/artist/bookings/${encodeURIComponent(id)}/venue-video`, {
+        method: "POST",
+        body: { path },
+      }),
+    /** Artist — verify patron closing OTP */
+    verifyClosing: (id: string, code: string) =>
+      req(`${API_V1}/artist/bookings/${encodeURIComponent(id)}/closing/verify`, {
+        method: "POST",
+        body: { code },
       }),
   },
 

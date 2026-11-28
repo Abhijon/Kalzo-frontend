@@ -273,8 +273,8 @@ function BookingCard({
               </h3>
               <p>
                 {s === "arrived"
-                  ? "Get the four-digit arrival OTP from the patron's booking screen."
-                  : "Once your performance is done, get the four-digit closing OTP from the patron."}
+                  ? "Get the six-digit arrival OTP from the patron's booking screen."
+                  : "Once your performance is done, get the six-digit closing OTP from the patron."}
               </p>
               <div className="kl-actions">
                 <input
@@ -282,7 +282,7 @@ function BookingCard({
                   aria-label="Patron OTP"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={4}
+                  maxLength={6}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="••••"

@@ -1,6 +1,6 @@
 import { api, unwrapData } from "@/lib/api";
 
-export type UploadPurpose = "photo" | "artPhoto" | "faceVideo" | "reel";
+export type UploadPurpose = "photo" | "artPhoto" | "faceVideo" | "reel" | "venueVideo";
 
 type StartSingle = {
   mode: "single";

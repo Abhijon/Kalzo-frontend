@@ -4,7 +4,11 @@ import { CalendarDays, Info, MapPin, NotebookPen, Users } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
 import flourishTop from "@/assets/invitation-flourish-top.png.asset.json";
 import flourishBottom from "@/assets/invitation-flourish-bottom.png.asset.json";
+import { BookingCodeCard } from "./BookingCodeCard";
+import { BookingFlowStepper } from "./BookingFlowStepper";
+import { statusDisplayLabel } from "./bookingFlowSteps";
 import "./artist/invitation-card.css";
+import "./booking-flow.css";
 
 const FLOURISH_TOP = `https://kalzo.in${flourishTop.url}`;
 const FLOURISH_BOTTOM = `https://kalzo.in${flourishBottom.url}`;
@@ -27,6 +31,11 @@ export type BookingDto = {
   amountInr: number;
   status: string;
   paymentStatus: string;
+  codeReveal?: "none" | "arrival" | "closing";
+  arrivalCode?: string | null;
+  closingCode?: string | null;
+  payoutStatus?: string;
+  hasVenueVideo?: boolean;
   review: BookingReview | null;
   artist?: { stageName?: string | null; photoUrl?: string | null };
   customer?: {
@@ -52,6 +61,12 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
     amountInr: Number(raw.amountInr ?? raw.amount_inr ?? 0),
     status: String(raw.status ?? "pending"),
     paymentStatus: String(raw.paymentStatus ?? raw.payment_status ?? "unpaid").toLowerCase(),
+    codeReveal:
+      raw.codeReveal === "arrival" || raw.codeReveal === "closing" ? raw.codeReveal : "none",
+    arrivalCode: raw.arrivalCode ?? raw.arrival_code ?? null,
+    closingCode: raw.closingCode ?? raw.closing_code ?? null,
+    payoutStatus: raw.payoutStatus ?? raw.payout_status ?? "not_applicable",
+    hasVenueVideo: Boolean(raw.hasVenueVideo ?? raw.has_venue_video),
     review: raw.review
       ? {
           id: String(raw.review.id ?? ""),
@@ -83,18 +98,26 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
 const PATRON_NOTES: Record<string, string> = {
   payment_pending: "Payment is pending. Complete payment to send this invitation to the artist.",
   pending: "Waiting for the artist to accept your request.",
-  accepted: "Your artist accepted. They will mark the job as started on the day.",
+  accepted: "Your artist accepted. On the day, they will confirm arrival and ask for your OTP.",
   rejected: "This booking was rejected by the artist.",
-  job_started: "The performance is underway.",
+  arrived: "Your artist has arrived. Share the arrival OTP below so they can check in.",
+  arrival_confirmed: "Arrival confirmed. The artist is recording a short venue check-in video.",
+  performing: "The performance is underway. Keep this screen ready for the closing OTP.",
+  job_started: "The performance is underway. Keep this screen ready for the closing OTP.",
+  finished: "The show has ended. Share the closing OTP below to confirm completion.",
   completed: "Show complete. Thank you for booking with Kalzo!",
 };
 
 const ARTIST_NOTES: Record<string, string> = {
   pending: "A patron has requested this booking. Review the details, then accept or reject.",
-  accepted: "You accepted this booking. Mark job started on the day of the event.",
+  accepted: "You accepted. On the day, mark arrival only when you are at the venue.",
   rejected: "You rejected this booking request.",
-  job_started: "The performance is underway.",
-  completed: "This booking is complete.",
+  arrived: "Ask the patron for the arrival OTP, then record your venue check-in.",
+  arrival_confirmed: "Arrival OTP confirmed. Record the live venue check-in video next.",
+  performing: "Venue proof saved. When the show ends, mark finished and collect the closing OTP.",
+  job_started: "Venue proof saved. When the show ends, mark finished and collect the closing OTP.",
+  finished: "Ask the patron for the closing OTP to complete the booking.",
+  completed: "Closing OTP confirmed. Payment awaits admin release.",
 };
 
 export function formatBookingDate(raw: string) {
@@ -110,7 +133,7 @@ export function formatBookingDate(raw: string) {
 }
 
 function statusLabel(status: string) {
-  return status.replace(/_/g, " ");
+  return statusDisplayLabel(status);
 }
 
 function patronBadge(b: BookingDto) {
@@ -222,7 +245,16 @@ export function BookingDetailView({
         </div>
       </header>
 
+      <BookingFlowStepper status={b.status} paymentStatus={b.paymentStatus} />
+
       <p className="kb-detail-lead">{notes[leadKey] ?? "This booking is in progress."}</p>
+
+      {audience === "patron" && paid && b.codeReveal === "arrival" && b.arrivalCode ? (
+        <BookingCodeCard kind="arrival" code={b.arrivalCode} />
+      ) : null}
+      {audience === "patron" && paid && b.codeReveal === "closing" && b.closingCode ? (
+        <BookingCodeCard kind="closing" code={b.closingCode} />
+      ) : null}
 
       <dl className="kb-detail-facts">
         <div>

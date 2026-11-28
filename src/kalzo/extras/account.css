@@ -1206,18 +1206,19 @@
 .kl-codecard-digits {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0 0 14px
 }
 
 .kl-codecard-digits span {
-  width: 62px;
-  height: 76px;
+  width: 48px;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: Newsreader, serif;
-  font-size: 48px;
+  font-size: 36px;
   font-weight: 700;
   color: #1F3B2D;
   background: #F6EEDD;
@@ -1319,13 +1320,13 @@
 
 @media(max-width:420px) {
   .kl-codecard-digits {
-    gap: 7px
+    gap: 5px
   }
 
   .kl-codecard-digits span {
-    width: 52px;
-    height: 64px;
-    font-size: 40px
+    width: 40px;
+    height: 52px;
+    font-size: 28px
   }
 }
 
@@ -1571,10 +1572,19 @@
 }
 
 .kb-status-accepted,
+.kb-status-arrival_confirmed,
+.kb-status-performing,
 .kb-status-job_started {
   border-color: rgba(47, 107, 66, .4);
   color: #1f5b32;
   background: rgba(47, 107, 66, .1)
+}
+
+.kb-status-arrived,
+.kb-status-finished {
+  border-color: rgba(185, 138, 74, .55);
+  color: #7a5520;
+  background: rgba(227, 194, 122, .22)
 }
 
 .kb-status-completed {
