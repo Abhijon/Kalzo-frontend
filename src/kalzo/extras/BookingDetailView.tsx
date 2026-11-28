@@ -303,8 +303,6 @@ export function BookingDetailView({
     </article>
   );
 
-  if (audience !== "artist") return detail;
-
   return (
     <div className="ki-invite ki-invite-full">
       <div className="ki-invite-roller ki-invite-roller-top" aria-hidden="true" />

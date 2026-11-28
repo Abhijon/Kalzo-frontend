@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BookingDetailView, useBookingById } from "@/kalzo/extras/BookingDetailView";
 import { ACCEPT_MESSAGE, REJECT_WARNING } from "@/kalzo/extras/artist/rules";
+import { VintageNotice } from "@/kalzo/extras/artist/VintageNotice";
 import { api } from "@/lib/api";
 import { kalzoHead } from "@/lib/routeHead";
 
@@ -16,9 +17,10 @@ function ArtistBookingReview() {
   const { bookingId } = Route.useParams();
   const { b, err, loading, reload, setErr } = useBookingById(bookingId);
   const [busy, setBusy] = useState(false);
+  const [acceptNotice, setAcceptNotice] = useState("");
+  const [rejectOpen, setRejectOpen] = useState(false);
 
   const setStatus = async (status: string) => {
-    if (status === "rejected" && !window.confirm(REJECT_WARNING)) return;
     setBusy(true);
     setErr("");
     const res = await api.bookings.updateStatus(bookingId, status);
@@ -28,7 +30,7 @@ function ArtistBookingReview() {
       return;
     }
     if (status === "accepted") {
-      window.alert(ACCEPT_MESSAGE(b?.amountInr ?? 0));
+      setAcceptNotice(ACCEPT_MESSAGE(b?.amountInr ?? 0));
     }
     await reload();
   };
@@ -81,7 +83,7 @@ function ArtistBookingReview() {
                   variant="outline"
                   className="ki-invite-reject"
                   disabled={busy}
-                  onClick={() => void setStatus("rejected")}
+                  onClick={() => setRejectOpen(true)}
                 >
                   Reject
                 </Button>
@@ -99,6 +101,33 @@ function ArtistBookingReview() {
             )}
           </div>
         }
+      />
+
+      <VintageNotice
+        open={!!acceptNotice}
+        onOpenChange={(open) => {
+          if (!open) setAcceptNotice("");
+        }}
+        tone="success"
+        kicker="Invitation accepted"
+        title="Congratulations"
+        description={acceptNotice}
+        confirmLabel="Understood"
+      />
+
+      <VintageNotice
+        open={rejectOpen}
+        onOpenChange={setRejectOpen}
+        tone="warn"
+        kicker="Please confirm"
+        title="Reject this invitation?"
+        description={REJECT_WARNING}
+        cancelLabel="Keep invitation"
+        confirmLabel="Reject invitation"
+        onConfirm={() => {
+          setRejectOpen(false);
+          void setStatus("rejected");
+        }}
       />
     </div>
   );
