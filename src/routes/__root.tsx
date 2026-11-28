@@ -14,6 +14,7 @@ import { Headset } from "lucide-react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { JoinArtistModal } from "@/kalzo/extras/JoinArtistModal";
+import { ProfileAuthModal } from "@/kalzo/extras/ProfileEntry";
 
 function NotFoundComponent() {
   return (
@@ -134,6 +135,7 @@ function RootComponent() {
         <Headset size={26} />
       </Link>
       <JoinArtistModal />
+      <ProfileAuthModal />
     </QueryClientProvider>
   );
 }

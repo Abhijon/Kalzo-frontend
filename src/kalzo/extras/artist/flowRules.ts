@@ -1,7 +1,7 @@
 import { z } from "zod";
 export const FACE_SECONDS = 10;
 export const VENUE_SECONDS = 15;
-export const patronCodeSchema = z.string().regex(/^\d{4}$/, "Enter the four-digit code from the patron.");
+export const patronCodeSchema = z.string().regex(/^\d{6}$/, "Enter the six-digit code from the patron.");
 export const cityRateSchema = z.object({
   rate: z.number().int().min(1).max(100000),
   travel: z.enum(["included", "separate", "not_needed"]),

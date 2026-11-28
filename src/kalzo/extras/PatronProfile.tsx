@@ -12,6 +12,7 @@ import { ConversationList } from "./conversations/Conversations";
 import { FavouriteSalon } from "./patron/FavouriteSalon";
 import { VintageFilterSelect } from "./VintageFilterSelect";
 import "./vintage-dropdowns.css";
+import "./artist/invitation-card.css";
 
 export function PatronProfile({ initialTab }: { initialTab?: string | undefined } = {}) {
   const [d, setD] = useState<{ profile?: any; favorites?: any[]; reviews?: any[] } | null>(null),
@@ -325,53 +326,67 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
               </>
             )}
             <div className="kb-list" key={tab + group}>
-              <ul className="kb-row-list">
-                {list.map((x) => (
-                  <li key={x.id} className="kb-row-card">
-                    <div className="kb-row-main">
-                      <div className="kb-row-top">
-                        <strong>{x.artist_name}</strong>
-                        <span
-                          className={`kb-detail-status kb-status-${(x as { display_status?: string }).display_status ?? x.workflow_stage}`}
-                        >
-                          {(x as { display_status_label?: string }).display_status_label ??
-                            String(x.workflow_stage).replaceAll("_", " ")}
-                        </span>
+              <ul className="ki-invite-list">
+                {list.map((x) => {
+                  const statusKey =
+                    (x as { display_status?: string }).display_status ?? x.workflow_stage;
+                  const statusLabel =
+                    (x as { display_status_label?: string }).display_status_label ??
+                    String(x.workflow_stage).replaceAll("_", " ");
+                  const dateBits = [x.slot, x.event_date].filter(Boolean).join(" · ");
+                  return (
+                    <li key={x.id} className="ki-invite ki-invite-half ki-invite-listed">
+                      <div className="ki-invite-roller ki-invite-roller-top" aria-hidden="true" />
+                      <div className="ki-invite-shell ki-invite-paper">
+                        <span className="ki-invite-ornament" aria-hidden="true" />
+                        <div className="ki-invite-body">
+                          <div className="ki-invite-copy">
+                            <p className="ki-invite-eyebrow">Booking invitation</p>
+                            <h3 className="ki-invite-name">{x.artist_name}</h3>
+                            <span className={`ki-invite-status kb-status-${statusKey}`}>
+                              {statusLabel}
+                            </span>
+                            {dateBits ? <p className="ki-invite-meta">{dateBits}</p> : null}
+                            {x.address ? <p className="ki-invite-venue">{x.address}</p> : null}
+                            <p className="ki-invite-amount">
+                              ₹{Number(x.amount_inr || 0).toLocaleString("en-IN")}
+                            </p>
+                            {(x.workflow_stage === "arrived" || x.workflow_stage === "finished") && (
+                              <Link
+                                to="/bookings/$bookingId"
+                                params={{ bookingId: x.id }}
+                                className="kl-code-alert"
+                              >
+                                {x.workflow_stage === "arrived"
+                                  ? "Your artist has arrived · tap to share your arrival OTP"
+                                  : "Show finished · tap to share your closing OTP"}
+                              </Link>
+                            )}
+                          </div>
+                          <Link
+                            to="/bookings/$bookingId"
+                            params={{ bookingId: x.id }}
+                            className="ki-invite-open"
+                            aria-label={`Open invitation for ${x.artist_name}`}
+                          >
+                            <i className="ki-invite-cord" aria-hidden="true" />
+                            <span className="ki-invite-wax" aria-hidden="true">
+                              K
+                            </span>
+                            <span>
+                              {statusKey === "payment_pending" && x.workflow_stage === "completed"
+                                ? "Rate now"
+                                : (x as { has_review?: boolean }).has_review
+                                  ? "View review"
+                                  : "Open"}
+                            </span>
+                          </Link>
+                        </div>
                       </div>
-                      <p className="kb-row-meta">
-                        {[x.slot, x.event_date, x.address].filter(Boolean).join(" · ")}
-                      </p>
-                      <p className="kb-row-amount">
-                        ₹{Number(x.amount_inr || 0).toLocaleString("en-IN")}
-                      </p>
-                      {(x.workflow_stage === "arrived" || x.workflow_stage === "finished") && (
-                        <Link
-                          to="/bookings/$bookingId"
-                          params={{ bookingId: x.id }}
-                          className="kl-code-alert"
-                        >
-                          {x.workflow_stage === "arrived"
-                            ? "Your artist has arrived · tap to see your arrival code"
-                            : "Show finished · tap to see your closing code"}
-                        </Link>
-                      )}
-                    </div>
-                    <div className="kb-row-action">
-                      <Link
-                        to="/bookings/$bookingId"
-                        params={{ bookingId: x.id }}
-                        className="kb-row-review"
-                      >
-                        {(x as { display_status?: string }).display_status === "payment_pending" &&
-                        x.workflow_stage === "completed"
-                          ? "Rate now"
-                          : (x as { has_review?: boolean }).has_review
-                            ? "View review"
-                            : "Open"}
-                      </Link>
-                    </div>
-                  </li>
-                ))}
+                      <div className="ki-invite-roller ki-invite-roller-bot" aria-hidden="true" />
+                    </li>
+                  );
+                })}
               </ul>
               {!list.length && (
                 <div className="kb-empty">

@@ -72,7 +72,7 @@ export const bookingStep = createServerFn({ method: "POST" })
         code: z.string().max(6).default(""),
         video: z.string().max(500).default(""),
       })
-      .refine((v) => !["arrival_code", "closing_code"].includes(v.action) || patronCodeSchema.safeParse(v.code).success, "Enter the four-digit code from the patron.")
+      .refine((v) => !["arrival_code", "closing_code"].includes(v.action) || patronCodeSchema.safeParse(v.code).success, "Enter the six-digit code from the patron.")
       .parse(v),
   )
   .handler(async ({ data, context }) => {

@@ -19,12 +19,13 @@
     );
 }
 
-/* Shared content panel */
+/* Shared content panel — above kx-modal (80) / JoinArtist (150) / profile popover (120) */
 .kv-dropdown-content,
 .ka-filter-menu,
 .ka-city-search,
 .kp-select-menu {
   position: relative;
+  z-index: 200 !important;
   box-sizing: border-box;
   width: max-content;
   max-width: min(22rem, calc(100vw - 24px)) !important;

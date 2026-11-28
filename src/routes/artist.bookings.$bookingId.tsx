@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { BookingDetailView, useBookingById } from "@/kalzo/extras/BookingDetailView";
+import { ArtistBookingStage } from "@/kalzo/extras/artist/ArtistBookingStage";
 import { ACCEPT_MESSAGE, REJECT_WARNING } from "@/kalzo/extras/artist/rules";
+import { VintageNotice } from "@/kalzo/extras/artist/VintageNotice";
 import { api } from "@/lib/api";
 import { kalzoHead } from "@/lib/routeHead";
 
@@ -16,22 +17,8 @@ function ArtistBookingReview() {
   const { bookingId } = Route.useParams();
   const { b, err, loading, reload, setErr } = useBookingById(bookingId);
   const [busy, setBusy] = useState(false);
-
-  const setStatus = async (status: string) => {
-    if (status === "rejected" && !window.confirm(REJECT_WARNING)) return;
-    setBusy(true);
-    setErr("");
-    const res = await api.bookings.updateStatus(bookingId, status);
-    setBusy(false);
-    if (res.error) {
-      setErr(res.error.message);
-      return;
-    }
-    if (status === "accepted") {
-      window.alert(ACCEPT_MESSAGE(b?.amountInr ?? 0));
-    }
-    await reload();
-  };
+  const [acceptNotice, setAcceptNotice] = useState("");
+  const [rejectOpen, setRejectOpen] = useState(false);
 
   if (err && !b) {
     return (
@@ -44,8 +31,6 @@ function ArtistBookingReview() {
   if (loading || !b) {
     return <p className="kl-note">Loading booking…</p>;
   }
-
-  const pending = b.status === "pending";
 
   return (
     <div className="kl-narrow">
@@ -67,38 +52,50 @@ function ArtistBookingReview() {
         audience="artist"
         foot={null}
         actions={
-          <div className="kb-detail-actions ki-invite-actions">
-            {pending && (
-              <>
-                <Button
-                  className="ki-invite-accept"
-                  disabled={busy}
-                  onClick={() => void setStatus("accepted")}
-                >
-                  Accept invitation
-                </Button>
-                <Button
-                  variant="outline"
-                  className="ki-invite-reject"
-                  disabled={busy}
-                  onClick={() => void setStatus("rejected")}
-                >
-                  Reject
-                </Button>
-              </>
-            )}
-            {!pending && b.status === "accepted" && (
-              <Button disabled={busy} onClick={() => void setStatus("job_started")}>
-                Job started
-              </Button>
-            )}
-            {!pending && b.status === "job_started" && (
-              <Button disabled={busy} onClick={() => void setStatus("completed")}>
-                Mark completed
-              </Button>
-            )}
-          </div>
+          <ArtistBookingStage
+            booking={b}
+            busy={busy}
+            setBusy={setBusy}
+            setErr={setErr}
+            onReload={reload}
+            onAccepted={() => setAcceptNotice(ACCEPT_MESSAGE(b.amountInr ?? 0))}
+            onRejectAsk={() => setRejectOpen(true)}
+          />
         }
+      />
+
+      <VintageNotice
+        open={!!acceptNotice}
+        onOpenChange={(open) => {
+          if (!open) setAcceptNotice("");
+        }}
+        tone="success"
+        kicker="Invitation accepted"
+        title="Congratulations"
+        description={acceptNotice}
+        confirmLabel="Understood"
+      />
+
+      <VintageNotice
+        open={rejectOpen}
+        onOpenChange={setRejectOpen}
+        tone="warn"
+        kicker="Please confirm"
+        title="Reject this invitation?"
+        description={REJECT_WARNING}
+        cancelLabel="Keep invitation"
+        confirmLabel="Reject invitation"
+        onConfirm={() => {
+          setRejectOpen(false);
+          void (async () => {
+            setBusy(true);
+            setErr("");
+            const res = await api.bookings.updateStatus(bookingId, "rejected");
+            setBusy(false);
+            if (res.error) setErr(res.error.message);
+            else await reload();
+          })();
+        }}
       />
     </div>
   );

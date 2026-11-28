@@ -14,7 +14,7 @@
 .kp-welcome .kp-grid label{font-size:17px;gap:8px;min-width:0}
 .kp-welcome .kx-input,.kp-select-trigger{width:100%;min-width:0;min-height:46px;padding:10px 12px;border-radius:6px;font:inherit}
 .kp-select-trigger{height:auto;text-align:left;white-space:normal}
-.kp-select-menu{z-index:100;font:17px Newsreader,serif}
+.kp-select-menu{z-index:200;font:17px Newsreader,serif}
 .kp-select-menu [role=option]{min-height:40px;white-space:normal}
 .kp-welcome .kp-google{width:100%;min-height:46px;margin-top:10px;background:var(--artist-paper);color:var(--artist-black-ink);font-size:16px}
 .kp-welcome .kx-small{font-size:15px;line-height:1.5}.kp-email-divider{text-align:center;margin:12px 0}

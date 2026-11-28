@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { FACE_SECONDS, VENUE_SECONDS, patronCodeSchema, normalizedCityRate, canRequestCancellation, bookingGroup, isAcceptedBooking } from "./flowRules";
 it("requires four digits for patron OTP", () => {
-  expect(patronCodeSchema.safeParse("1234").success).toBe(true);
-  expect(patronCodeSchema.safeParse("123456").success).toBe(false);
-  expect(patronCodeSchema.safeParse("123").success).toBe(false);
+  expect(patronCodeSchema.safeParse("123456").success).toBe(true);
+  expect(patronCodeSchema.safeParse("1234").success).toBe(false);
+  expect(patronCodeSchema.safeParse("12345").success).toBe(false);
 });
 it("records a ten-second face video", () => expect(FACE_SECONDS).toBe(10));
 it("keeps accepted bookings in the artist current flow until completion", () => {
