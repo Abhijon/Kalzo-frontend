@@ -8,11 +8,8 @@ let foregroundListening = false;
 let pushNavListening = false;
 let registerInFlight: Promise<string | null> | null = null;
 
+/** Website-only clients — always "web" so Android/iOS Chrome get webpush, not native FCM. */
 function detectPlatform(): "web" | "android" | "ios" {
-  if (typeof navigator === "undefined") return "web";
-  const ua = navigator.userAgent || "";
-  if (/android/i.test(ua)) return "android";
-  if (/iPad|iPhone|iPod/.test(ua)) return "ios";
   return "web";
 }
 
