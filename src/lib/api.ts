@@ -392,6 +392,10 @@ const authModule = {
   },
 
   async signOut(): Promise<{ error: any }> {
+    try {
+      const { unregisterFcmToken } = await import("@/lib/fcm");
+      await unregisterFcmToken();
+    } catch {}
     setAuthToken(null); setStoredUser(null); setStoredProfile(null);
     if (typeof localStorage !== "undefined") {
       try {
@@ -767,6 +771,15 @@ export const api = {
     /** GET /artists/:id/reviews */
     forArtist: (artistId: string, params?: { page?: number; limit?: number }) =>
       req(`${API_V1}/artists/${encodeURIComponent(artistId)}/reviews`, { params }),
+  },
+
+  devices: {
+    /** POST /devices — register FCM token */
+    register: (data: { token: string; platform?: "web" | "android" | "ios" }) =>
+      req(`${API_V1}/devices`, { method: "POST", body: data }),
+    /** DELETE /devices */
+    unregister: (token: string) =>
+      req(`${API_V1}/devices`, { method: "DELETE", body: { token } }),
   },
 
   favorites: {

@@ -13,6 +13,7 @@ import { BrandMark, HouseCounter, KalzoWord } from "./extras/BrandMark";
 import { SavedList, type SavedItem } from "./extras/SavedList";
 import { BookingRoom } from "./extras/BookingRoom";
 import { api, artistFrom, unwrapData } from "@/lib/api";
+import { registerFcmToken } from "@/lib/fcm";
 import { ArtistContact } from "./extras/ArtistContact";
 import { useState } from "react";
 import { ProfileEntry } from "./extras/ProfileEntry";
@@ -304,9 +305,15 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
   const [signed, setSigned] = useState(false);
   useEffect(() => {
     api.auth.getUser().then(({ data }) => setSigned(!!data?.user));
-    const { data } = api.auth.onAuthStateChange((_e, s) => setSigned(!!s));
+    const { data } = api.auth.onAuthStateChange((event, s) => {
+      setSigned(!!s);
+      if (event === "SIGNED_IN" && s) void registerFcmToken();
+    });
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (signed) void registerFcmToken();
+  }, [signed]);
   useEffect(() => {
     if (signed && ref.current) {
       ref.current.syncFavoritesFromApi();
