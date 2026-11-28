@@ -99,6 +99,17 @@ export function artistListFrom(payload: any): any[] {
   return [];
 }
 
+/** Extract favorites items from API payload, normalizing the embedded artist */
+export function favoritesListFrom(payload: any): Array<{ favoriteId: string; favoritedAt: string; artist: any }> {
+  const data = unwrapData(payload);
+  const items = Array.isArray(data) ? data : (data?.favorites ?? []);
+  return items.map((item: any) => ({
+    favoriteId: item.favoriteId ?? item.id ?? "",
+    favoritedAt: item.favoritedAt ?? item.createdAt ?? "",
+    artist: normalizeArtist(item.artist ?? item.artistProfile ?? item),
+  }));
+}
+
 /**
  * Extract one artist/profile from API envelopes:
  * `{ success, data: { artist } }` · `{ profile }` · or a bare artist row.
@@ -382,6 +393,16 @@ const authModule = {
 
   async signOut(): Promise<{ error: any }> {
     setAuthToken(null); setStoredUser(null); setStoredProfile(null);
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.removeItem("kalzo-saved");
+      } catch {}
+    }
+    if (typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new CustomEvent("kalzo:favorites-cleared"));
+      } catch {}
+    }
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.removeItem("kalzo_artist_profile_draft_v1");
       sessionStorage.removeItem("kalzo_digilocker_client_id");
@@ -425,6 +446,14 @@ const authModule = {
       if (payload?.user) setStoredUser(payload.user);
     }
     return { error: res.error };
+  },
+
+  getStoredUser() {
+    return getStoredUser();
+  },
+
+  getStoredProfile() {
+    return getStoredProfile();
   },
 
   onAuthStateChange(cb: (event: AuthEvent, session: { access_token: string; user: any } | null) => void) {
@@ -738,6 +767,20 @@ export const api = {
     /** GET /artists/:id/reviews */
     forArtist: (artistId: string, params?: { page?: number; limit?: number }) =>
       req(`${API_V1}/artists/${encodeURIComponent(artistId)}/reviews`, { params }),
+  },
+
+  favorites: {
+    /** List all favorited artists — GET /favorites */
+    list: () => req(`${API_V1}/favorites`),
+    /** Array of favorited artist IDs — GET /favorites/ids */
+    listIds: () => req(`${API_V1}/favorites/ids`),
+    /** Add artist to favorites — POST /favorites */
+    add: (artistId: string) =>
+      req(`${API_V1}/favorites`, { method: "POST", body: { artistId } }),
+    /** Remove artist from favorites — DELETE /favorites/:artistId */
+    remove: (artistId: string) =>
+      req(`${API_V1}/favorites/${encodeURIComponent(artistId)}`, { method: "DELETE" }),
+  },
   },
 
   admin: {

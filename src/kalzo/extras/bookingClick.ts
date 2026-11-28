@@ -1,5 +1,6 @@
-import { api, unwrapData } from "@/lib/api";
+import { api, unwrapData, getAuthToken, getStoredUser } from "@/lib/api";
 import { openRazorpayCheckout } from "./razorpay";
+import { openArtistCannotBookModal, openGuestBookingModal } from "./JoinArtistModal";
 
 export type BookRequest = {
   artist_id: string;
@@ -33,9 +34,18 @@ export function startDirectBooking() {
   const onBook = async (e: Event) => {
     const d = (e as CustomEvent<BookRequest>).detail;
     try {
-      const { data: sess } = await api.auth.getSession();
-      if (!sess?.session?.access_token) {
+      const token = getAuthToken();
+      const user = getStoredUser();
+      if (!token || !user) {
         emit("kalzo:book-failed", { reason: "Please log in again to book." });
+        openGuestBookingModal();
+        return;
+      }
+
+      const role = (user?.role as string | undefined)?.toUpperCase();
+      if (role === "ARTIST") {
+        emit("kalzo:book-failed", { reason: "Artists cannot book performers." });
+        openArtistCannotBookModal();
         return;
       }
 
