@@ -2148,3 +2148,254 @@
   gap: 10px;
   border-radius: 4px;
 }
+
+/* ==========================================================================
+   Vintage Heritage FAQs
+   ========================================================================== */
+.kl-faqs-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.kl-faqs-lead {
+  font-family: Newsreader, serif;
+  font-size: 18.5px;
+  font-style: italic;
+  color: #6B5246;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+
+.kl-faqs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.kl-faq-card {
+  box-sizing: border-box;
+  width: 100%;
+  background: rgba(247, 239, 220, 0.7);
+  border: 1px solid rgba(176, 141, 87, 0.5);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(42, 29, 24, 0.04);
+}
+
+.kl-faq-card[open] {
+  background: #F7EFDC;
+  border-color: #B08D57;
+  box-shadow: 0 4px 16px rgba(42, 29, 24, 0.08);
+}
+
+.kl-faq-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.kl-faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.kl-faq-question {
+  font-family: Newsreader, serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: #2A1D18;
+  line-height: 1.35;
+}
+
+.kl-faq-card[open] .kl-faq-question {
+  color: #1A110D;
+  font-weight: 600;
+}
+
+.kl-faq-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(176, 141, 87, 0.15);
+  color: #8A6D3B;
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.kl-faq-card[open] .kl-faq-indicator {
+  transform: rotate(180deg);
+  background: #E7A042;
+  color: #2A1D18;
+}
+
+.kl-faq-answer {
+  padding: 0 22px 20px;
+  border-top: 1px dashed rgba(176, 141, 87, 0.35);
+  margin-top: -2px;
+  padding-top: 16px;
+}
+
+.kl-faq-answer p {
+  font-family: Newsreader, serif;
+  font-size: 16.5px;
+  color: #5C4028;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Vintage Concierge & Assistance Callout */
+.kl-faq-concierge {
+  margin-top: 24px;
+  padding: 28px 24px;
+  background: #F7EFDC;
+  border: 1px solid #B08D57;
+  outline: 1px solid #B08D57;
+  outline-offset: -6px;
+  border-radius: 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(42, 29, 24, 0.08);
+}
+
+.kl-faq-concierge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #8A6D3B;
+  text-transform: uppercase;
+  background: rgba(138, 109, 59, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 141, 87, 0.3);
+}
+
+.kl-faq-concierge-title {
+  font-family: Newsreader, serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #2A1D18;
+  margin: 2px 0 0;
+}
+
+.kl-faq-concierge-desc {
+  font-family: Newsreader, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: #6B5246;
+  max-width: 520px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.kl-faq-concierge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.kl-faq-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #E7A042;
+  color: #2A1D18;
+  border: 1px solid #B08D57;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.1);
+}
+
+.kl-faq-btn-primary:hover {
+  background: #deb332;
+  color: #1A110D;
+  transform: translateY(-1px);
+}
+
+.kl-faq-btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #25D366;
+  border: 1px solid #25D366;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.kl-faq-btn-whatsapp:hover {
+  background: rgba(37, 211, 102, 0.1);
+  color: #1eb354;
+}
+
+@media (max-width: 650px) {
+  .kl-faq-summary {
+    padding: 15px 16px;
+    gap: 10px;
+  }
+
+  .kl-faq-question {
+    font-size: 17px;
+  }
+
+  .kl-faq-answer {
+    padding: 0 16px 16px;
+  }
+
+  .kl-faq-answer p {
+    font-size: 15.5px;
+  }
+
+  .kl-faq-concierge {
+    padding: 22px 16px;
+    outline-offset: -4px;
+  }
+
+  .kl-faq-concierge-title {
+    font-size: 20px;
+  }
+
+  .kl-faq-concierge-actions {
+    flex-direction: column;
+  }
+
+  .kl-faq-btn-primary,
+  .kl-faq-btn-whatsapp {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -19,9 +19,11 @@ import musicianPhoto from "@/assets/musician-performer.jpg";
 import sampleReel from "@/assets/artist-sample-reel.mp4.asset.json";
 import { nextSaved, savedCounts } from "./extras/saved";
 import indiaMap from "./india-map.json";
+import { getStoredUser, getAuthToken, api, unwrapData } from "@/lib/api";
+import { openArtistCannotBookModal, openArtistCannotFavoriteModal, openGuestBookingModal, openGuestFavoriteModal } from "./extras/JoinArtistModal";
 
 var SAVED_KEY = "kalzo-saved";
-function loadSaved() {
+export function loadSaved() {
   try {
     if (typeof window === "undefined") return {};
     return JSON.parse(window.localStorage.getItem(SAVED_KEY) || "{}") || {};
@@ -29,10 +31,10 @@ function loadSaved() {
     return {};
   }
 }
-function persistSaved(f) {
+export function persistSaved(f) {
   try {
     window.localStorage.setItem(SAVED_KEY, JSON.stringify(f));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function artistPhoto(artist) {
@@ -55,7 +57,7 @@ export class KalzoLogic extends DCLogic {
       locQ: "",
       loc: null,
       arts: [],
-      fDay: 0,
+      fDay: -1,
       tod: "Any",
       price: "any",
       minStar: 0,
@@ -84,7 +86,6 @@ export class KalzoLogic extends DCLogic {
       otpErr: false,
       stars: 0,
       rTags: {},
-      customTag: "",
       rated: false,
       hrs: 0,
       media: "",
@@ -94,6 +95,7 @@ export class KalzoLogic extends DCLogic {
       maxRate: 20000,
       payBusy: false,
       payErr: "",
+      fromFavorites: false,
     };
     this.tx = null;
     this.artistPortraits = new Map();
@@ -106,7 +108,6 @@ export class KalzoLogic extends DCLogic {
           otpErr: false,
           stars: 0,
           rTags: {},
-          customTag: "",
           rated: false,
           payBusy: false,
           payErr: "",
@@ -120,7 +121,61 @@ export class KalzoLogic extends DCLogic {
             "Booking failed. Please try again.",
         }),
       );
+      window.addEventListener("kalzo:favorites-cleared", () => {
+        this.setState({ saved: {} });
+        if (this._notify) this._notify();
+      });
+      window.addEventListener("storage", (e) => {
+        if (e && e.key === SAVED_KEY) {
+          try {
+            var updated = JSON.parse(e.newValue || "{}") || {};
+            this.setState({ saved: updated });
+            if (this._notify) this._notify();
+          } catch { }
+        }
+      });
     }
+    this.syncFavoritesFromApi();
+  }
+
+  /**
+   * Fetch customer favorite IDs from backend API and sync into local saved state.
+   */
+  syncFavoritesFromApi() {
+    var token = getAuthToken();
+    var user = getStoredUser();
+    var role = (user && user.role ? String(user.role) : "").toUpperCase();
+    if (!token || !user || role === "ARTIST") return;
+    var self = this;
+    api.favorites
+      .listIds()
+      .then(function (res) {
+        if (!res || res.error) return;
+        var raw = res.data ?? res;
+        var un1 = unwrapData(raw);
+        var un2 = unwrapData(un1);
+        var ids = Array.isArray(un2)
+          ? un2
+          : Array.isArray(un2?.favoriteArtistIds)
+            ? un2.favoriteArtistIds
+            : Array.isArray(un1?.favoriteArtistIds)
+              ? un1.favoriteArtistIds
+              : Array.isArray(raw?.favoriteArtistIds)
+                ? raw.favoriteArtistIds
+                : [];
+        if (Array.isArray(ids)) {
+          var newSaved = {};
+          ids.forEach(function (id) {
+            newSaved[id] = "look";
+          });
+          persistSaved(newSaved);
+          self.setState({ saved: newSaved });
+          if (self._notify) self._notify();
+        }
+      })
+      .catch(function (err) {
+        console.warn("syncFavoritesFromApi error:", err);
+      });
   }
 
   /**
@@ -156,7 +211,7 @@ export class KalzoLogic extends DCLogic {
         self.publicArtists = artists;
         if (self._notify) self._notify();
       })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   renderVals() {
@@ -181,28 +236,6 @@ export class KalzoLogic extends DCLogic {
         o = "";
       for (var k = 1; k <= 5; k++) o += k <= r ? "★" : "☆";
       return o;
-    }
-    /** One entry per star — fill 0/50/100 so 4.5 is four full + one half. */
-    function starItems(rating, hasReviews) {
-      var n = hasReviews ? Math.max(0, Math.min(5, Number(rating) || 0)) : 0;
-      var out = [];
-      for (var i = 1; i <= 5; i++) {
-        var fill = 0;
-        if (n >= i) fill = 100;
-        else if (n > i - 1) fill = Math.round((n - (i - 1)) * 100);
-        out.push({
-          fill: fill,
-          // CSS var on the star shell; clip width is applied in CSS (glyph stays full-size).
-          style: "--kstar-fill: " + fill + "%",
-          aria: fill === 100 ? "full" : fill > 0 ? "half" : "empty",
-        });
-      }
-      return out;
-    }
-    /** Legacy overlay width (home cards). */
-    function starFillStyle(rating, hasReviews) {
-      var pct = hasReviews ? Math.max(0, Math.min(100, Math.round((Number(rating) / 5) * 100))) : 0;
-      return "width: " + pct + "%";
     }
     function pad(n) {
       return n < 10 ? "00" + n : n < 100 ? "0" + n : "" + n;
@@ -497,16 +530,16 @@ export class KalzoLogic extends DCLogic {
     var STATES =
       catalogLocs && catalogLocs.length
         ? catalogLocs.map(function (r) {
-            return {
-              name: r.name,
-              lang: "",
-              cities: Array.isArray(r.cities) ? r.cities : [],
-            };
-          })
+          return {
+            name: r.name,
+            lang: "",
+            cities: Array.isArray(r.cities) ? r.cities : [],
+          };
+        })
         : ST.split("|").map(function (x) {
-            var p = x.split(";");
-            return { name: p[0], lang: p[1], cities: p[2].split(",") };
-          });
+          var p = x.split(";");
+          return { name: p[0], lang: p[1], cities: p[2].split(",") };
+        });
     // Finder art-form filter uses main types only (not subtypes) from GET /art-forms.
     var catalogForms = self.catalogArtForms;
     var ART_TYPES =
@@ -933,30 +966,8 @@ export class KalzoLogic extends DCLogic {
         travels: detail.preferred_cities || p.preferred_cities || [],
         preferredStates: detail.preferred_states || p.preferred_states || [],
         rate: Number(detail.rate_inr != null ? detail.rate_inr : p.rate_inr) || 0,
-        rating: Number(
-          detail.avg_rating != null
-            ? detail.avg_rating
-            : detail.rating != null
-              ? detail.rating
-              : p.avg_rating != null
-                ? p.avg_rating
-                : p.rating != null
-                  ? p.rating
-                  : 0,
-        ),
-        reviews: Number(
-          detail.review_count != null
-            ? detail.review_count
-            : detail.reviews != null
-              ? detail.reviews
-              : p.review_count != null
-                ? p.review_count
-                : p.reviews != null
-                  ? p.reviews
-                  : 0,
-        ),
-        reviewList: detail.reviewList || p.reviewList || [],
-        ratingBreakdown: detail.ratingBreakdown || p.ratingBreakdown || null,
+        rating: 0,
+        reviews: 0,
         seed: i + 100,
         slots: REAL_SLOTS,
         pricing: detail.pricing || p.pricing || {
@@ -987,7 +998,7 @@ export class KalzoLogic extends DCLogic {
         sample: false,
       };
     });
-    all = all.concat(realArtists);
+    all = realArtists.length > 0 ? realArtists : all;
     /** Backend weekday 0=Sunday … 6=Saturday from ISO date */
     function weekdayFromIso(iso) {
       var p = String(iso || "").split("-");
@@ -996,8 +1007,6 @@ export class KalzoLogic extends DCLogic {
     }
     function dayOff(a, d) {
       if (a.sample) return false;
-      // Finder "Any day" (-1) or out-of-range index — not a concrete diary day.
-      if (!dates || typeof d !== "number" || d < 0 || !dates[d]) return false;
       var week = a.weekAvailability || [];
       if (week.length) {
         var wd = weekdayFromIso(dates[d].iso);
@@ -1372,8 +1381,8 @@ export class KalzoLogic extends DCLogic {
         P(cp(100, 100, 50), "kspinA", "#F4ECDD", INK, 2, "100px 100px"),
         P(
           cp(100, 100, 38) +
-            "M100 70q10 15 0 30q-10-15 0-30Z M130 100q-15 10-30 0q15-10 30 0Z" +
-            cp(76, 100, 5),
+          "M100 70q10 15 0 30q-10-15 0-30Z M130 100q-15 10-30 0q15-10 30 0Z" +
+          cp(76, 100, 5),
           "kspinA",
           "none",
           "#3F5E7A",
@@ -1668,8 +1677,8 @@ export class KalzoLogic extends DCLogic {
     var list = (
       s.onlySaved
         ? all.filter(function (a) {
-            return !!s.saved[a.id];
-          })
+          return !!s.saved[a.id];
+        })
         : locList
     )
       .filter(function (a) {
@@ -1875,7 +1884,7 @@ export class KalzoLogic extends DCLogic {
     var rows = list.slice(0, s.limit).map(function (x) {
       var a = x.a,
         free = x.fs.length > 0,
-        listWord = s.saved[a.id] || "";
+        listWord = s.saved[a.id] || (a.isFavorited || a.is_favorited ? "look" : "");
       var vv = currentOf(a),
         mm = loc ? matchOf(a) : vv ? "current" : "base";
       var pc = loc && loc.type === "city" ? priceIn(a, loc.city, loc.state) : priceIn(a, null);
@@ -1935,8 +1944,7 @@ export class KalzoLogic extends DCLogic {
         desc: desc,
         skills: skills,
         week: week,
-        starPct: starFillStyle(a.rating, !!a.reviews),
-        starItems: starItems(a.rating, !!a.reviews),
+        starPct: "width: " + Math.round((a.rating / 5) * 100) + "%",
         reviewsText: a.reviews + (a.reviews === 1 ? " review" : " reviews"),
         photo: artistPhoto(a),
         status: a.sample
@@ -1959,22 +1967,22 @@ export class KalzoLogic extends DCLogic {
         travelNote:
           pc.note === "travel" && loc
             ? "+ " +
-              rupees(pc.travel) +
-              " travel & stay to " +
-              (loc.type === "city" ? loc.city : loc.state)
+            rupees(pc.travel) +
+            " travel & stay to " +
+            (loc.type === "city" ? loc.city : loc.state)
             : pc.note === "visiting" && loc
               ? "Already in " +
-                (loc.type === "city" ? loc.city : loc.state) +
-                " · no travel charge"
+              (loc.type === "city" ? loc.city : loc.state) +
+              " · no travel charge"
               : loc && loc.type === "city"
                 ? "No travel charge in " + a.city
                 : a.sample
                   ? "Travel & stay shown when you pick a city"
                   : a.travelSetting === "excluding"
                     ? "Travel from " +
-                      rupees((a.pricing && a.pricing.travel_charge_inr) || 0) +
-                      " · stay from " +
-                      rupees((a.pricing && a.pricing.stay_charge_inr) || 0)
+                    rupees((a.pricing && a.pricing.travel_charge_inr) || 0) +
+                    " · stay from " +
+                    rupees((a.pricing && a.pricing.stay_charge_inr) || 0)
                     : a.travelSetting === "none"
                       ? "Does not travel"
                       : "Travel & stay included in rate",
@@ -2040,13 +2048,13 @@ export class KalzoLogic extends DCLogic {
               var u = new URL(window.location.href);
               u.searchParams.set("artist", a.id);
               window.history.pushState({}, "", u.toString());
-            } catch (e) {}
+            } catch (e) { }
           }
           self.setState({
             screen: "profile",
             artistId: a.id,
             tab: "about",
-            bDay: fd >= 0 ? fd : 0,
+            bDay: fd,
             slot: null,
             media: "video",
           });
@@ -2056,12 +2064,7 @@ export class KalzoLogic extends DCLogic {
           if (typeof window !== "undefined") {
             window.scrollTo(0, 0);
           }
-          self.setState({
-            screen: "book",
-            artistId: a.id,
-            bDay: fd >= 0 ? fd : 0,
-            slot: free ? x.fs[0] : null,
-          });
+          self.setState({ screen: "book", artistId: a.id, bDay: fd, slot: free ? x.fs[0] : null });
         },
         match: mt(a),
         hasMatch: !!loc && !!mt(a),
@@ -2086,24 +2089,39 @@ export class KalzoLogic extends DCLogic {
           (free
             ? "background: #2F4A43; color: " + CREAM + ";"
             : "border: 1px solid rgba(42,29,24,.35); color: " + MUTE + ";"),
-        heartFill: listWord ? RUST : "none",
+        heartFill: listWord ? "#F7EEDD" : "none",
+        heartStroke: listWord ? "#F7EEDD" : "#2A1D18",
+        favBtnStyle: listWord
+          ? "background: #9C3A22 !important; border-color: #9C3A22 !important; box-shadow: 0 2px 8px rgba(156,58,34,0.4) !important;"
+          : "",
+        favClass: listWord ? "on is-saved" : "",
         isFav: !!listWord,
         savedList: listWord,
-        lookOn: listWord === "look",
+        lookOn: !!listWord,
         bookOn: listWord === "book",
+        bookFill: listWord === "book" ? "#2F4A43" : "none",
+        bookStroke: listWord === "book" ? "#F7EEDD" : "#2A1D18",
+        bookBtnStyle: listWord === "book" ? "background: #2F4A43 !important; border-color: #2F4A43 !important;" : "",
+        favTitle: listWord ? "Saved to your favourites (click to remove)" : "Save to favourites",
         favLabel: listWord
-          ? "Remove " + a.name + " from your list"
-          : "Keep " + a.name + " to look later",
+          ? "Remove " + a.name + " from your favourites"
+          : "Save " + a.name + " to your favourites",
         bookSaveLabel:
           listWord === "book"
             ? "Take " + a.name + " off the to-book list"
             : "Line up " + a.name + " to book",
         fav: function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (ev) {
+            if (ev.stopPropagation) ev.stopPropagation();
+            if (ev.preventDefault) ev.preventDefault();
+          }
           setSaved(a.id, "look");
         },
         saveToBook: function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (ev) {
+            if (ev.stopPropagation) ev.stopPropagation();
+            if (ev.preventDefault) ev.preventDefault();
+          }
           setSaved(a.id, "book");
         },
         open: function (ev) {
@@ -2114,13 +2132,13 @@ export class KalzoLogic extends DCLogic {
               var u = new URL(window.location.href);
               u.searchParams.set("artist", a.id);
               window.history.pushState({}, "", u.toString());
-            } catch (e) {}
+            } catch (e) { }
           }
           self.setState({
             screen: "profile",
             artistId: a.id,
             tab: "about",
-            bDay: fd >= 0 ? fd : 0,
+            bDay: fd,
             slot: null,
             media: "photo",
           });
@@ -2147,20 +2165,20 @@ export class KalzoLogic extends DCLogic {
     var resTitle = s.onlySaved
       ? "Your list · " + counts.look + " to look at, " + counts.book + " to book"
       : list.length +
-        " " +
-        whatWord +
-        (s.onlyFree
-          ? " available " +
-            (fd === -1
-              ? "any day"
-              : fd === 0
-                ? "tonight"
-                : fd === 1
-                  ? "tomorrow"
-                  : "on " + DOWL[dates[fd].d] + " " + dates[fd].num)
-          : "") +
-        " in " +
-        where;
+      " " +
+      whatWord +
+      (s.onlyFree
+        ? " available " +
+        (fd === -1
+          ? "any day"
+          : fd === 0
+            ? "tonight"
+            : fd === 1
+              ? "tomorrow"
+              : "on " + DOWL[dates[fd].d] + " " + dates[fd].num)
+        : "") +
+      " in " +
+      where;
     resTitle =
       list.length +
       (list.length === 1 ? " profile" : " profiles") +
@@ -2179,15 +2197,15 @@ export class KalzoLogic extends DCLogic {
       }[s.sort];
 
     var WALLC = [
-        "#E3C9A6",
-        "#9DB4CB",
-        "#DCA092",
-        "#F1EADB",
-        "#C98A6A",
-        "#CDB28A",
-        "#B8C4AE",
-        "#E6C2B0",
-      ],
+      "#E3C9A6",
+      "#9DB4CB",
+      "#DCA092",
+      "#F1EADB",
+      "#C98A6A",
+      "#CDB28A",
+      "#B8C4AE",
+      "#E6C2B0",
+    ],
       ROOFC = [
         "#8E4A3E",
         "#3F5E7A",
@@ -2515,8 +2533,8 @@ export class KalzoLogic extends DCLogic {
       " open artists " +
       (loc
         ? "in " +
-          (loc.type === "state" ? loc.state : loc.city) +
-          ". Nearby capitals and metros are lit below."
+        (loc.type === "state" ? loc.state : loc.city) +
+        ". Nearby capitals and metros are lit below."
         : "across India, from the metros to every state capital.");
     var artChips = [{ c: "", label: "Everyone", icon: IC.all }]
       .concat(
@@ -2539,8 +2557,8 @@ export class KalzoLogic extends DCLogic {
               self.setState({
                 arts: on
                   ? arts.filter(function (z) {
-                      return z !== x.c;
-                    })
+                    return z !== x.c;
+                  })
                   : arts.concat([x.c]),
                 limit: 24,
               });
@@ -2740,25 +2758,44 @@ export class KalzoLogic extends DCLogic {
         return x.id === s.artistId;
       })[0] || all[0];
     if (!a.photo) assignArtistPhotos([a], self.artistPortraits);
+    var share5 = Math.min(0.95, Math.max(0.3, (a.rating - 4) * 0.95 + 0.05)),
+      rest = 1 - share5;
+    var shares = [share5, rest * 0.7, rest * 0.2, rest * 0.07, rest * 0.03];
     var sp = a.name.lastIndexOf(" "),
       aFirst = sp < 0 ? a.name : a.name.slice(0, sp),
       aLast = sp < 0 ? "" : a.name.slice(sp + 1);
-    var reviewTotal = Math.max(0, Number(a.reviews) || 0);
-    var breakdown = a.ratingBreakdown || {};
-    var sharesFromApi = [5, 4, 3, 2, 1].map(function (n) {
-      var c = Number(breakdown[String(n)] || 0);
-      return reviewTotal > 0 ? c / reviewTotal : 0;
+    var TAGS = [
+      "Professional",
+      "Punctual",
+      "A fine performance",
+      "Commands the room",
+      "Good value",
+      "Courteous",
+    ],
+      tf = [0.82, 0.71, 0.76, 0.62, 0.55, 0.6];
+    var top3 = TAGS.map(function (t, i) {
+      return {
+        label: t,
+        count: Math.max(
+          1,
+          Math.round(a.reviews * tf[i] * (0.75 + ((a.seed >>> (i * 2)) % 5) / 10)),
+        ),
+      };
+    }).sort(function (x, y) {
+      return y.count - x.count;
     });
-    var share5 =
-      reviewTotal > 0
-        ? sharesFromApi[0]
-        : Math.min(0.95, Math.max(0.3, (a.rating - 4) * 0.95 + 0.05));
-    var rest = 1 - share5;
-    var shares =
-      reviewTotal > 0
-        ? sharesFromApi
-        : [share5, rest * 0.7, rest * 0.2, rest * 0.07, rest * 0.03];
-    var top3 = [];
+    var who = [
+      ["ANKIT S.", "BIRTHDAY", "2 WEEKS AGO"],
+      ["POOJA M.", "SANGEET", "LAST MONTH"],
+      ["RAHUL & TEAM", "OFFICE EVENING", "2 MONTHS AGO"],
+    ];
+    var texts = [
+      "We invited " +
+      aFirst +
+      " for my mother’s sixtieth. Arrived early, set up without fuss, and had the whole family gathered round within minutes.",
+      "The guests speak of it still. Thoroughly professional, held the room beautifully, and stayed on a little longer than agreed.",
+      "Faultless from invitation to performance, and exactly as the reels promised. We shall invite again.",
+    ];
     var PH = [
       "radial-gradient(ellipse at 50% 35%, #F6E9CC 0%, #DCC49A 58%, #B39168 100%)",
       "radial-gradient(ellipse at 50% 35%, #F8DCA8 0%, #E2A75A 60%, #B87634 100%)",
@@ -2769,9 +2806,9 @@ export class KalzoLogic extends DCLogic {
     var bpc = loc && loc.type === "city" ? priceIn(a, loc.city, loc.state) : priceIn(a, null);
     var primaryReelUrl =
       (a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || "";
-    var liveFaceVideoUrl = a.sample ? sampleReel.url : a.faceVideoUrl || primaryReelUrl || sampleReel.url || "";
-    var primaryVideoUrl = a.sample ? sampleReel.url : primaryReelUrl || a.faceVideoUrl || sampleReel.url || "";
-    var reelList = a.sample ? [sampleReel.url, sampleReel.url] : a.reelUrls || [];
+    var liveFaceVideoUrl = a.sample ? sampleReel.url : a.faceVideoUrl || primaryReelUrl || "";
+    var primaryVideoUrl = a.sample ? sampleReel.url : primaryReelUrl || a.faceVideoUrl || "";
+    var reelList = a.sample ? [sampleReel.url, sampleReel.url] : (a.reelUrls && a.reelUrls.length ? a.reelUrls : (primaryReelUrl ? [primaryReelUrl] : []));
     var showreelTime =
       (self.mediaDurations && liveFaceVideoUrl && self.mediaDurations[liveFaceVideoUrl]) ||
       (self.mediaDurations && primaryVideoUrl && self.mediaDurations[primaryVideoUrl]) ||
@@ -2831,19 +2868,12 @@ export class KalzoLogic extends DCLogic {
       rating: a.reviews ? a.rating.toFixed(1) : "Not rated",
       reviews: a.reviews,
       starStr: starStr(a.rating),
-      starPct: starFillStyle(a.rating, a.reviews),
-      starItems: starItems(a.rating, a.reviews),
       facts: [
         { k: "DISCIPLINE", v: a.cat.replace(/s$/, "") + " — " + a.craft },
         { k: "BASED IN", v: a.city + ", " + a.state },
         { k: "TRAVELS TO", v: a.travels.length ? a.travels.join(", ") : "Anywhere in " + a.state },
         { k: "LANGUAGES", v: a.langs },
-        {
-          k: "RATING",
-          v: a.reviews
-            ? a.rating.toFixed(1) + " ★ from " + a.reviews + " patrons"
-            : "Not rated yet",
-        },
+        { k: "RATING", v: a.rating.toFixed(1) + " ★ from " + a.reviews + " patrons" },
         {
           k: "IDENTITY",
           v: a.sample ? "Sample only · not identity verified" : "Identity verified",
@@ -2854,51 +2884,13 @@ export class KalzoLogic extends DCLogic {
       }),
       tagCounts: top3,
       dist: shares.map(function (p, i) {
-        var star = 5 - i;
-        var count =
-          reviewTotal > 0
-            ? Number(breakdown[String(star)] || 0)
-            : Math.round(a.reviews * p);
         return {
-          n: star,
-          count: count,
+          n: 5 - i,
+          count: Math.round(a.reviews * p),
           bar: "height: 100%; width: " + Math.round(p * 100) + "%; background: " + INK,
         };
       }),
-      reviewList: (Array.isArray(a.reviewList) ? a.reviewList : []).map(function (r) {
-        if (!r) return r;
-        var stars = r.stars || "";
-        var who = r.who || "PATRON";
-        var when = r.when || "";
-        var eventRaw = String(r.event || "").trim();
-        var event =
-          eventRaw && eventRaw.toUpperCase() !== "BOOKING" ? eventRaw.toUpperCase() : "";
-        var tags = Array.isArray(r.tags)
-          ? r.tags
-              .map(function (t) {
-                return String(t || "").trim();
-              })
-              .filter(Boolean)
-          : [];
-        var hasTags = !!r.hasTags || tags.length > 0;
-        var tagItems =
-          Array.isArray(r.tagItems) && r.tagItems.length
-            ? r.tagItems
-            : tags.map(function (label) {
-                return { label: label };
-              });
-        var byline =
-          r.byline || [who, event, when].filter(Boolean).join(" · ");
-        var meta = r.meta || stars + " — " + byline;
-        return Object.assign({}, r, {
-          event: event,
-          tags: tags,
-          hasTags: hasTags,
-          tagItems: tagItems,
-          byline: byline,
-          meta: meta,
-        });
-      }),
+      reviewList: [],
       demos: reelList.map(function (url, i) {
         return {
           video: url,
@@ -2915,11 +2907,11 @@ export class KalzoLogic extends DCLogic {
         : a.unit === "event"
           ? ["A sangeet, decorated", "A birthday setup", "Behind the scenes", "Patrons recall"]
           : [
-              "The featured performance",
-              "At a house gathering",
-              "Behind the scenes",
-              "The audience responds",
-            ]
+            "The featured performance",
+            "At a house gathering",
+            "Behind the scenes",
+            "The audience responds",
+          ]
       ).map(function (t, i) {
         return {
           video: sampleReel.url,
@@ -2955,11 +2947,9 @@ export class KalzoLogic extends DCLogic {
       };
     });
     // Booking date picker keeps calendar dates (separate from the finder THIS WEEK strip).
-    // Clamp: finder "Any day" uses fDay=-1; booking always needs a real calendar index.
-    var bookDay = typeof s.bDay === "number" && s.bDay >= 0 ? s.bDay : 0;
     function dateList(dark) {
       return dates.map(function (d, i) {
-        var on = bookDay === i,
+        var on = s.bDay === i,
           free = freeOn(a, i),
           fg = dark ? CREAM : INK,
           bgOn = dark ? CREAM : INK,
@@ -2989,36 +2979,36 @@ export class KalzoLogic extends DCLogic {
         };
       });
     }
-    var bOff = dayOff(a, bookDay);
+    var bOff = dayOff(a, s.bDay);
     function slotList(dark) {
       return bOff
         ? []
         : a.slots.map(function (t, si) {
-            var free = slotFree(a, bookDay, si),
-              on = s.slot === t,
-              fg = dark ? CREAM : INK;
-            return {
-              label: t,
-              on: on,
-              status: free ? (on ? "CHOSEN" : "OPEN") : "ENGAGED",
-              aria: t + (free ? " open" : " engaged"),
-              pick: function () {
-                if (free) self.setState({ slot: t });
-              },
-              style:
-                "border-radius: 999px; border: 1px solid " +
-                fg +
-                "; padding: 10px 18px; min-height: 46px; font-family: Newsreader, serif; font-size: 22px; background: " +
-                (on ? AMBER : "transparent") +
-                "; color: " +
-                (on ? INK : fg) +
-                ";" +
-                (on ? " border-color: " + AMBER + ";" : "") +
-                (free ? "" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
-            };
-          });
+          var free = slotFree(a, s.bDay, si),
+            on = s.slot === t,
+            fg = dark ? CREAM : INK;
+          return {
+            label: t,
+            on: on,
+            status: free ? (on ? "CHOSEN" : "OPEN") : "ENGAGED",
+            aria: t + (free ? " open" : " engaged"),
+            pick: function () {
+              if (free) self.setState({ slot: t });
+            },
+            style:
+              "border-radius: 999px; border: 1px solid " +
+              fg +
+              "; padding: 10px 18px; min-height: 46px; font-family: Newsreader, serif; font-size: 22px; background: " +
+              (on ? AMBER : "transparent") +
+              "; color: " +
+              (on ? INK : fg) +
+              ";" +
+              (on ? " border-color: " + AMBER + ";" : "") +
+              (free ? "" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
+          };
+        });
     }
-    var picked = dayShort(bookDay) + (s.slot ? ", " + s.slot : " · hour not chosen");
+    var picked = dayShort(s.bDay) + (s.slot ? ", " + s.slot : " · hour not chosen");
     var events = [
       "birthday",
       "wedding or sangeet",
@@ -3089,9 +3079,9 @@ export class KalzoLogic extends DCLogic {
       [
         "Paid 100% upfront · held by Kalzo",
         rupees(totalAmt) +
-          " rests with Kalzo, not the artist. Refunded in full if " +
-          aFirst +
-          " declines.",
+        " rests with Kalzo, not the artist. Refunded in full if " +
+        aFirst +
+        " declines.",
         ICX.lock,
         null,
         null,
@@ -3144,9 +3134,9 @@ export class KalzoLogic extends DCLogic {
       [
         "Payment released in 48 hours",
         rupees(net) +
-          " (after the " +
-          rupees(fee) +
-          " Kalzo fee) reaches the artist within 48 hours, or as fast as the bank allows.",
+        " (after the " +
+        rupees(fee) +
+        " Kalzo fee) reaches the artist within 48 hours, or as fast as the bank allows.",
         ICX.coins,
         null,
         null,
@@ -3169,7 +3159,7 @@ export class KalzoLogic extends DCLogic {
         icon: done ? ICX.check : x[2],
         hasAction: current && !!x[3] && !isOtp,
         actLabel: x[3] || "",
-        act: x[4] || function () {},
+        act: x[4] || function () { },
         isOtp: isOtp,
         dot:
           "flex: none; width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; " +
@@ -3196,13 +3186,6 @@ export class KalzoLogic extends DCLogic {
           (on ? "#C27E1E" : "#C2B29C"),
       };
     });
-    var TAGS = [
-      "Professional",
-      "Punctual",
-      "A fine performance",
-      "Commands the room",
-      "Good value",
-    ];
     var rateTags = TAGS.map(function (t) {
       var on = !!s.rTags[t];
       return {
@@ -3247,11 +3230,80 @@ export class KalzoLogic extends DCLogic {
     ].map(function (p) {
       return { n: p[0], title: p[1], text: p[2], icon: p[3] };
     });
+    var currentUser = getStoredUser();
+    var currentRole = currentUser && currentUser.role ? String(currentUser.role).toUpperCase() : "";
+    var isArtistUser = currentRole === "ARTIST";
+    var isNotArtistUser = !isArtistUser;
+    var topHeaderAction = function () {
+      if (isArtistUser) {
+        if (typeof window !== "undefined") {
+          window.location.href = "/artist/chats";
+        }
+        return;
+      }
+      var token = getAuthToken();
+      if (!token || !currentUser) {
+        openGuestFavoriteModal();
+        return;
+      }
+      if (typeof window !== "undefined") {
+        window.location.href = "/favorites";
+      }
+    };
+    var topHeaderAriaLabel = isArtistUser
+      ? "Chats & calls"
+      : (!getAuthToken() || !currentUser)
+        ? "Sign in to save favorites"
+        : (counts.total ? "View your " + counts.total + " saved artists" : "Your saved artists list is empty");
+    var topHeaderTitle = isArtistUser ? "Chats & calls" : "Favorites";
+
     function setSaved(id, want) {
+      var token = getAuthToken();
+      var user = getStoredUser();
+      if (!token || !user) {
+        openGuestFavoriteModal();
+        return;
+      }
+      var role = (user && user.role ? String(user.role) : "").toUpperCase();
+      if (role === "ARTIST") {
+        openArtistCannotFavoriteModal();
+        return;
+      }
       var f = nextSaved(s.saved, id, want);
+      var isAdded = !!f[id];
       persistSaved(f);
       self.setState({ saved: f });
+      if (self._notify) self._notify();
+
+      if (typeof window !== "undefined") {
+        try {
+          window.dispatchEvent(
+            new CustomEvent("kalzo:favorite-toggled", { detail: { id: id, isAdded: isAdded } }),
+          );
+        } catch (e) { }
+      }
+
+      // Always sync with backend API for authenticated patrons
+      if (!self._favSyncChain) self._favSyncChain = {};
+      var prevPromise = self._favSyncChain[id] || Promise.resolve();
+      self._favSyncChain[id] = prevPromise
+        .then(function () {
+          var curWanted = !!self.state.saved[id];
+          if (curWanted) {
+            return api.favorites.add(id);
+          } else {
+            return api.favorites.remove(id);
+          }
+        })
+        .catch(function (err) {
+          console.warn("Favorite API sync warning:", err);
+        });
     }
+    var isFromFav = Boolean(
+      s.fromFavorites ||
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("from") === "favorites")
+    );
     var savedItems = savedArtists.map(function (a) {
       return {
         id: a.id,
@@ -3264,6 +3316,27 @@ export class KalzoLogic extends DCLogic {
         rating: a.reviews ? a.rating.toFixed(1) : "Not rated",
         reviews: a.reviews,
         list: s.saved[a.id],
+        open: function () {
+          if (typeof window !== "undefined") {
+            window.scrollTo(0, 0);
+            try {
+              var u = new URL(window.location.href);
+              u.searchParams.set("artist", a.id);
+              u.searchParams.set("from", "favorites");
+              window.history.pushState({}, "", u.toString());
+            } catch (e) { }
+          }
+          self.setState({
+            screen: "profile",
+            artistId: a.id,
+            tab: "about",
+            bDay: 0,
+            slot: null,
+            media: "photo",
+            onlySaved: false,
+            fromFavorites: true,
+          });
+        },
         book: function () {
           self.setState({ screen: "book", artistId: a.id, bDay: 0, slot: null, onlySaved: false });
         },
@@ -3477,6 +3550,8 @@ export class KalzoLogic extends DCLogic {
       }),
       maxRateV: s.maxRate,
       rateLabel: s.maxRate >= 20000 ? "ANY RATE" : "UP TO " + rupees(s.maxRate),
+      ratePrefix: s.maxRate >= 20000 ? "" : "UP TO",
+      rateAmount: s.maxRate >= 20000 ? "ANY RATE" : rupees(s.maxRate),
       setMaxRate: function (ev) {
         self.setState({ maxRate: +ev.target.value, limit: 24 });
       },
@@ -3494,11 +3569,17 @@ export class KalzoLogic extends DCLogic {
       },
       favCount: counts.total,
       hasFav: counts.total > 0,
-      savedLabel: "Your list (" + counts.total + ")",
+      hasFavFill: counts.total > 0 ? "#9C3A22" : "none",
+      savedLabel: counts.total ? "Your list (" + counts.total + ")" : "Favorites",
       lookCount: counts.look,
       bookCount: counts.book,
       isSavedView: s.onlySaved,
       savedItems: savedItems,
+      isArtistUser: isArtistUser,
+      isNotArtistUser: isNotArtistUser,
+      topHeaderAction: topHeaderAction,
+      topHeaderAriaLabel: topHeaderAriaLabel,
+      topHeaderTitle: topHeaderTitle,
       promise: promise,
       sel: sel,
       tabs: tabs,
@@ -3510,10 +3591,15 @@ export class KalzoLogic extends DCLogic {
       slotL: slotList(false),
       slotD: slotList(false),
       bDayOff: bOff,
-      bDayLong: dayLong(bookDay),
+      bDayLong: dayLong(s.bDay),
       pickedText: picked,
-      selIsFav: !!s.saved[a.id],
-      selFavLabel: s.saved[a.id] ? "♥ on your list" : "♡ keep to look later",
+      selIsFav: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited),
+      selFavLabel: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
+        ? "♥ ON YOUR FAVOURITES LIST"
+        : "♡ SAVE TO FAVOURITES",
+      selFavStyle: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
+        ? "background: #9C3A22 !important; color: #F7EFDC !important; border: 1px solid #9C3A22 !important; border-radius: 999px; padding: 10px 20px; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(156,58,34,0.3);"
+        : "background: rgba(255,255,255,0.08); color: #F2E7D3; border: 1px solid rgba(242,231,211,0.35); border-radius: 999px; padding: 10px 20px; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.12em; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: all 0.15s ease;",
       events: events,
       event: s.event,
       address: s.address,
@@ -3535,18 +3621,32 @@ export class KalzoLogic extends DCLogic {
       kalzoText: rupees(kalzoCut),
       addressShort:
         (s.address.trim() || "venue to be given") + (s.area.trim() ? ", " + s.area.trim() : ""),
-      continueLabel: ready
-        ? "SEAL THE INVITATION →"
-        : bOff || !s.slot
-          ? "CHOOSE AN HOUR FIRST"
-          : "ADD THE ADDRESS",
-      continueStyle:
-        "border-radius: 999px; padding: 15px 26px; font-family: DM Mono, monospace; font-size: 13px; letter-spacing: 0.14em; min-height: 54px; border: 1px solid " +
-        (ready ? AMBER : "rgba(42,29,24,.4)") +
-        "; " +
-        (ready
-          ? "background: " + AMBER + "; color: " + INK + ";"
-          : "background: transparent; color: rgba(42,29,24,.55); cursor: not-allowed;"),
+      continueLabel: (function () {
+        var u = getStoredUser();
+        if (u && (u.role || "").toUpperCase() === "ARTIST") {
+          return "ARTIST ACCOUNT · CANNOT BOOK";
+        }
+        return ready
+          ? "SEAL THE INVITATION →"
+          : bOff || !s.slot
+            ? "CHOOSE AN HOUR FIRST"
+            : "ADD THE ADDRESS";
+      })(),
+      continueStyle: (function () {
+        var u = getStoredUser();
+        var isArt = u && (u.role || "").toUpperCase() === "ARTIST";
+        if (isArt) {
+          return "border-radius: 999px; padding: 15px 26px; font-family: DM Mono, monospace; font-size: 13px; letter-spacing: 0.14em; min-height: 54px; border: 1px solid rgba(138,109,59,.6); background: rgba(138,109,59,.15); color: #8A6D3B; cursor: pointer;";
+        }
+        return (
+          "border-radius: 999px; padding: 15px 26px; font-family: DM Mono, monospace; font-size: 13px; letter-spacing: 0.14em; min-height: 54px; border: 1px solid " +
+          (ready ? AMBER : "rgba(42,29,24,.4)") +
+          "; " +
+          (ready
+            ? "background: " + AMBER + "; color: " + INK + ";"
+            : "background: transparent; color: rgba(42,29,24,.55); cursor: not-allowed;")
+        );
+      })(),
       releaseRules: [
         { title: "The artist accepts", text: "or your money is returned in full.", icon: ICX.hand },
         {
@@ -3569,12 +3669,16 @@ export class KalzoLogic extends DCLogic {
           : "PAY " + rupees(totalAmt) + " · SEAL INVITATION",
       payErr: s.payErr,
       hasPayErr: !!s.payErr,
+      isFromFavorites: isFromFav,
+      profileBackLabel: isFromFav ? "BACK TO FAVOURITES" : "BACK TO THE SEARCH",
       flowBackLabel:
         s.screen === "book"
           ? "BACK TO " + a.name.toUpperCase()
           : s.screen === "pay"
             ? "BACK TO THE INVITATION"
-            : "BACK TO THE SEARCH",
+            : isFromFav
+              ? "BACK TO FAVOURITES"
+              : "BACK TO THE SEARCH",
       bookingId: "Nº KZ-" + (48210 + qty * 13 + bookDay * 7),
       escSteps: escSteps,
       released: e >= 6,
@@ -3605,25 +3709,7 @@ export class KalzoLogic extends DCLogic {
       notRated: !s.rated,
       rated: s.rated,
       myStars: starStr(s.stars),
-      myTags: (function () {
-        var tags = Object.keys(s.rTags);
-        var custom = String(s.customTag || "")
-          .trim()
-          .replace(/\s+/g, " ")
-          .slice(0, 40);
-        if (custom) {
-          var key = custom.toLowerCase();
-          var has = tags.some(function (t) {
-            return t.toLowerCase() === key;
-          });
-          if (!has) tags.push(custom);
-        }
-        return tags.join(", ") || "no particular remarks";
-      })(),
-      customTag: s.customTag || "",
-      setCustomTag: function (ev) {
-        self.setState({ customTag: String(ev.target.value || "").slice(0, 40) });
-      },
+      myTags: Object.keys(s.rTags).join(", ") || "no particular remarks",
       rateBtnStyle:
         "align-self: flex-start; border-radius: 999px; padding: 10px 22px; font-family: DM Mono, monospace; font-size: 12px; letter-spacing: 0.14em; min-height: 44px; border: 1px solid " +
         INK +
@@ -3636,7 +3722,7 @@ export class KalzoLogic extends DCLogic {
           loc: null,
           locQ: "",
           arts: [],
-          fDay: 0,
+          fDay: -1,
           tod: "Any",
           price: "any",
           minStar: 0,
@@ -3652,25 +3738,35 @@ export class KalzoLogic extends DCLogic {
         self.setState(patch);
         self.refreshVerifiedFromApi(patch);
       },
-      showSaved: function () {
-        self.setState({ screen: "home", onlySaved: true });
-      },
+      showSaved: topHeaderAction,
       selFav: function () {
-        if (!self.isSigned) {
-          self.setState({ authPrompt: true });
+        if (!a) return;
+        setSaved(a.id, "look");
+      },
+      goBackFromProfile: function () {
+        if (
+          s.fromFavorites ||
+          (typeof window !== "undefined" &&
+            new URLSearchParams(window.location.search).get("from") === "favorites")
+        ) {
+          if (typeof window !== "undefined") {
+            window.location.href = "/favorites";
+          }
           return;
         }
-        setSaved(a.id, "look");
+        self.goHome();
       },
       goHome: function () {
         if (typeof window !== "undefined") {
           try {
             var u = new URL(window.location.href);
             u.searchParams.delete("artist");
+            u.searchParams.delete("from");
+            u.searchParams.delete("book");
             window.history.pushState({}, "", u.toString());
-          } catch (e) {}
+          } catch (e) { }
         }
-        self.setState({ screen: "home", onlySaved: false });
+        self.setState({ screen: "home", onlySaved: false, fromFavorites: false });
       },
       tabAvail: function () {
         self.setState({ tab: "avail" });
@@ -3679,12 +3775,35 @@ export class KalzoLogic extends DCLogic {
         self.setState({ screen: "book" });
       },
       flowBack: function () {
-        self.setState({
-          screen: s.screen === "book" ? "profile" : s.screen === "pay" ? "book" : "home",
-        });
+        if (s.screen === "book") {
+          self.setState({ screen: "profile" });
+        } else if (s.screen === "pay") {
+          self.setState({ screen: "book" });
+        } else if (
+          s.fromFavorites ||
+          (typeof window !== "undefined" &&
+            new URLSearchParams(window.location.search).get("from") === "favorites")
+        ) {
+          if (typeof window !== "undefined") {
+            window.location.href = "/favorites";
+          }
+        } else {
+          self.setState({ screen: "home" });
+        }
       },
       // Invitation form → safe-keeping / pay screen.
       toPay: function () {
+        var token = getAuthToken();
+        var user = getStoredUser();
+        var role = (user && user.role ? user.role : "").toUpperCase();
+        if (role === "ARTIST") {
+          openArtistCannotBookModal();
+          return;
+        }
+        if (!token || !user) {
+          openGuestBookingModal();
+          return;
+        }
         if (!ready) return;
         if (a.sample) {
           self.setState({ payErr: "This is a sample profile and cannot be booked." });
@@ -3694,6 +3813,17 @@ export class KalzoLogic extends DCLogic {
       },
       // Pay screen → create booking + Razorpay Checkout + verify.
       pay: function () {
+        var token = getAuthToken();
+        var user = getStoredUser();
+        var role = (user && user.role ? user.role : "").toUpperCase();
+        if (role === "ARTIST") {
+          openArtistCannotBookModal();
+          return;
+        }
+        if (!token || !user) {
+          openGuestBookingModal();
+          return;
+        }
         if (!ready || a.sample || s.payBusy) return;
         self.setState({ payBusy: true, payErr: "" });
         window.dispatchEvent(
@@ -3701,7 +3831,7 @@ export class KalzoLogic extends DCLogic {
             detail: {
               artist_id: a.id,
               artist_name: a.name,
-              event_date: dates[bookDay].iso,
+              event_date: dates[s.bDay].iso,
               slot: s.slot || "",
               quantity: qty,
               city: loc && loc.type === "city" ? loc.city : "",
@@ -3732,7 +3862,6 @@ export class KalzoLogic extends DCLogic {
           rated: false,
           stars: 0,
           rTags: {},
-          customTag: "",
         });
       },
       lessHours: function () {

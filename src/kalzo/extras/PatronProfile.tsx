@@ -2,20 +2,23 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserRound, Heart, CalendarDays, MessageSquare, Star, Save, Sparkles, Hourglass, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api, unwrapData } from "@/lib/api";
+import { api, unwrapData, favoritesListFrom } from "@/lib/api";
 import {
   bookingGroup,
   normalizePatronBooking,
   type BookingGroup,
 } from "./patron/bookingGroups";
 import { ConversationList } from "./conversations/Conversations";
-import { FavouriteSalon } from "./patron/FavouriteSalon";
+import { FavouriteSalon, getCachedFavorites, setCachedFavorites } from "./patron/FavouriteSalon";
 import { VintageFilterSelect } from "./VintageFilterSelect";
 import "./vintage-dropdowns.css";
 import "./artist/invitation-card.css";
 
 export function PatronProfile({ initialTab }: { initialTab?: string | undefined } = {}) {
-  const [d, setD] = useState<{ profile?: any; favorites?: any[]; reviews?: any[] } | null>(null),
+  const [d, setD] = useState<{ profile?: any; favorites?: any[]; reviews?: any[] } | null>(() => {
+    const cached = getCachedFavorites();
+    return cached ? { favorites: cached } : null;
+  }),
     [b, setB] = useState<{ bookings?: any[]; isAdmin?: boolean } | null>(null),
     [tab, setTab] = useState(initialTab ?? "Bookings"),
     [group, setGroup] = useState<BookingGroup>("current"),
@@ -49,7 +52,11 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
           reason: p.reasonForBooking || p.reason || "",
         };
         setForm(profileData);
-        setD({ profile: profileData, favorites: [], reviews: [] });
+        setD((prev) => ({
+          ...(prev ?? {}),
+          profile: profileData,
+          reviews: prev?.reviews ?? [],
+        }));
       }
       if (data?.user?.role === "ADMIN") {
         setB((prev) => ({ ...(prev ?? {}), isAdmin: true }));
@@ -70,6 +77,25 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
           ...(prev ?? {}),
           bookings: rows.map(normalizePatronBooking).filter((x: { id: string }) => x.id),
         }));
+      }
+    } catch { }
+
+    // Load favorites from GET /api/v1/favorites
+    try {
+      const favRes = await api.favorites.list();
+      if (!favRes.error && favRes.data) {
+        const items = favoritesListFrom(favRes.data);
+        const mappedFavs = items.map((f) => ({
+          artist_id: f.artist.id,
+          list: "look",
+          stage_name: f.artist.stage_name || f.artist.legal_name || "Kalzo artist",
+          discipline: f.artist.discipline || "Performance",
+          base_city: f.artist.base_city || f.artist.current_city || "",
+          rate_inr: f.artist.rate_inr || 0,
+          photo_url: f.artist.photo_url || f.artist.art_photo_url || "",
+        }));
+        setCachedFavorites(mappedFavs);
+        setD((prev) => ({ ...(prev ?? {}), favorites: mappedFavs }));
       }
     } catch { }
   };
@@ -280,7 +306,7 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
           </div>
         </div>
       )}
-      {tab === "Favourite artists" && <FavouriteSalon favorites={d?.favorites ?? []} />}
+      {tab === "Favourite artists" && <FavouriteSalon favorites={d?.favorites} />}
       {tab === "Chats & calls" && (
         <ConversationList />
       )}
