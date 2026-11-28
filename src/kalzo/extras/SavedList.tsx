@@ -15,19 +15,27 @@ export type SavedItem = {
   look: () => void;
   toBook: () => void;
   remove: () => void;
+  open?: () => void;
 };
 
 function Row({ item }: { item: SavedItem }) {
   const toBook = item.list !== "book";
+  const openItem = () => {
+    if (item.open) {
+      item.open();
+    } else if (typeof window !== "undefined") {
+      window.location.href = `/?artist=${encodeURIComponent(item.id)}&from=favorites`;
+    }
+  };
   return (
-    <li className="ksl-row">
+    <li className="ksl-row" onClick={openItem} style={{ cursor: "pointer" }}>
       <img className="ksl-photo" src={item.photo} alt={item.name} />
       <div className="ksl-who">
         <p className="ksl-name">{item.name}</p>
         <p className="ksl-meta">{item.craft} · {item.place}</p>
         <p className="ksl-rate">{item.rateText} {item.unit} · ★ {item.rating} ({item.reviews})</p>
       </div>
-      <div className="ksl-acts">
+      <div className="ksl-acts" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="kx-btn" onClick={item.book}>BOOK NOW</button>
         <button type="button" className="kx-btn kx-ghost" onClick={toBook ? item.toBook : item.look}>
           {toBook ? "＋ TO BOOK" : "★ TO LOOK"}
