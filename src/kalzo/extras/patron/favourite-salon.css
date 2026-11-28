@@ -1,0 +1,545 @@
+/* Favourites — hanging portrait plaques (mockup layout) */
+
+.ksalon {
+  --ks-ink: #2a1d18;
+  --ks-muted: #6b5246;
+  --ks-brass: #b8862e;
+  --ks-brass-deep: #7a5520;
+  --ks-cream: #faf3e4;
+  --ks-paper: #f3e6cf;
+  --ks-gold: #d4a84b;
+  --ks-heart: #a8322a;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2px 0 48px;
+  color: var(--ks-ink);
+}
+
+.ksalon-head {
+  text-align: center;
+  margin: 0 auto 26px;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.ksalon-back {
+  font: 500 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ks-brass-deep);
+}
+
+.ksalon-back:hover {
+  color: var(--ks-ink);
+}
+
+.ksalon-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ks-brass);
+  background: linear-gradient(180deg, #fff8ec, #ead7b8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 rgba(122, 85, 32, 0.18);
+  font: 650 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ks-brass-deep);
+}
+
+.ksalon-count svg {
+  color: var(--ks-heart);
+}
+
+/* —— Wall grid —— */
+
+.ksalon-wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 22px;
+  align-items: stretch;
+}
+
+.ksalon-plaque {
+  position: relative;
+  margin: 0;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ksalon-nail {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f5e6b8, #c9892a 48%, #6a4818 82%);
+  box-shadow:
+    0 2px 5px rgba(42, 29, 24, 0.4),
+    inset 0 1px 1px rgba(255, 240, 200, 0.55);
+  z-index: 4;
+}
+
+.ksalon-nail::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 1.5px;
+  height: 16px;
+  margin-left: -0.75px;
+  background: linear-gradient(180deg, rgba(122, 85, 32, 0.6), rgba(122, 85, 32, 0.12));
+}
+
+.ksalon-tip {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 119, 47, 0.45);
+  background: #fffaf0;
+  box-shadow: 0 8px 20px rgba(42, 29, 24, 0.18);
+  white-space: nowrap;
+}
+
+.ksalon-tip-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ks-heart);
+  font: 600 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.ksalon-tip-keep {
+  border: 1px solid rgba(168, 119, 47, 0.4);
+  background: linear-gradient(180deg, #fff8ec, #ead7b8);
+  color: var(--ks-ink);
+  font: 600 10px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 5px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.ksalon-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 9px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    #e2c078 0%,
+    #c9a04e 22%,
+    #a8772f 48%,
+    #7a5520 78%,
+    #d4b06a 100%
+  );
+  box-shadow:
+    0 16px 32px rgba(42, 29, 24, 0.18),
+    0 2px 0 rgba(255, 236, 180, 0.25),
+    inset 0 1px 0 rgba(255, 244, 210, 0.45),
+    inset 0 -3px 6px rgba(60, 30, 10, 0.35);
+}
+
+.ksalon-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 236, 180, 0.32);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ksalon-mat {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 18px 18px;
+  text-align: center;
+  border-radius: 8px;
+  border: 1.5px solid rgba(90, 60, 28, 0.35);
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(255, 252, 242, 0.95), transparent 55%),
+    radial-gradient(ellipse at 85% 95%, rgba(168, 119, 47, 0.08), transparent 45%),
+    linear-gradient(180deg, #faf4e6 0%, #f3e6cf 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.6);
+}
+
+.ksalon-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.75;
+}
+
+.ksalon-corner::before,
+.ksalon-corner::after {
+  content: "";
+  position: absolute;
+  background: var(--ks-brass);
+}
+
+.ksalon-corner::before {
+  width: 11px;
+  height: 1.5px;
+}
+
+.ksalon-corner::after {
+  width: 1.5px;
+  height: 11px;
+}
+
+.ksalon-corner--tl {
+  top: 8px;
+  left: 8px;
+}
+.ksalon-corner--tl::before,
+.ksalon-corner--tl::after {
+  top: 0;
+  left: 0;
+}
+
+.ksalon-corner--tr {
+  top: 8px;
+  right: 8px;
+}
+.ksalon-corner--tr::before {
+  top: 0;
+  right: 0;
+}
+.ksalon-corner--tr::after {
+  top: 0;
+  right: 0;
+}
+
+.ksalon-corner--bl {
+  bottom: 8px;
+  left: 8px;
+}
+.ksalon-corner--bl::before {
+  bottom: 0;
+  left: 0;
+}
+.ksalon-corner--bl::after {
+  bottom: 0;
+  left: 0;
+}
+
+.ksalon-corner--br {
+  bottom: 8px;
+  right: 8px;
+}
+.ksalon-corner--br::before {
+  bottom: 0;
+  right: 0;
+}
+.ksalon-corner--br::after {
+  bottom: 0;
+  right: 0;
+}
+
+.ksalon-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(168, 119, 47, 0.55);
+  background: linear-gradient(180deg, #fffaf0, #f0e4c8);
+  color: var(--ks-heart);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(42, 29, 24, 0.12);
+}
+
+.ksalon-heart:hover {
+  border-color: var(--ks-heart);
+  transform: scale(1.04);
+}
+
+.ksalon-cameo {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--ks-brass);
+  box-shadow:
+    0 0 0 3px rgba(255, 248, 230, 0.9),
+    0 0 0 5px rgba(168, 119, 47, 0.35),
+    0 8px 18px rgba(42, 29, 24, 0.22);
+  background: #ead7b8;
+  display: grid;
+  place-items: center;
+  margin: 6px 0 4px;
+  flex: 0 0 auto;
+}
+
+.ksalon-cameo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ksalon-cameo span {
+  font: 600 40px/1 Newsreader, Georgia, serif;
+  color: var(--ks-brass-deep);
+}
+
+.ksalon-craft {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 220px;
+}
+
+.ksalon-craft-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 119, 47, 0.55), transparent);
+}
+
+.ksalon-craft-label {
+  flex: 0 0 auto;
+  font: 650 10px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ks-brass);
+}
+
+.ksalon-name {
+  margin: 2px 0 0;
+  max-width: 100%;
+  font: 650 clamp(22px, 3.2vw, 26px) / 1.15 Newsreader, Georgia, serif;
+  color: var(--ks-ink);
+  overflow-wrap: anywhere;
+}
+
+.ksalon-place {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 14px/1.3 Newsreader, Georgia, serif;
+  color: var(--ks-muted);
+}
+
+.ksalon-rate {
+  margin: 2px 0 10px;
+  font: 650 20px/1.2 Newsreader, Georgia, serif;
+  color: var(--ks-ink);
+}
+
+.ksalon-rate span {
+  font: 500 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ks-muted);
+  margin-left: 2px;
+}
+
+.ksalon-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ks-brass-deep);
+  background: linear-gradient(180deg, #f0d078 0%, #d4a84b 42%, #b8862e 100%);
+  color: var(--ks-ink);
+  text-decoration: none;
+  font: 700 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.65),
+    0 2px 0 var(--ks-brass-deep),
+    0 6px 12px rgba(122, 85, 32, 0.22);
+}
+
+.ksalon-open:hover {
+  filter: brightness(1.04);
+}
+
+.ksalon-open--full {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* —— Empty / explore slot —— */
+
+.ksalon-plaque--slot .ksalon-frame--slot {
+  background: linear-gradient(145deg, #dcc48a 0%, #b8924a 30%, #8f6a2e 70%, #c9a85a 100%);
+}
+
+.ksalon-mat--slot {
+  gap: 10px;
+  padding: 32px 20px 20px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255, 252, 242, 0.9), transparent 60%),
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 6px,
+      rgba(168, 119, 47, 0.03) 6px,
+      rgba(168, 119, 47, 0.03) 7px
+    ),
+    linear-gradient(180deg, #f7efdc 0%, #ebe0c8 100%);
+}
+
+.ksalon-slot-arch {
+  position: relative;
+  width: 92px;
+  height: 100px;
+  margin: 4px 0;
+  display: grid;
+  place-items: center;
+  color: var(--ks-brass);
+  border: 2px solid rgba(168, 119, 47, 0.55);
+  border-radius: 46px 46px 10px 10px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(240, 208, 120, 0.28), transparent 70%),
+    linear-gradient(180deg, rgba(255, 248, 230, 0.55), transparent);
+  box-shadow: inset 0 0 0 4px rgba(255, 248, 230, 0.4);
+  overflow: hidden;
+}
+
+.ksalon-rays {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 12deg,
+    rgba(184, 134, 46, 0.12) 12deg 14deg
+  );
+  pointer-events: none;
+}
+
+.ksalon-slot-arch svg {
+  position: relative;
+  z-index: 1;
+}
+
+.ksalon-slot-title {
+  margin: 4px 0 0;
+  font: italic 600 21px/1.25 Newsreader, Georgia, serif;
+  color: var(--ks-ink);
+}
+
+.ksalon-slot-copy {
+  margin: 0 0 8px;
+  max-width: 16rem;
+  font: italic 400 14px/1.4 Newsreader, Georgia, serif;
+  color: var(--ks-muted);
+}
+
+.ksalon-empty-full {
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding: 36px 22px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1.5px dashed var(--ks-brass);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 60%),
+    var(--ks-cream);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.ksalon-empty-title {
+  margin: 0;
+  font: 550 24px/1.2 Newsreader, Georgia, serif;
+}
+
+.ksalon-empty-copy {
+  margin: 0;
+  max-width: 22rem;
+  font: italic 400 15px/1.45 Newsreader, Georgia, serif;
+  color: var(--ks-muted);
+}
+
+@media (max-width: 900px) {
+  .ksalon-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .ksalon-wall {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    margin-inline: auto;
+    gap: 28px;
+  }
+
+  .ksalon-cameo {
+    width: 108px;
+    height: 108px;
+  }
+
+  .ksalon-tip {
+    left: 8px;
+    right: 8px;
+    transform: translateY(-100%);
+    white-space: normal;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .ksalon-frame {
+    padding: 7px;
+  }
+
+  .ksalon-mat {
+    padding: 24px 14px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ksalon-open:hover,
+  .ksalon-heart:hover {
+    filter: none;
+    transform: none;
+  }
+}

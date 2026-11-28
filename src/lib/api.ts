@@ -781,7 +781,6 @@ export const api = {
     remove: (artistId: string) =>
       req(`${API_V1}/favorites/${encodeURIComponent(artistId)}`, { method: "DELETE" }),
   },
-  },
 
   admin: {
     getStats:     ()                            => req(`${API_V1}/admin/stats`),

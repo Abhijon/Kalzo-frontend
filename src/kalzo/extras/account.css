@@ -146,7 +146,24 @@
 
 @media(max-width:650px) {
   .kl-account {
-    padding: 16px
+    padding: 14px 12px 24px
+  }
+
+  .kl-account h1 {
+    font-size: 28px;
+    margin: 8px 0 14px
+  }
+
+  .kl-nav {
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 12px
+  }
+
+  .kl-heritage .kl-nav>a,
+  .kl-heritage .kl-nav>button {
+    padding: 7px 12px;
+    font-size: 14px
   }
 
   .kl-form {

@@ -19,6 +19,7 @@ export function AccountShell({
   narrow = false,
   lead = null,
   allowGuest = false,
+  hideTitle = false,
 }: {
   children: ReactNode;
   title: string;
@@ -29,6 +30,8 @@ export function AccountShell({
   lead?: ReactNode;
   /** Allow unauthenticated guests to view page content without PatronGate. */
   allowGuest?: boolean;
+  /** When the page composes its own hero, skip the shell h1. */
+  hideTitle?: boolean;
 }) {
   const navigate = useNavigate();
   const [signed, setSigned] = useState<boolean | null>(() => {
@@ -69,7 +72,7 @@ export function AccountShell({
         if (
           audience === "patron" &&
           k === "artist" &&
-          (title === "Your Kalzo" || title === "Your Curated Collection")
+          (title === "Your Kalzo" || title === "Your Curated Collection" || title === "Favourites")
         ) {
           void navigate({ to: accountDestination(true, "artist") });
         }
@@ -128,7 +131,7 @@ export function AccountShell({
           {logoutError && <p role="alert">{logoutError}</p>}
           <div className={narrow ? "kl-narrow" : undefined}>
             {lead}
-            <h1>{title}</h1>
+            {!hideTitle ? <h1>{title}</h1> : null}
             {signed === null && !allowGuest ? (
               <p>Loading your account…</p>
             ) : signed || allowGuest ? (

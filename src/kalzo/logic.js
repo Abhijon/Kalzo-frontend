@@ -3679,7 +3679,7 @@ export class KalzoLogic extends DCLogic {
             : isFromFav
               ? "BACK TO FAVOURITES"
               : "BACK TO THE SEARCH",
-      bookingId: "Nº KZ-" + (48210 + qty * 13 + bookDay * 7),
+      bookingId: "Nº KZ-" + (48210 + qty * 13 + s.bDay * 7),
       escSteps: escSteps,
       released: e >= 6,
       selectedArtistId: a.id,

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/favorites")({
   staticData: { sitemap: false },
   head: () =>
     kalzoHead(
-      "Your Favorites · House of Kalzo",
+      "Your Favourites · House of Kalzo",
       "Your private collection of preserved Kalzo performers and artists.",
       true,
     ),
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/favorites")({
 
 function FavoritesPage() {
   return (
-    <AccountShell audience="patron" title="Your Curated Collection">
+    <AccountShell audience="patron" title="Favourites" hideTitle>
       <FavouriteSalon />
     </AccountShell>
   );
