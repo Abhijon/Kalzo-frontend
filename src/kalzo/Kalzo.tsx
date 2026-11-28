@@ -215,15 +215,69 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
   return createElement(tag, props, ...kids(scope));
 }
 
-export function Kalzo() {
+let memoryPublicArtistsCache: unknown[] | null = null;
+
+function getInitialArtistsCache(initialArtists?: unknown[]): unknown[] {
+  if (Array.isArray(initialArtists) && initialArtists.length > 0) {
+    memoryPublicArtistsCache = initialArtists;
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem("kalzo_public_artists_v1", JSON.stringify(initialArtists));
+      } catch {}
+    }
+    return initialArtists;
+  }
+  if (memoryPublicArtistsCache && memoryPublicArtistsCache.length > 0) {
+    return memoryPublicArtistsCache;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const stored = sessionStorage.getItem("kalzo_public_artists_v1");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          memoryPublicArtistsCache = parsed;
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+  return [];
+}
+
+export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
   const [, force] = useReducer((x: number) => x + 1, 0);
   const ref = useRef<InstanceType<typeof KalzoLogic> | null>(null);
-  if (!ref.current) ref.current = new KalzoLogic({});
+  const cachedArtists = getInitialArtistsCache(initialArtists);
+
+  if (!ref.current) {
+    ref.current = new KalzoLogic({});
+    if (cachedArtists.length > 0) {
+      ref.current.publicArtists = cachedArtists;
+      const firstId = (cachedArtists[0] as { id?: string })?.id;
+      if (firstId) {
+        ref.current.state.artistId = firstId;
+      }
+    }
+  } else if (cachedArtists.length > 0 && (!ref.current.publicArtists || ref.current.publicArtists.length === 0)) {
+    ref.current.publicArtists = cachedArtists;
+    const firstId = (cachedArtists[0] as { id?: string })?.id;
+    if (firstId && (!ref.current.state.artistId || ref.current.state.artistId === "a1")) {
+      ref.current.state.artistId = firstId;
+    }
+  }
+
   ref.current._notify = force;
   const readArtists = useServerFn(publicArtists);
   useEffect(() => {
     readArtists()
       .then((artists) => {
+        if (Array.isArray(artists) && artists.length > 0) {
+          memoryPublicArtistsCache = artists;
+          try {
+            sessionStorage.setItem("kalzo_public_artists_v1", JSON.stringify(artists));
+          } catch {}
+        }
         if (ref.current) {
           ref.current.publicArtists = artists;
           force();
@@ -254,19 +308,39 @@ export function Kalzo() {
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
+    if (signed && ref.current) {
+      ref.current.syncFavoritesFromApi();
+    }
+  }, [signed]);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleFavToggled = () => {
+      force();
+    };
+    window.addEventListener("kalzo:favorite-toggled", handleFavToggled);
+    return () => window.removeEventListener("kalzo:favorite-toggled", handleFavToggled);
+  }, []);
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const syncFromUrl = () => {
       const p = new URLSearchParams(window.location.search);
       const aid = p.get("artist");
+      const shouldBook = p.get("book") === "true";
+      const from = p.get("from");
       if (aid && ref.current) {
         ref.current.setState({
-          screen: "profile",
+          screen: shouldBook ? "book" : "profile",
           artistId: aid,
           media: "photo",
+          fromFavorites: from === "favorites",
+          ...(shouldBook ? { bDay: 0, slot: null } : {}),
         });
         window.scrollTo(0, 0);
-      } else if (ref.current && ref.current.state?.screen === "profile") {
-        ref.current.setState({ screen: "home" });
+      } else if (
+        ref.current &&
+        (ref.current.state?.screen === "profile" || ref.current.state?.screen === "book")
+      ) {
+        ref.current.setState({ screen: "home", fromFavorites: false });
       }
     };
     syncFromUrl();
@@ -436,7 +510,7 @@ export function Kalzo() {
   }, [liveVideoUrl, primaryVideoUrl]);
   if (
     !signed &&
-    (vals["isBook"] || vals["isPay"] || vals["isAuthGate"] || ref.current?.state?.authPrompt) &&
+    (vals["isAuthGate"] || ref.current?.state?.authPrompt) &&
     !vals["selectedIsSample"]
   )
     return (

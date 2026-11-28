@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArtistRouteImport } from './routes/artist'
 import { Route as FaqsRouteImport } from './routes/faqs'
+import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as ForArtistsRouteImport } from './routes/for-artists'
 import { Route as GoodbyeRouteImport } from './routes/goodbye'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -62,6 +63,11 @@ const ArtistRoute = ArtistRouteImport.update({
 const FaqsRoute = FaqsRouteImport.update({
   id: '/faqs',
   path: '/faqs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavoritesRoute = FavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForArtistsRoute = ForArtistsRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/artist': typeof ArtistRouteWithChildren
   '/faqs': typeof FaqsRoute
+  '/favorites': typeof FavoritesRoute
   '/for-artists': typeof ForArtistsRoute
   '/goodbye': typeof GoodbyeRoute
   '/profile': typeof ProfileRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/faqs': typeof FaqsRoute
+  '/favorites': typeof FavoritesRoute
   '/for-artists': typeof ForArtistsRoute
   '/goodbye': typeof GoodbyeRoute
   '/profile': typeof ProfileRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/artist': typeof ArtistRouteWithChildren
   '/faqs': typeof FaqsRoute
+  '/favorites': typeof FavoritesRoute
   '/for-artists': typeof ForArtistsRoute
   '/goodbye': typeof GoodbyeRoute
   '/profile': typeof ProfileRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/artist'
     | '/faqs'
+    | '/favorites'
     | '/for-artists'
     | '/goodbye'
     | '/profile'
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/faqs'
+    | '/favorites'
     | '/for-artists'
     | '/goodbye'
     | '/profile'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/artist'
     | '/faqs'
+    | '/favorites'
     | '/for-artists'
     | '/goodbye'
     | '/profile'
@@ -380,6 +392,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ArtistRoute: typeof ArtistRouteWithChildren
   FaqsRoute: typeof FaqsRoute
+  FavoritesRoute: typeof FavoritesRoute
   ForArtistsRoute: typeof ForArtistsRoute
   GoodbyeRoute: typeof GoodbyeRoute
   ProfileRoute: typeof ProfileRoute
@@ -431,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/faqs'
       fullPath: '/faqs'
       preLoaderRoute: typeof FaqsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favorites': {
+      id: '/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof FavoritesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-artists': {
@@ -649,6 +669,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ArtistRoute: ArtistRouteWithChildren,
   FaqsRoute: FaqsRoute,
+  FavoritesRoute: FavoritesRoute,
   ForArtistsRoute: ForArtistsRoute,
   GoodbyeRoute: GoodbyeRoute,
   ProfileRoute: ProfileRoute,
