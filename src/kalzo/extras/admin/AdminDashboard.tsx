@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
   PanelLeftClose,
   ShieldCheck,
+  ShieldAlert,
   CircleCheck,
   Clock,
   Inbox,
@@ -29,9 +30,10 @@ import {
   adminSupportHistory,
   approveBookingCancellation,
 } from "@/lib/kalzo.functions";
-import { api, artistFrom, artistListFrom } from "@/lib/api";
+import { api, artistFrom, artistListFrom, getAuthToken, getStoredUser } from "@/lib/api";
 import { PatronGate } from "../PatronGate";
 import { canPublishArtist } from "../launchRules";
+import { openVintageConfirm } from "../JoinArtistModal";
 import { awaitingVerification, dailyCounts, inLastDays, paidRevenue, needsRefundReview } from "./metrics";
 import "../account.css";
 import "./admin.css";
@@ -100,7 +102,15 @@ export function AdminDashboard() {
   const read = useServerFn(adminData),
     approveCancellation = useServerFn(approveBookingCancellation),
     history = useServerFn(adminSupportHistory);
-  const [signed, setSigned] = useState<boolean | null>(null),
+  const [signed, setSigned] = useState<boolean | null>(() => {
+    if (typeof window === "undefined") return null;
+    return !!(getAuthToken() && getStoredUser());
+  }),
+    [isAdmin, setIsAdmin] = useState<boolean | null>(() => {
+      if (typeof window === "undefined") return null;
+      const user = getStoredUser();
+      return (user?.role as string | undefined)?.toUpperCase() === "ADMIN";
+    }),
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -138,14 +148,24 @@ export function AdminDashboard() {
     }
   }, [read]);
   useEffect(() => {
-    api.auth.getUser().then(({ data }) => setSigned(!!data?.user));
-    const { data } = api.auth.onAuthStateChange((_e, s) => setSigned(!!s));
+    api.auth.getUser().then(({ data }) => {
+      const user = data?.user;
+      setSigned(!!user);
+      const role = (user?.role as string | undefined)?.toUpperCase();
+      setIsAdmin(role === "ADMIN");
+    });
+    const { data } = api.auth.onAuthStateChange((_e, s) => {
+      const user = s?.user;
+      setSigned(!!user);
+      const role = (user?.role as string | undefined)?.toUpperCase();
+      setIsAdmin(role === "ADMIN");
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    if (signed) void load();
-    else setData(null);
-  }, [signed, load]);
+    if (signed && isAdmin) void load();
+    else if (signed === false || isAdmin === false) setData(null);
+  }, [signed, isAdmin, load]);
   const artist = data?.artists.find((a) => a.id === artistId);
   useEffect(() => {
     if (!artistId) return;
@@ -251,6 +271,31 @@ export function AdminDashboard() {
           <Link to="/">← Kalzo</Link>
           <h1>Kalzo administration</h1>
           <PatronGate audience="artist" onBack={() => window.location.assign("/")} />
+        </div>
+      </main>
+    );
+  if (signed && isAdmin === false)
+    return (
+      <main className="kl-account">
+        <div className="kl-inner flex flex-col items-center text-center p-8 bg-[#F7EFDC] border border-[#B08D57] rounded my-8 outline outline-1 outline-[#B08D57] -outline-offset-8">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#8A6D3B]/20 border border-[#B08D57] text-[#8A6D3B]">
+            <ShieldAlert size={26} />
+          </div>
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#8A6D3B] mb-1.5">
+            EST. MMXXVI · HOUSE OF KALZO
+          </p>
+          <h2 className="font-serif text-3xl font-medium mb-3 text-[#2A1D18]">
+            Administrative Access Restricted
+          </h2>
+          <p className="font-serif text-base text-[#6B5246] mb-6 leading-relaxed max-w-[420px]">
+            The Kalzo Administrative Desk requires administrator credentials. Your current account does not have access to this portal.
+          </p>
+          <Link
+            to="/"
+            className="rounded-full bg-[#E7A042] px-6 py-3 font-mono text-xs font-semibold tracking-wider text-[#2A1D18] border border-[#B08D57] hover:bg-[#deb332]"
+          >
+            RETURN HOME
+          </Link>
         </div>
       </main>
     );
@@ -1038,12 +1083,21 @@ export function AdminDashboard() {
             <dl><div><dt>Paid amount</dt><dd>{money(booking.amount_inr)}</dd></div><div><dt>Performance</dt><dd>{human(booking.workflow_stage)}</dd></div><div><dt>Refund</dt><dd>{human(booking.refund_status)}</dd></div></dl>
             {booking.note && <p>{booking.note}</p>}
             {error && <p role="alert" className="kd-error">{error}</p>}
-            {booking.refund_status === "review_required" && <Button disabled={busy} onClick={async () => {
-              if (!window.confirm("Approve cancellation and queue the refund? This does not transfer money.")) return;
-              setBusy(true); setError("");
-              try { await approveCancellation({ data: { id: booking.id } }); await load(); }
-              catch (e) { setError(e instanceof Error ? e.message : "Unable to approve cancellation."); }
-              finally { setBusy(false); }
+            {booking.refund_status === "review_required" && <Button disabled={busy} onClick={() => {
+              openVintageConfirm({
+                icon: "alert",
+                eyebrow: "ADMINISTRATIVE ACTION",
+                title: "Approve Cancellation & Queue Refund?",
+                description: "Approve cancellation and queue the refund? This records your decision and holds unreleased artist payments; it does not transfer money directly.",
+                confirmLabel: "CONFIRM & QUEUE REFUND",
+                cancelLabel: "GO BACK",
+                onConfirm: async () => {
+                  setBusy(true); setError("");
+                  try { await approveCancellation({ data: { id: booking.id } }); await load(); }
+                  catch (e) { setError(e instanceof Error ? e.message : "Unable to approve cancellation."); }
+                  finally { setBusy(false); }
+                }
+              });
             }}><CircleCheck size={16} />Approve cancellation & queue refund</Button>}
             <div className="kd-notice">Refund transfers to the original payment source are not connected yet. Approval records your decision and holds unreleased artist payments; it does not mark money as refunded.</div>
           </>}
