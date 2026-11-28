@@ -831,24 +831,475 @@
 
 /* Plaque styles live in profile-card.css (ProfileCard) */
 @keyframes kp-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-/* Favourites salon */
-.kf-salon{position:relative;padding:30px 0;overflow:hidden}
-.kf-lamps{position:absolute;inset:0 0 auto;display:flex;justify-content:space-around;pointer-events:none}
-.kf-lamps span{width:2px;height:60px;background:var(--desk-brass);transform-origin:top;animation:ka-sway 5s ease-in-out infinite}
-.kf-lamps span:nth-child(even){height:90px;animation-duration:7s}
-.kf-lamps span::after{content:"";position:absolute;bottom:-14px;left:-8px;width:18px;height:18px;border-radius:50% 50% 40% 40%;background:var(--desk-brass);box-shadow:0 0 22px 6px color-mix(in oklab,var(--desk-brass) 60%,transparent)}
-.kf-salon header{text-align:center;margin:80px 0 20px}.kf-heart{color:var(--artist-rust);animation:kp-beat 1.6s ease-in-out infinite}
-.kf-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
-.kf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-.kf-card{position:relative;padding:28px 18px 18px;border:3px double var(--desk-brass);border-radius:40px 40px 10px 10px;background:var(--artist-frame-paper);display:grid;gap:6px;animation:ka-enter .5s ease-out both;transition:transform .3s}
-.kf-card:hover{transform:translateY(-6px) rotate(-1deg)}
-.kf-medal{position:absolute;top:-16px;left:50%;translate:-50%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--desk-brass);color:var(--artist-frame-paper)}
-.kf-card i{font-style:normal;font-size:12px;color:var(--artist-rust)}
-.kf-empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:30px 16px}
-.kf-card-float{width:90px;height:120px;border:3px double var(--desk-brass);border-radius:30px 30px 8px 8px;display:grid;place-items:center;color:var(--artist-rust);background:var(--artist-frame-paper);animation:kp-float 4s ease-in-out infinite}
+/* =========================================================================
+   Grand Vintage Favourites Salon (House of Kalzo Private Diary)
+   ========================================================================= */
+.kf-salon {
+  position: relative;
+  padding: 10px 0 40px;
+  width: 100%;
+}
+
+.kf-salon-marquee {
+  position: relative;
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 30px;
+  padding: 30px 24px 26px;
+  background: #F7EFDC;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.95), transparent 70%),
+    radial-gradient(ellipse at 50% 100%, rgba(176, 141, 87, 0.16), transparent 70%);
+  border: 1px solid #B08D57;
+  outline: 1px solid rgba(176, 141, 87, 0.4);
+  outline-offset: -6px;
+  box-shadow: 0 12px 32px rgba(42, 29, 24, 0.12);
+  border-radius: 4px;
+}
+
+.kf-marquee-kicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8A6D3B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.kf-marquee-kicker span {
+  color: #9C3A22;
+  font-size: 13px;
+}
+
+.kf-marquee-title {
+  font-family: Newsreader, Georgia, serif;
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  color: #2A1D18;
+  margin: 0 0 8px;
+  line-height: 1.15;
+}
+
+.kf-marquee-sub {
+  font-family: Newsreader, Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #6B5246;
+  max-width: 600px;
+  margin: 0 auto 16px;
+}
+
+.kf-marquee-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid #B08D57;
+  background: rgba(243, 217, 143, 0.3);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #4A3112;
+  font-weight: 600;
+}
+
+.kf-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 auto 24px;
+  max-width: 800px;
+}
+
+.kf-cat-pill {
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 141, 87, 0.5);
+  background: rgba(255, 250, 240, 0.6);
+  color: #6B5246;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.kf-cat-pill:hover {
+  background: rgba(243, 217, 143, 0.4);
+  color: #2A1D18;
+  border-color: #B08D57;
+}
+
+.kf-cat-pill.on {
+  background: #2A1D18;
+  color: #F7EFDC;
+  border-color: #2A1D18;
+  box-shadow: 0 3px 8px rgba(42, 29, 24, 0.2);
+}
+
+.kf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 460px));
+  justify-content: center;
+  gap: 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.kf-card-v2 {
+  position: relative;
+  background: #F7EFDC;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(255, 252, 240, 0.95), transparent 60%),
+    radial-gradient(ellipse at 85% 90%, rgba(176, 141, 87, 0.18), transparent 60%);
+  border: 1.5px solid #B08D57;
+  outline: 1px solid rgba(176, 141, 87, 0.35);
+  outline-offset: -7px;
+  box-shadow: 0 10px 28px rgba(42, 29, 24, 0.12);
+  border-radius: 4px;
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  cursor: pointer;
+}
+
+.kf-card-v2:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(42, 29, 24, 0.18);
+  border-color: #8A6D3B;
+}
+
+/* Vintage Corner Marks */
+.kf-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+}
+.kf-tl { top: 3px; left: 3px; border-top: 2px solid #8A6D3B; border-left: 2px solid #8A6D3B; }
+.kf-tr { top: 3px; right: 3px; border-top: 2px solid #8A6D3B; border-right: 2px solid #8A6D3B; }
+.kf-bl { bottom: 3px; left: 3px; border-bottom: 2px solid #8A6D3B; border-left: 2px solid #8A6D3B; }
+.kf-br { bottom: 3px; right: 3px; border-bottom: 2px solid #8A6D3B; border-right: 2px solid #8A6D3B; }
+
+.kf-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kf-discipline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(138, 109, 59, 0.12);
+  border: 1px solid rgba(138, 109, 59, 0.3);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6B5246;
+  font-weight: 600;
+}
+
+.kf-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #9C3A22;
+  font-weight: 700;
+}
+
+.kf-card-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.kf-portrait-frame {
+  flex-shrink: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid #8A6D3B;
+  box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.8), 0 4px 14px rgba(42, 29, 24, 0.22);
+  overflow: hidden;
+  background: #EEDFC0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kf-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kf-portrait-fallback {
+  color: #8A6D3B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.kf-identity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.kf-artist-name {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2A1D18;
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.kf-artist-origin {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #6B5246;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kf-dot-gold {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8A6D3B;
+  flex-shrink: 0;
+}
+
+.kf-verified-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2F4A43;
+  background: rgba(47, 74, 67, 0.1);
+  border: 1px solid rgba(47, 74, 67, 0.25);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-weight: 600;
+}
+
+.kf-filigree-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0;
+}
+
+.kf-filigree-divider .kf-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(176, 141, 87, 0.4), transparent);
+}
+
+.kf-filigree-divider .kf-gem {
+  color: #8A6D3B;
+  font-size: 12px;
+}
+
+.kf-rate-strip {
+  background: rgba(243, 217, 143, 0.28);
+  border: 1px solid rgba(176, 141, 87, 0.4);
+  border-radius: 4px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kf-rate-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8A6D3B;
+  font-weight: 600;
+}
+
+.kf-rate-val {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #2A1D18;
+}
+
+.kf-rate-val small {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: #6B5246;
+}
+
+.kf-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kf-btn-invite {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #F3D98F, #C9963C 55%, #7E5A1C);
+  color: #2A1D18 !important;
+  border: 1px solid #7E5A1C;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(126, 90, 28, 0.28);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.kf-btn-invite:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(126, 90, 28, 0.38);
+  filter: brightness(1.04);
+}
+
+.kf-btn-profile {
+  display: block;
+  width: 100%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.95);
+  color: #2A1D18 !important;
+  border: 1px solid #B08D57;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none !important;
+  transition: all 0.16s ease;
+}
+
+.kf-btn-profile:hover {
+  background: #2A1D18;
+  color: #F7EFDC !important;
+  border-color: #2A1D18;
+}
+
+.kf-btn-remove {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #9C3A22 !important;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 0;
+  transition: color 0.15s;
+}
+
+.kf-btn-remove:hover {
+  color: #7A2E1B !important;
+  text-decoration: underline;
+}
+
+/* Empty Salon State */
+.kf-empty-wrap {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 44px 28px;
+  text-align: center;
+  background: #F7EFDC;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.95), transparent 70%),
+    radial-gradient(ellipse at 50% 100%, rgba(176, 141, 87, 0.16), transparent 70%);
+  border: 1px solid #B08D57;
+  outline: 1px solid rgba(176, 141, 87, 0.4);
+  outline-offset: -6px;
+  box-shadow: 0 12px 32px rgba(42, 29, 24, 0.12);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.kf-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #F3D98F, #C9963C 55%, #7E5A1C);
+  box-shadow: inset 0 0 0 2px rgba(255, 248, 225, 0.6), 0 6px 16px rgba(42, 29, 24, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2A1D18;
+  margin-bottom: 6px;
+}
+
+.kf-empty-title {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: #2A1D18;
+  margin: 0;
+}
+
+.kf-empty-desc {
+  font-family: Newsreader, Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #6B5246;
+  max-width: 440px;
+  margin: 0;
+}
+
 @keyframes kp-beat{50%{transform:scale(1.18)}}
 @keyframes ka-sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}
-@media(prefers-reduced-motion:reduce){.kp-plaque,.kp-art,.kf-lamps span,.kf-heart,.kf-card,.kf-card-float{animation:none}}
+@media(prefers-reduced-motion:reduce){.kp-plaque,.kp-art,.kf-lamps span,.kf-heart,.kf-card,.kf-card-v2,.kf-card-float{animation:none}}
+
+@media (max-width: 640px) {
+  .kf-salon-marquee { padding: 22px 16px; margin-bottom: 20px; }
+  .kf-grid { grid-template-columns: 1fr; gap: 16px; }
+  .kf-card-v2 { padding: 18px 16px; }
+  .kf-card-body { flex-direction: column; text-align: center; }
+  .kf-artist-origin { justify-content: center; }
+}
 
 /* 3D bordered account header */
 .kl-heritage .kl-nav{gap:12px;align-items:center;perspective:700px}

@@ -15,8 +15,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { api } from "@/lib/api";
+import { api, getStoredUser } from "@/lib/api";
 import { ACCEPT_MESSAGE, REJECT_WARNING } from "@/kalzo/extras/artist/rules";
+import { openVintageAlert, openActionGuardModal, closeActionGuardModal } from "@/kalzo/extras/JoinArtistModal";
 import {
   bookingGroup,
   canRequestCancellation,
@@ -151,6 +152,24 @@ function BookingCard({
     [code, setCode] = useState(""),
     [confirmation, setConfirmation] = useState<"reject" | "cancel" | null>(null);
   async function act(action: Action, video = "") {
+    const user = getStoredUser();
+    const role = (user?.role as string | undefined)?.toUpperCase();
+    if (role !== "ARTIST") {
+      openActionGuardModal({
+        icon: "shield",
+        eyebrow: "ACCESS RESTRICTED · HOUSE OF KALZO",
+        title: "Artist Action Only",
+        description:
+          "Managing inbound bookings is reserved for registered Kalzo Artists. You are currently signed in as a Patron.",
+        primaryButton: {
+          label: "UNDERSTOOD",
+          onClick: () => {
+            closeActionGuardModal();
+          },
+        },
+      });
+      return;
+    }
     setBusy(true);
     setErr("");
     try {
