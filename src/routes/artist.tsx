@@ -1,8 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useEffect } from "react";
 import { AccountShell } from "@/kalzo/extras/AccountShell";
-import { artistPanelData } from "@/lib/artistPanel.functions";
+import { registerFcmToken } from "@/lib/fcm";
 import { kalzoHead } from "@/lib/routeHead";
 import { MailOpen, MapPin, UserRound, Bell, MessageSquare, CalendarDays } from "lucide-react";
 import { ProfileMenu } from "@/kalzo/extras/artist/ProfileMenu";
@@ -23,14 +22,10 @@ export const Route = createFileRoute("/artist")({
   ),
 });
 function Tabs() {
-  const read = useServerFn(artistPanelData);
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const [unread, setUnread] = useState(0);
   useEffect(() => {
-    read()
-      .then((d) => setUnread(d.notifications.filter((n) => !n.read).length))
-      .catch(() => {});
-  }, [read, path]);
+    void registerFcmToken();
+  }, []);
   const tabs = [
     { to: "/artist/profile", label: "My profile", icon: UserRound },
     { to: "/artist", label: "Booking requests", icon: MailOpen },
@@ -54,11 +49,6 @@ function Tabs() {
         >
           <t.icon size={18} />
           {t.label}
-          {t.to === "/artist/notifications" && unread > 0 && (
-            <span className="ka-dot" aria-label={`${unread} unread`}>
-              {unread}
-            </span>
-          )}
         </Link>
       ))}
     </nav>

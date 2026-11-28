@@ -13,6 +13,9 @@ import { Headset } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { api } from "@/lib/api";
+import { listenPushNavigation, registerFcmToken } from "@/lib/fcm";
+import { setPushNavigate } from "@/lib/pushDeepLink";
 import { JoinArtistModal } from "@/kalzo/extras/JoinArtistModal";
 import { ProfileAuthModal } from "@/kalzo/extras/ProfileEntry";
 
@@ -126,6 +129,28 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Soft SPA nav from notification clicks — keeps FCM foreground listener alive
+    setPushNavigate((path) => {
+      void router.navigate({ href: path });
+    });
+    listenPushNavigation();
+
+    // Register on every route (not only home/artist) so after a click deep-link
+    // the focused tab still shows the next pushes.
+    void api.auth.getUser().then(({ data }) => {
+      if (data?.user) void registerFcmToken();
+    });
+    const { data } = api.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_IN" && s) void registerFcmToken();
+    });
+    return () => {
+      setPushNavigate(null);
+      data.subscription.unsubscribe();
+    };
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
