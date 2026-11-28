@@ -4155,6 +4155,7 @@ video.kartist-art {
 
 .kpm-item {
   display: block;
+  width: 100%;
   text-align: center;
   padding: .6rem .8rem;
   border-radius: 10px;
@@ -4166,7 +4167,8 @@ video.kartist-art {
   background: linear-gradient(180deg, #fffaf0, #ecd6aa);
   box-shadow: inset 0 1px 0 #fff, 0 3px 0 #9b6a33, 0 6px 12px -6px rgba(60, 30, 10, .5);
   transition: transform .25s, box-shadow .25s, background .25s;
-  animation: kpm-item .5s both
+  animation: kpm-item .5s both;
+  cursor: pointer
 }
 
 .kpm-item:nth-child(1) {

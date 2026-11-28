@@ -58,7 +58,7 @@ export function VintageFilterSelect({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="kv-dropdown-content ka-filter-menu kv-home-filter-menu"
+        className="kv-dropdown-content ka-filter-menu kv-home-filter-menu z-[200]"
         collisionPadding={12}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
