@@ -189,7 +189,7 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
   }
   const tag = n.t;
   const props: Record<string, unknown> = { key };
-  for (const [k, raw] of Object.entries(n.a)) {
+  for (const [k, raw] of Object.entries(n.a ?? {})) {
     if (SKIP.has(k)) continue;
     let v = val(raw, scope);
     let name = k;
