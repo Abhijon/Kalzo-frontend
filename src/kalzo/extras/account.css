@@ -68,7 +68,44 @@
   color: var(--artist-muted);
   font-size: 17px
 }
+.kl-typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 12px 16px;
+  margin: 0;
+  background: #f8f9fc;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px 18px 18px 5px;
+}
 
+.kl-typing-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8b95a5;
+  animation: kl-dot-pulse 1.2s infinite ease-in-out;
+}
+
+.kl-typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.kl-typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes kl-dot-pulse {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
 .kl-error {
   color: var(--artist-rust)
 }

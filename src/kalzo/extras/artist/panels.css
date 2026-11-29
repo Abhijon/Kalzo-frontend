@@ -313,6 +313,8 @@
 .ka-chat-messages {
   height: 380px;
   overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
   border: 1px solid var(--artist-border);
   background: color-mix(in oklab, var(--artist-wash) 30%, #ffffff);
   border-radius: 8px;
@@ -321,6 +323,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.ka-chat-typing-slot {
+  min-height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
 }
 .ka-chat-messages p {
   max-width: 85%;
