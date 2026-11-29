@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Search, Sparkles } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
 import { openRazorpayCheckout, RazorpayFailureError } from "./razorpay";
 import "./suggested-artists.css";
@@ -17,6 +18,7 @@ export type AlternativeArtist = {
   totalRateInr: number;
   priceDiffInr: number;
   priceTag: "refund_difference" | "no_extra_payment" | "pay_difference";
+  isSameArt?: boolean;
 };
 
 type Props = {
@@ -49,24 +51,43 @@ export function SuggestedArtistsGrid({
   onChanged,
 }: Props) {
   const [items, setItems] = useState<AlternativeArtist[]>([]);
+  const [originalDiscipline, setOriginalDiscipline] = useState<string>("");
+  const [sameArtCount, setSameArtCount] = useState<number>(0);
+  const [availableDisciplines, setAvailableDisciplines] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refundBusy, setRefundBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const load = async () => {
+  // Filters state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeDiscipline, setActiveDiscipline] = useState("all");
+
+  const load = async (q?: string, disc?: string) => {
     setLoading(true);
     setErr("");
     try {
-      const res = await api.bookings.alternatives(bookingId);
+      const res = await api.bookings.alternatives(bookingId, {
+        q: q !== undefined ? q : searchQuery,
+        discipline: disc !== undefined ? disc : activeDiscipline,
+      });
       if (res.error) {
         setErr(res.error);
         setItems([]);
         return;
       }
-      const data = unwrapData<{ alternatives?: AlternativeArtist[] }>(res.data);
+      const data = unwrapData<{
+        alternatives?: AlternativeArtist[];
+        originalDiscipline?: string;
+        sameArtCount?: number;
+        availableDisciplines?: string[];
+      }>(res.data);
+
       setItems(Array.isArray(data?.alternatives) ? data.alternatives : []);
+      if (data?.originalDiscipline) setOriginalDiscipline(data.originalDiscipline);
+      if (typeof data?.sameArtCount === "number") setSameArtCount(data.sameArtCount);
+      if (Array.isArray(data?.availableDisciplines)) setAvailableDisciplines(data.availableDisciplines);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not load alternatives");
     } finally {
@@ -77,6 +98,14 @@ export function SuggestedArtistsGrid({
   useEffect(() => {
     void load();
   }, [bookingId]);
+
+  // Debounced search
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void load(searchQuery, activeDiscipline);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [searchQuery, activeDiscipline]);
 
   const selectArtist = async (a: AlternativeArtist) => {
     if (busyId) return;
@@ -143,10 +172,10 @@ export function SuggestedArtistsGrid({
 
       if (data?.refundedDifference) {
         setNotice(
-          `Transferred. ₹${Number(data.refundAmountInr ?? 0).toLocaleString("en-IN")} refunded (Ref: ${data.refundRazorpayId ?? "—"}).`,
+          `Transferred to ${a.stageName || "new artist"}! ₹${Number(data.refundAmountInr ?? 0).toLocaleString("en-IN")} difference automatically refunded via Razorpay (Ref: ${data.refundRazorpayId ?? "—"}).`,
         );
       } else {
-        setNotice("Booking transferred. Waiting for the new artist to accept.");
+        setNotice(`Booking transferred to ${a.stageName || "new artist"}! Waiting for artist to accept.`);
       }
       onChanged();
     } catch (e) {
@@ -159,7 +188,7 @@ export function SuggestedArtistsGrid({
   const fullRefund = async () => {
     if (refundBusy) return;
     const ok = window.confirm(
-      `Cancel this booking and refund ₹${totalPaidInr.toLocaleString("en-IN")} instantly via Razorpay?`,
+      `Cancel this booking and refund ₹${totalPaidInr.toLocaleString("en-IN")} instantly via Razorpay to your original payment method?`,
     );
     if (!ok) return;
     setRefundBusy(true);
@@ -191,10 +220,60 @@ export function SuggestedArtistsGrid({
         </p>
       ) : null}
 
-      <h3 className="ksag-title">Suggested artists</h3>
-      <p className="ksag-sub">
-        Your payment of ₹{totalPaidInr.toLocaleString("en-IN")} stays secured with Kalzo.
-      </p>
+      <div className="ksag-header">
+        <h3 className="ksag-title">Suggested artists</h3>
+        <p className="ksag-sub">
+          Your payment of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> stays 100% secured with Kalzo.
+        </p>
+      </div>
+
+      {/* Search and Craft Filters */}
+      <div className="ksag-controls">
+        <div className="ksag-search-wrap">
+          <Search size={16} className="ksag-search-icon" aria-hidden />
+          <input
+            type="search"
+            className="ksag-search-input"
+            placeholder="Search artist by name, craft, or city…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        {availableDisciplines.length > 0 && (
+          <div className="ksag-filter-pills" role="tablist" aria-label="Filter by art">
+            <button
+              type="button"
+              className={`ksag-pill ${activeDiscipline === "all" ? "ksag-pill--active" : ""}`}
+              onClick={() => setActiveDiscipline("all")}
+            >
+              All available
+            </button>
+            {originalDiscipline && (
+              <button
+                type="button"
+                className={`ksag-pill ${activeDiscipline === "same_art" ? "ksag-pill--active" : ""}`}
+                onClick={() => setActiveDiscipline("same_art")}
+              >
+                <Sparkles size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                Same craft ({originalDiscipline})
+              </button>
+            )}
+            {availableDisciplines
+              .filter((d) => d.toLowerCase() !== originalDiscipline.toLowerCase())
+              .map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={`ksag-pill ${activeDiscipline.toLowerCase() === d.toLowerCase() ? "ksag-pill--active" : ""}`}
+                  onClick={() => setActiveDiscipline(d)}
+                >
+                  {d}
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
 
       {loading ? <p className="ksag-note">Finding available artists…</p> : null}
       {err ? (
@@ -208,14 +287,25 @@ export function SuggestedArtistsGrid({
         </p>
       ) : null}
 
+      {!loading && originalDiscipline && sameArtCount === 0 && !searchQuery && activeDiscipline === "all" && (
+        <div className="ksag-info-callout">
+          <p>
+            No other <strong>{originalDiscipline}</strong> artists are open on this date. Here are other verified artists available for your event:
+          </p>
+        </div>
+      )}
+
       {!loading && items.length === 0 ? (
-        <p className="ksag-empty">No other artists available for this date.</p>
+        <div className="ksag-empty-box">
+          <p className="ksag-empty">No matching artists available for this date.</p>
+          <p className="ksag-empty-sub">You can cancel anytime below for an instant full refund.</p>
+        </div>
       ) : (
         <ul className="ksag-grid">
           {items.map((a) => {
             const badge = badgeFor(a);
             return (
-              <li key={a.artistProfileId} className="ksag-card">
+              <li key={a.artistProfileId} className={`ksag-card ${a.isSameArt ? "ksag-card--preferred" : ""}`}>
                 <div className="ksag-photo">
                   {a.photoUrl ? (
                     <img src={a.photoUrl} alt="" />
@@ -223,11 +313,18 @@ export function SuggestedArtistsGrid({
                     <span>{(a.stageName || "K").slice(0, 1)}</span>
                   )}
                 </div>
-                <p className="ksag-craft">{a.discipline || "Artist"}</p>
+                <div className="ksag-meta-row">
+                  <span className="ksag-craft">{a.discipline || "Artist"}</span>
+                  {a.isSameArt && (
+                    <span className="ksag-preferred-tag">
+                      <Sparkles size={11} aria-hidden /> Same craft
+                    </span>
+                  )}
+                </div>
                 <h4 className="ksag-name">{a.stageName || "Kalzo artist"}</h4>
                 <p className="ksag-city">{a.baseCity || "Pan-India"}</p>
                 <p className="ksag-rate">
-                  ₹{a.totalRateInr.toLocaleString("en-IN")}
+                  <strong>₹{a.totalRateInr.toLocaleString("en-IN")}</strong>
                   <small>
                     {" "}
                     (base ₹{a.rateInr.toLocaleString("en-IN")}
@@ -244,7 +341,7 @@ export function SuggestedArtistsGrid({
                   disabled={Boolean(busyId)}
                   onClick={() => void selectArtist(a)}
                 >
-                  {busyId === a.artistProfileId ? "Working…" : "Select artist"}
+                  {busyId === a.artistProfileId ? "Transferring…" : "Select artist"}
                 </button>
               </li>
             );
@@ -252,20 +349,26 @@ export function SuggestedArtistsGrid({
         </ul>
       )}
 
-      <button
-        type="button"
-        className="ksag-refund"
-        disabled={refundBusy}
-        onClick={() => void fullRefund()}
-      >
-        {refundBusy
-          ? "Processing refund…"
-          : `Cancel & instant full refund · ₹${totalPaidInr.toLocaleString("en-IN")}`}
-      </button>
-      <p className="ksag-refund-note">
-        Funds return to your original payment method via Razorpay. Banks typically credit
-        within 5–7 working days.
-      </p>
+      {/* Instant Full Refund Section */}
+      <div className="ksag-refund-box">
+        <div className="ksag-refund-divider">
+          <span>or request your money back</span>
+        </div>
+        <button
+          type="button"
+          className="ksag-refund"
+          disabled={refundBusy}
+          onClick={() => void fullRefund()}
+        >
+          {refundBusy
+            ? "Processing instant refund…"
+            : `Cancel & instant full refund · ₹${totalPaidInr.toLocaleString("en-IN")}`}
+        </button>
+        <p className="ksag-refund-note">
+          Funds return directly to your original payment method via Razorpay. Banks typically credit
+          within 5–7 working days.
+        </p>
+      </div>
     </section>
   );
 }
