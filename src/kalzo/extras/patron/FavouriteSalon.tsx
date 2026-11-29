@@ -350,7 +350,7 @@ export function FavouriteSalon({
             <h2 className="ksalon-empty-title">Your collection is waiting</h2>
             <span className="ksalon-rule" aria-hidden="true" />
             <p className="ksalon-empty-copy">Discover artists to add to your collection.</p>
-            <Link to="/" className="ksalon-btn">
+            <Link to="/" hash="finder" className="ksalon-btn">
               Explore Artists
             </Link>
           </CardShell>

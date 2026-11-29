@@ -63,21 +63,29 @@ function Issues() {
       window.location.href = `mailto:${KALZO_CONTACT.email.toLowerCase()}`;
     }
   };
+
   useEffect(() => {
     read()
-      .then((d) => setThreads(d.threads))
-      .catch((e) => setErr(e.message));
+      .then((d) => setThreads(Array.isArray(d?.threads) ? d.threads : []))
+      .catch(() => setThreads([]));
   }, [read]);
   async function start(category: (typeof SUPPORT_CATEGORIES)[number]) {
     setBusy(true);
     setErr("");
     try {
       const t = await create({ data: { category } });
-      await nav({ to: "/support/$threadId", params: { threadId: t.id } });
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not open support.");
+      if (t?.id) {
+        await nav({ to: "/support/$threadId", params: { threadId: t.id } });
+        return;
+      }
+    } catch {
+      // Fallback cleanly to WhatsApp / direct help desk if thread storage is unavailable
     } finally {
       setBusy(false);
+    }
+    if (typeof window !== "undefined") {
+      const text = encodeURIComponent(`Hello Kalzo Help Desk, I need assistance with: ${category}`);
+      window.open(`${KALZO_CONTACT.whatsapp}?text=${text}`, "_blank", "noopener,noreferrer");
     }
   }
   return (
@@ -156,7 +164,7 @@ function Issues() {
           target="_blank"
           rel="noreferrer"
           onClick={handleEmailClick}
-          title="Open in Gmail"
+          title={`Email ${KALZO_CONTACT.email.toLowerCase()}`}
         >
           <Mail size={16} />
           {KALZO_CONTACT.email.toLowerCase()}
