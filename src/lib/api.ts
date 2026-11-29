@@ -734,11 +734,15 @@ export const api = {
 
   payments: {
     /** Create/reuse Razorpay order — POST /bookings/:id/payment/order */
-    createOrder: (bookingId: string, idempotencyKey: string) =>
+    createOrder: (
+      bookingId: string,
+      idempotencyKey: string,
+      opts?: { forceNew?: boolean },
+    ) =>
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/order`, {
         method: "POST",
         headers: { "Idempotency-Key": idempotencyKey },
-        body: {},
+        body: opts?.forceNew ? { forceNew: true } : {},
       }),
     /** Verify Checkout signature — POST /bookings/:id/payment/verify */
     verifyPayment: (
@@ -752,6 +756,12 @@ export const api = {
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/verify`, {
         method: "POST",
         body: data,
+      }),
+    /** Mark cancelled/failed attempt — POST /bookings/:id/payment/fail */
+    failPayment: (bookingId: string, razorpayOrderId?: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/fail`, {
+        method: "POST",
+        body: razorpayOrderId ? { razorpay_order_id: razorpayOrderId } : {},
       }),
     /** GET /bookings/:id/payment */
     getStatus: (bookingId: string) =>
