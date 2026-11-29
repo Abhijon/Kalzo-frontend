@@ -282,7 +282,8 @@
                   {
                     "t": "a",
                     "a": {
-                      "href": "#finder",
+                      "href": "/#finder",
+                      "sc-camel-on-click": "{{ goToFinder }}",
                       "class": "klink knav",
                       "style": "padding: 10px 10px; text-decoration: none"
                     },
@@ -337,7 +338,8 @@
                   {
                     "t": "a",
                     "a": {
-                      "href": "#finder",
+                      "href": "/#finder",
+                      "sc-camel-on-click": "{{ goToFinder }}",
                       "aria-label": "Find artists",
                       "class": "ksearch-vtg",
                       "style": "flex: none; width: 44px; height: 44px; border-radius: 999px; background: #2A1D18; display: flex; align-items: center; justify-content: center"
@@ -1857,7 +1859,8 @@
                                       {
                                         "t": "span",
                                         "a": {
-                                          "style": "font-family: Newsreader, serif; font-size: 21px; color: #2A1D18; font-weight: 500; font-style: italic; line-height: 1.15; padding: 1px 0"
+                                          "class": "krate-amount",
+                                          "style": "font-family: Newsreader, serif; font-size: 17px; color: #2A1D18; font-weight: 500; font-style: italic; line-height: 1.15; padding: 1px 0"
                                         },
                                         "c": [
                                           "{{ rateAmount }}"
@@ -1877,6 +1880,28 @@
                                       "style": "width: 100%; accent-color: #7A4A2E; cursor: pointer; margin: 6px 0 0"
                                     },
                                     "c": []
+                                  },
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "krate-scale"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {},
+                                        "c": [
+                                          "₹500"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {},
+                                        "c": [
+                                          "₹20k+"
+                                        ]
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -4230,7 +4255,7 @@
                     "t": "div",
                     "a": {
                       "role": "tablist",
-                      "style": "display: flex; flex-wrap: wrap; gap: 30px; border-bottom: 1px solid #2A1D18"
+                      "style": "display: flex; flex-wrap: nowrap; gap: clamp(16px, 4.5vw, 30px); border-bottom: 1px solid #2A1D18; overflow-x: auto; scrollbar-width: none"
                     },
                     "c": [
                       {
@@ -4363,6 +4388,7 @@
                                     "t": "button",
                                     "a": {
                                       "sc-camel-on-click": "{{ d.pick }}",
+                                      "disabled": "{{ d.disabled }}",
                                       "aria-label": "{{ d.aria }}",
                                       "aria-pressed": "{{ d.on }}",
                                       "style": "{{ d.style }}"
@@ -4387,14 +4413,50 @@
                                         ]
                                       },
                                       {
-                                        "t": "span",
-                                        "a": {
-                                          "style": "{{ d.dotStyle }}"
-                                        },
-                                        "c": []
+                                        "t": "sc-if",
+                                        "a": { "value": "{{ d.isFree }}", "hint-placeholder-val": "{{ true }}" },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "{{ d.dotStyle }}"
+                                            },
+                                            "c": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "sc-if",
+                                        "a": { "value": "{{ d.hasStatusTag }}", "hint-placeholder-val": "{{ false }}" },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "{{ d.tagStyle }}"
+                                            },
+                                            "c": [
+                                              "{{ d.statusTag }}"
+                                            ]
+                                          }
+                                        ]
                                       }
                                     ]
                                   }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "sc-if",
+                            "a": { "value": "{{ hasBookedNotice }}", "hint-placeholder-val": "{{ false }}" },
+                            "c": [
+                              {
+                                "t": "p",
+                                "a": {
+                                  "style": "margin: 0; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9C3A22"
+                                },
+                                "c": [
+                                  "ALREADY BOOKED: {{ bookedDatesSummary }}"
                                 ]
                               }
                             ]
@@ -4548,131 +4610,181 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: flex; flex-direction: column; gap: 26px"
+                          "class": "krev-wrap",
+                          "style": "display: flex; flex-direction: column; gap: 24px"
                         },
                         "c": [
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; flex-wrap: wrap; gap: 40px; align-items: center"
+                              "class": "krev-summary"
                             },
                             "c": [
                               {
+                                "t": "span",
+                                "a": {
+                                  "class": "kf-corner kf-tl",
+                                  "aria-hidden": "true"
+                                },
+                                "c": []
+                              },
+                              {
+                                "t": "span",
+                                "a": {
+                                  "class": "kf-corner kf-tr",
+                                  "aria-hidden": "true"
+                                },
+                                "c": []
+                              },
+                              {
+                                "t": "span",
+                                "a": {
+                                  "class": "kf-corner kf-bl",
+                                  "aria-hidden": "true"
+                                },
+                                "c": []
+                              },
+                              {
+                                "t": "span",
+                                "a": {
+                                  "class": "kf-corner kf-br",
+                                  "aria-hidden": "true"
+                                },
+                                "c": []
+                              },
+                              {
                                 "t": "div",
                                 "a": {
-                                  "style": "display: flex; flex-direction: column"
+                                  "class": "krev-kicker"
                                 },
                                 "c": [
-                                  {
-                                    "t": "strong",
-                                    "a": {
-                                      "style": "font-family: Newsreader, serif; font-weight: 400; font-size: 110px; line-height: 0.85"
-                                    },
-                                    "c": [
-                                      "{{ sel.rating }}"
-                                    ]
-                                  },
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "class": "kstars-row",
-                                      "aria-label": "{{ sel.rating }} out of 5 stars",
-                                      "style": "font-size: 32px"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "sc-for",
-                                        "a": {
-                                          "list": "{{ sel.starItems }}",
-                                          "as": "st",
-                                          "hint-placeholder-count": "5"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kstar",
-                                              "aria-hidden": "true",
-                                              "style": "{{ st.style }}"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "kstar-empty"
-                                                },
-                                                "c": [
-                                                  "★"
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "style": "font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #6B5246"
-                                    },
-                                    "c": [
-                                      "{{ sel.reviews }} PATRONS"
-                                    ]
-                                  }
+                                  "❦ PATRON COMMENDATIONS · HOUSE OF KALZO ❦"
                                 ]
                               },
                               {
                                 "t": "div",
                                 "a": {
-                                  "style": "flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px"
+                                  "class": "krev-summary-grid"
                                 },
                                 "c": [
                                   {
-                                    "t": "sc-for",
+                                    "t": "div",
                                     "a": {
-                                      "list": "{{ sel.dist }}",
-                                      "as": "r",
-                                      "hint-placeholder-count": "5"
+                                      "class": "krev-score-box"
                                     },
                                     "c": [
                                       {
-                                        "t": "div",
+                                        "t": "strong",
                                         "a": {
-                                          "style": "display: flex; align-items: center; gap: 12px; font-family: 'DM Mono', monospace; font-size: 12px"
+                                          "class": "krev-score-num"
+                                        },
+                                        "c": [
+                                          "{{ sel.rating }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kstars-row",
+                                          "aria-label": "{{ sel.rating }} out of 5 stars",
+                                          "style": "font-size: 26px"
                                         },
                                         "c": [
                                           {
-                                            "t": "span",
+                                            "t": "sc-for",
                                             "a": {
-                                              "style": "width: 24px"
-                                            },
-                                            "c": [
-                                              "{{ r.n }}★"
-                                            ]
-                                          },
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "style": "flex: 1; height: 3px; background: rgba(42,29,24,.15)"
+                                              "list": "{{ sel.starItems }}",
+                                              "as": "st",
+                                              "hint-placeholder-count": "5"
                                             },
                                             "c": [
                                               {
-                                                "t": "div",
+                                                "t": "span",
                                                 "a": {
-                                                  "style": "{{ r.bar }}"
+                                                  "class": "kstar",
+                                                  "aria-hidden": "true",
+                                                  "style": "{{ st.style }}"
                                                 },
-                                                "c": []
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "kstar-empty"
+                                                    },
+                                                    "c": [
+                                                      "★"
+                                                    ]
+                                                  }
+                                                ]
                                               }
                                             ]
-                                          },
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "krev-patron-count"
+                                        },
+                                        "c": [
+                                          "{{ sel.reviews }} VERIFIED PATRONS"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "krev-dist-box"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "sc-for",
+                                        "a": {
+                                          "list": "{{ sel.dist }}",
+                                          "as": "r",
+                                          "hint-placeholder-count": "5"
+                                        },
+                                        "c": [
                                           {
-                                            "t": "span",
+                                            "t": "div",
                                             "a": {
-                                              "style": "width: 34px; text-align: right"
+                                              "class": "krev-dist-row"
                                             },
                                             "c": [
-                                              "{{ r.count }}"
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "width: 28px; color: #2A1D18; font-weight: 600"
+                                                },
+                                                "c": [
+                                                  "{{ r.n }}★"
+                                                ]
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "krev-dist-track"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "div",
+                                                    "a": {
+                                                      "style": "{{ r.bar }}"
+                                                    },
+                                                    "c": []
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "width: 34px; text-align: right; color: #6B5246"
+                                                },
+                                                "c": [
+                                                  "{{ r.countParen }}"
+                                                ]
+                                              }
                                             ]
                                           }
                                         ]
@@ -4686,7 +4798,7 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; flex-wrap: wrap; gap: 8px"
+                              "class": "krev-tags-summary"
                             },
                             "c": [
                               {
@@ -4700,14 +4812,14 @@
                                   {
                                     "t": "span",
                                     "a": {
-                                      "style": "display: flex; align-items: center; gap: 8px; border: 1px solid #2A1D18; border-radius: 999px; padding: 6px 14px; font-style: italic; font-size: 17px"
+                                      "class": "krev-summary-pill"
                                     },
                                     "c": [
                                       "{{ t.label }}",
                                       {
                                         "t": "span",
                                         "a": {
-                                          "style": "font-family: 'DM Mono', monospace; font-style: normal; font-size: 11px; color: #9C3A22"
+                                          "class": "krev-summary-pill-count"
                                         },
                                         "c": [
                                           "×{{ t.count }}"
@@ -4722,7 +4834,7 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; flex-direction: column"
+                              "class": "krev-list"
                             },
                             "c": [
                               {
@@ -4734,15 +4846,74 @@
                                 },
                                 "c": [
                                   {
-                                    "t": "div",
+                                    "t": "article",
                                     "a": {
-                                      "style": "padding: 22px 0; border-top: 1px solid rgba(42,29,24,.25); display: flex; flex-direction: column; gap: 8px"
+                                      "class": "krev-card"
                                     },
                                     "c": [
                                       {
                                         "t": "span",
                                         "a": {
-                                          "style": "font-family: Newsreader, serif; font-style: italic; font-size: 28px; line-height: 1.25"
+                                          "class": "kf-corner kf-tl",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-tr",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-bl",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-br",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "krev-card-head"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "krev-stars-badge",
+                                              "aria-hidden": "true"
+                                            },
+                                            "c": [
+                                              "{{ r.stars }}"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "krev-byline"
+                                            },
+                                            "c": [
+                                              "{{ r.byline }}"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "blockquote",
+                                        "a": {
+                                          "class": "krev-quote"
                                         },
                                         "c": [
                                           "“{{ r.text }}”"
@@ -4758,54 +4929,69 @@
                                           {
                                             "t": "div",
                                             "a": {
-                                              "class": "kreview-tags",
-                                              "aria-label": "Review tags"
+                                              "class": "krev-card-foot"
                                             },
                                             "c": [
                                               {
-                                                "t": "sc-for",
+                                                "t": "div",
                                                 "a": {
-                                                  "list": "{{ r.tagItems }}",
-                                                  "as": "tg",
-                                                  "hint-placeholder-count": "3"
+                                                  "class": "kf-filigree-divider",
+                                                  "aria-hidden": "true"
                                                 },
                                                 "c": [
                                                   {
                                                     "t": "span",
                                                     "a": {
-                                                      "class": "kpill kreview-tag"
+                                                      "class": "kf-line"
+                                                    },
+                                                    "c": []
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "kf-gem"
                                                     },
                                                     "c": [
-                                                      "{{ tg.label }}"
+                                                      "❦"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "kf-line"
+                                                    },
+                                                    "c": []
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "kreview-tags",
+                                                  "aria-label": "Review tags"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "sc-for",
+                                                    "a": {
+                                                      "list": "{{ r.tagItems }}",
+                                                      "as": "tg",
+                                                      "hint-placeholder-count": "3"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "span",
+                                                        "a": {
+                                                          "class": "kpill kreview-tag"
+                                                        },
+                                                        "c": [
+                                                          "{{ tg.label }}"
+                                                        ]
+                                                      }
                                                     ]
                                                   }
                                                 ]
                                               }
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "span",
-                                        "a": {
-                                          "style": "display: flex; align-items: center; gap: 8px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #6B5246"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "aria-hidden": "true",
-                                              "style": "color: var(--artist-gold-deep); font-size: 18px; letter-spacing: 2px; line-height: 1"
-                                            },
-                                            "c": [
-                                              "{{ r.stars }}"
-                                            ]
-                                          },
-                                          {
-                                            "t": "span",
-                                            "a": {},
-                                            "c": [
-                                              "— {{ r.byline }}"
                                             ]
                                           }
                                         ]
@@ -5260,6 +5446,7 @@
                                 "t": "button",
                                 "a": {
                                   "sc-camel-on-click": "{{ d.pick }}",
+                                  "disabled": "{{ d.disabled }}",
                                   "aria-label": "{{ d.aria }}",
                                   "aria-pressed": "{{ d.on }}",
                                   "style": "{{ d.style }}"
@@ -5284,14 +5471,50 @@
                                     ]
                                   },
                                   {
-                                    "t": "span",
-                                    "a": {
-                                      "style": "{{ d.dotStyle }}"
-                                    },
-                                    "c": []
+                                    "t": "sc-if",
+                                    "a": { "value": "{{ d.isFree }}", "hint-placeholder-val": "{{ true }}" },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "style": "{{ d.dotStyle }}"
+                                        },
+                                        "c": []
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "t": "sc-if",
+                                    "a": { "value": "{{ d.hasStatusTag }}", "hint-placeholder-val": "{{ false }}" },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "style": "{{ d.tagStyle }}"
+                                        },
+                                        "c": [
+                                          "{{ d.statusTag }}"
+                                        ]
+                                      }
+                                    ]
                                   }
                                 ]
                               }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "sc-if",
+                        "a": { "value": "{{ hasBookedNotice }}", "hint-placeholder-val": "{{ false }}" },
+                        "c": [
+                          {
+                            "t": "p",
+                            "a": {
+                              "style": "margin: -8px 0 0; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #E8B7A6"
+                            },
+                            "c": [
+                              "ALREADY BOOKED: {{ bookedDatesSummary }}"
                             ]
                           }
                         ]

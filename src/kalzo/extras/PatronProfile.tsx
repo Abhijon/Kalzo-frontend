@@ -419,7 +419,7 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                   <div className="kb-seal">{tab === "Bookings" ? <active.icon size={30} /> : <Star size={30} />}</div>
                   <h3>{tab === "Bookings" ? active.label : "Booked artists"}</h3>
                   <p>{tab === "Bookings" ? active.empty : "Artists from your completed mehfils appear here."}</p>
-                  <Link to="/" className="kb-cta">Find an artist →</Link>
+                  <Link to="/" hash="finder" className="kb-cta">Find an artist →</Link>
                 </div>
               )}
             </div>
