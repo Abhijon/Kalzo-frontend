@@ -48,10 +48,15 @@ function Room() {
     return <p className="kl-note">Loading your booking…</p>;
   }
 
+  const chargeInr =
+    Number(b.customerPaysInr || 0) > 0
+      ? Number(b.customerPaysInr)
+      : Number(b.amountInr || 0) + Number(b.platformFeeInr || 0);
+
   const needsPayment =
     b.paymentStatus !== "paid" &&
     (b.status === "pending" || b.status === "accepted") &&
-    (b.amountInr ?? 0) > 0;
+    chargeInr > 0;
 
   const needsReview =
     b.paymentStatus === "paid" && b.status === "completed" && !b.review;
@@ -68,7 +73,7 @@ function Room() {
     try {
       const res = await payForBooking({
         bookingId: b.id,
-        amountInr: b.amountInr ?? 0,
+        amountInr: chargeInr,
         artistName: b.artist?.stageName,
         description: `Kalzo booking · ${b.eventDate?.slice(0, 10) ?? ""}`,
         forceNewOrder: true,
@@ -113,8 +118,8 @@ function Room() {
                   {payBusy
                     ? "OPENING CHECKOUT…"
                     : b.paymentStatus === "failed"
-                      ? `RETRY PAYMENT · ₹${(b.amountInr ?? 0).toLocaleString("en-IN")}`
-                      : `PAY ₹${(b.amountInr ?? 0).toLocaleString("en-IN")} · SEAL INVITATION`}
+                      ? `RETRY PAYMENT · ₹${chargeInr.toLocaleString("en-IN")}`
+                      : `PAY ₹${chargeInr.toLocaleString("en-IN")} · SEAL INVITATION`}
                 </span>
               </button>
               {payErr ? (
@@ -127,7 +132,7 @@ function Room() {
         ) : needsSelfServe ? (
           <SuggestedArtistsGrid
             bookingId={b.id}
-            totalPaidInr={b.totalPaidInr || b.amountInr || 0}
+            totalPaidInr={b.totalPaidInr || chargeInr}
             reassignmentCount={b.reassignmentCount ?? 0}
             onChanged={() => void reload()}
           />

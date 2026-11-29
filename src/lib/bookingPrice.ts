@@ -109,7 +109,7 @@ export function priceBooking(artist: PricedArtist | Record<string, unknown>, req
   if (qty !== req.quantity) throw new Error("Choose a shorter booking.");
   const performance = rate * qty;
   const subtotal = performance + travel + stay;
-  const fee = serviceFee(rate);
+  const fee = serviceFee(subtotal);
   return {
     rate,
     quantity: qty,
@@ -119,7 +119,7 @@ export function priceBooking(artist: PricedArtist | Record<string, unknown>, req
     subtotal,
     fee,
     patronPays: subtotal + fee,
-    artistNet: subtotal - fee,
+    artistNet: subtotal,
   };
 }
 

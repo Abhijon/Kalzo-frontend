@@ -11,22 +11,23 @@ const base = {
 };
 
 describe("booking price (flat fee bands)", () => {
-  it("charges rate x hours plus the ₹199 band fee for a ₹3,000 rate", () => {
+  it("charges rate x hours plus fee band on the subtotal", () => {
     const p = priceBooking(base, { quantity: 3, city: "" });
     expect(p.subtotal).toBe(9000);
-    expect(p.fee).toBe(199);
-    expect(p.patronPays).toBe(9199);
-    expect(p.artistNet).toBe(8801);
+    expect(p.fee).toBe(500);
+    expect(p.patronPays).toBe(9500);
+    expect(p.artistNet).toBe(9000);
   });
-  it("uses the ₹99, ₹299 and ₹500 bands", () => {
-    expect(priceBooking({ ...base, rate_inr: 2500 }, { quantity: 1, city: "" }).fee).toBe(99);
-    expect(priceBooking({ ...base, rate_inr: 7500 }, { quantity: 1, city: "" }).fee).toBe(299);
-    expect(priceBooking({ ...base, rate_inr: 9000 }, { quantity: 1, city: "" }).fee).toBe(500);
+  it("uses the ₹99, ₹199, ₹299 and ₹500 bands on order amount", () => {
+    expect(priceBooking({ ...base, rate_inr: 2000 }, { quantity: 1, city: "" }).fee).toBe(99);
+    expect(priceBooking({ ...base, rate_inr: 2500 }, { quantity: 1, city: "" }).fee).toBe(199);
+    expect(priceBooking({ ...base, rate_inr: 5000 }, { quantity: 1, city: "" }).fee).toBe(299);
+    expect(priceBooking({ ...base, rate_inr: 7500 }, { quantity: 1, city: "" }).fee).toBe(500);
   });
   it("adds travel and stay when the artist charges them separately", () => {
     const p = priceBooking({ ...base, travel_setting: "excluding", travel_charge_inr: 2000, stay_charge_inr: 1500 }, { quantity: 2, city: "" });
     expect(p.subtotal).toBe(6000 + 3500);
-    expect(p.patronPays).toBe(9500 + 199);
+    expect(p.patronPays).toBe(9500 + 500);
   });
   it("keeps default travel/stay when a city only overrides the hourly rate as separate with empty charges", () => {
     const artist = {

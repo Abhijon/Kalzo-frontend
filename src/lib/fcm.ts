@@ -7,14 +7,26 @@ const TOKEN_KEY = "kalzo_fcm_token";
 let foregroundListening = false;
 let pushNavListening = false;
 let registerInFlight: Promise<string | null> | null = null;
+let messagingSwReg: ServiceWorkerRegistration | null = null;
 
 /** Website-only clients — always "web" so Android/iOS Chrome get webpush, not native FCM. */
 function detectPlatform(): "web" | "android" | "ios" {
   return "web";
 }
 
+/** Mobile browsers often suppress page-level `new Notification` while the tab is focused. */
+function isMobileWeb(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  // iPadOS 13+ desktop UA still has touch
+  if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) return true;
+  return false;
+}
+
 async function ensureMessagingSw(cfg: NonNullable<ReturnType<typeof readFirebaseWebConfig>>) {
   if (!("serviceWorker" in navigator)) return null;
+  if (messagingSwReg) return messagingSwReg;
   const qs = new URLSearchParams({
     apiKey: cfg.apiKey,
     authDomain: cfg.authDomain,
@@ -27,7 +39,61 @@ async function ensureMessagingSw(cfg: NonNullable<ReturnType<typeof readFirebase
     { scope: "/" },
   );
   await navigator.serviceWorker.ready;
+  messagingSwReg = reg;
   return reg;
+}
+
+/** Prefer SW showNotification — works on mobile Chrome foreground; page Notification often does not. */
+async function showForegroundNotification(
+  title: string,
+  body: string,
+  data: Record<string, string>,
+) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+
+  const tag = data.bookingId
+    ? `kalzo-booking-${data.bookingId}`
+    : data.conversationId
+      ? `kalzo-chat-${data.conversationId}`
+      : "kalzo-push";
+  const opts: NotificationOptions = {
+    body,
+    data,
+    icon: "/favicon.png",
+    tag,
+    renotify: true,
+  };
+
+  const useSw = isMobileWeb() || !("Notification" in window);
+  if (useSw && "serviceWorker" in navigator) {
+    try {
+      const reg = messagingSwReg || (await navigator.serviceWorker.ready);
+      await reg.showNotification(title, opts);
+      console.log("[fcm] foreground shown via service worker");
+      return;
+    } catch (err) {
+      console.warn("[fcm] SW showNotification failed, trying page Notification", err);
+    }
+  }
+
+  try {
+    const n = new Notification(title, opts);
+    n.onclick = () => {
+      n.close();
+      navigateFromPushData(data);
+    };
+  } catch (err) {
+    console.warn("[fcm] foreground Notification failed", err);
+    // Last resort: SW even on desktop
+    if ("serviceWorker" in navigator) {
+      try {
+        const reg = messagingSwReg || (await navigator.serviceWorker.ready);
+        await reg.showNotification(title, opts);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
 }
 
 /** Listen for SW postMessage when notificationclick can't navigate(). */
@@ -112,7 +178,7 @@ export async function unregisterFcmToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-/** Foreground: show Notification + click → deep link (Win+N / toast click). */
+/** Foreground: show system notification (SW on mobile) + click → soft deep link. */
 export async function listenForegroundMessages(
   onMsg?: (payload: { title?: string; body?: string; data?: Record<string, string> }) => void,
 ) {
@@ -125,26 +191,11 @@ export async function listenForegroundMessages(
     const title = payload.notification?.title || payload.data?.title || "Kalzo";
     const body = payload.notification?.body || payload.data?.body || "";
     const data = { ...((payload.data as Record<string, string>) || {}) };
-    // Normalize deep link onto data for click handler
+    // Normalize deep link onto data for click handler / SW notificationclick
     data.url = pathFromPushData(data);
-    console.log("[fcm] foreground message", { title, body, data });
+    console.log("[fcm] foreground message", { title, body, data, mobile: isMobileWeb() });
 
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      try {
-        const n = new Notification(title, {
-          body,
-          data,
-          icon: "/favicon.png",
-          tag: data.bookingId ? `kalzo-booking-${data.bookingId}` : "kalzo-push",
-        });
-        n.onclick = () => {
-          n.close();
-          navigateFromPushData(data);
-        };
-      } catch (err) {
-        console.warn("[fcm] foreground Notification failed", err);
-      }
-    }
+    void showForegroundNotification(title, body, data);
     onMsg?.({ title, body, data });
   });
 }

@@ -2237,24 +2237,24 @@ export function ArtistProfileEditor() {
               className={"ka-drop round" + (err("photo") ? " ka-input-invalid" : "")}
               title={previewSrc(form.photo_path) ? "Click to change profile photograph" : "Click to upload profile photograph"}
             >
-              {previewSrc(form.photo_path) ? (
-                <img src={previewSrc(form.photo_path)} alt="Profile photograph preview" />
-              ) : (
-                <span>Profile photograph *</span>
-              )}
+            {previewSrc(form.photo_path) ? (
+              <img src={previewSrc(form.photo_path)} alt="Profile photograph preview" />
+            ) : (
+              <span>Profile photograph *</span>
+            )}
               {mediaStatus.photo === "uploading" && <UploadPctOverlay ratio={uploadProgress.photo} />}
-              <input
-                type="file"
+            <input
+              type="file"
                 title=""
-                aria-label="Upload profile photo"
-                accept="image/jpeg,image/png,image/webp,image/jpg,.jpg,.jpeg,.png,.webp"
-                disabled={busy}
-                onChange={(e) => {
-                  pickFile(e.target.files?.[0], -1);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+              aria-label="Upload profile photo"
+              accept="image/jpeg,image/png,image/webp,image/jpg,.jpg,.jpeg,.png,.webp"
+              disabled={busy}
+              onChange={(e) => {
+                pickFile(e.target.files?.[0], -1);
+                e.target.value = "";
+              }}
+            />
+          </label>
             {previewSrc(form.photo_path) && (
               <button
                 type="button"
@@ -2305,24 +2305,24 @@ export function ArtistProfileEditor() {
               className={"ka-drop round" + (err("art_photo") ? " ka-input-invalid" : "")}
               title={previewSrc(form.art_photo_path) ? "Click to change art photograph" : "Click to upload art photograph"}
             >
-              {previewSrc(form.art_photo_path) ? (
-                <img src={previewSrc(form.art_photo_path)} alt="Art photograph preview" />
-              ) : (
+            {previewSrc(form.art_photo_path) ? (
+              <img src={previewSrc(form.art_photo_path)} alt="Art photograph preview" />
+            ) : (
                 <span>Art photograph · shown in the circle</span>
-              )}
+            )}
               {mediaStatus.artPhoto === "uploading" && <UploadPctOverlay ratio={uploadProgress.artPhoto} />}
-              <input
-                type="file"
+            <input
+              type="file"
                 title=""
-                aria-label="Upload art photo"
-                accept="image/jpeg,image/png,image/webp,image/jpg,.jpg,.jpeg,.png,.webp"
-                disabled={busy}
-                onChange={(e) => {
-                  pickFile(e.target.files?.[0], -3);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+              aria-label="Upload art photo"
+              accept="image/jpeg,image/png,image/webp,image/jpg,.jpg,.jpeg,.png,.webp"
+              disabled={busy}
+              onChange={(e) => {
+                pickFile(e.target.files?.[0], -3);
+                e.target.value = "";
+              }}
+            />
+          </label>
             {previewSrc(form.art_photo_path) && (
               <button
                 type="button"
@@ -2366,7 +2366,7 @@ export function ArtistProfileEditor() {
                 <Trash2 size={15} />
               </button>
             )}
-          </div>
+        </div>
         </div>
         {(mediaStatus.photo === "error" || mediaStatus.artPhoto === "error") && (
           <p className="kl-error">A photograph failed to upload — re-attach to retry.</p>
@@ -2530,14 +2530,14 @@ export function ArtistProfileEditor() {
         <LiveRecorder kind="face" busy={busy} onDone={pickFace} />
         {previewSrc(form.face_video_path) && (
           <div className="ka-face-preview">
-            <video
-              className="kl-photo"
-              key={previewSrc(form.face_video_path)}
-              src={`${previewSrc(form.face_video_path)}#t=0.1`}
-              controls
-              playsInline
-              preload="metadata"
-            />
+          <video
+            className="kl-photo"
+            key={previewSrc(form.face_video_path)}
+            src={`${previewSrc(form.face_video_path)}#t=0.1`}
+            controls
+            playsInline
+            preload="metadata"
+          />
             {mediaStatus.faceVideo === "uploading" && (
               <UploadPctOverlay ratio={uploadProgress.faceVideo} />
             )}
@@ -2743,14 +2743,14 @@ export function ArtistProfileEditor() {
                     cityAsk.travel === "separate" ? cityAsk.stay_charge : f.stay_charge_inr;
 
                   return {
-                    ...f,
+                  ...f,
                     rate_inr: (!f.rate_inr || f.rate_inr === 0 || cityAsk.city === f.current_city || cityAsk.city === f.base_city)
                       ? cityAsk.rate
                       : f.rate_inr,
                     travel_setting: updatedTravelSetting,
                     travel_charge_inr: updatedTravelCharge,
                     stay_charge_inr: updatedStayCharge,
-                    city_rates: { ...f.city_rates, [cityAsk.city]: normalizedCityRate(cityAsk) },
+                  city_rates: { ...f.city_rates, [cityAsk.city]: normalizedCityRate(cityAsk) },
                   };
                 });
                 setSavedCity(cityAsk?.city ?? "");

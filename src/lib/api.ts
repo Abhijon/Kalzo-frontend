@@ -888,6 +888,23 @@ export const api = {
       req(`${API_V1}/favorites/${encodeURIComponent(artistId)}`, { method: "DELETE" }),
   },
 
+  wallet: {
+    /** GET /artist/wallet */
+    summary: () => req(`${API_V1}/artist/wallet`),
+    /** GET /artist/wallet/earnings */
+    earnings: (params?: { page?: number; limit?: number }) =>
+      req(`${API_V1}/artist/wallet/earnings`, { params }),
+    /** GET /artist/wallet/withdrawals */
+    withdrawals: (params?: { page?: number; limit?: number }) =>
+      req(`${API_V1}/artist/wallet/withdrawals`, { params }),
+    /** POST /artist/wallet/withdrawals */
+    requestWithdraw: (amountInr: number) =>
+      req(`${API_V1}/artist/wallet/withdrawals`, {
+        method: "POST",
+        body: { amountInr },
+      }),
+  },
+
   admin: {
     getStats:     ()                            => req(`${API_V1}/admin/stats`),
     listBookings: (params?: Record<string, any>) => req(`${API_V1}/admin/bookings`,     { params }),
@@ -902,6 +919,26 @@ export const api = {
     /** Reject with required comment → PATCH /admin/artists/:id/reject */
     rejectArtist: (id: string, reason: string) =>
       req(`${API_V1}/admin/artists/${id}/reject`, { method: "PATCH", body: { reason } }),
+    /** GET /admin/wallet/stats */
+    walletStats: () => req(`${API_V1}/admin/wallet/stats`),
+    /** GET /admin/wallet/earnings */
+    walletEarnings: (params?: { page?: number; limit?: number }) =>
+      req(`${API_V1}/admin/wallet/earnings`, { params }),
+    /** GET /admin/wallet/withdrawals */
+    walletWithdrawals: (params?: {
+      page?: number;
+      limit?: number;
+      status?: "pending" | "approved" | "rejected" | "paid";
+    }) => req(`${API_V1}/admin/wallet/withdrawals`, { params }),
+    /** PATCH /admin/wallet/withdrawals/:id */
+    updateWalletWithdrawal: (
+      id: string,
+      body: { status: "approved" | "rejected" | "paid"; adminRemark?: string },
+    ) =>
+      req(`${API_V1}/admin/wallet/withdrawals/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body,
+      }),
   },
 };
 

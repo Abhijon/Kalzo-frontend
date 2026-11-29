@@ -42,7 +42,9 @@ function Tabs() {
           to={t.to}
           className={
             path === t.to ||
-            (t.to === "/artist/profile" && ["/artist/bookings", "/artist/wallet"].includes(path))
+            (t.to === "/artist/profile" &&
+              (["/artist/bookings", "/artist/wallet", "/artist/wallet-requests"].includes(path) ||
+                path.startsWith("/artist/bookings")))
               ? "on"
               : ""
           }
@@ -56,8 +58,9 @@ function Tabs() {
 }
 function ProfileSections() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  return ["/artist/profile", "/artist/wallet", "/artist/kyc/callback"].includes(path) ||
-    path.startsWith("/artist/bookings") ? (
+  return ["/artist/profile", "/artist/wallet", "/artist/wallet-requests", "/artist/kyc/callback"].includes(
+    path,
+  ) || path.startsWith("/artist/bookings") ? (
     <ProfileMenu />
   ) : null;
 }
