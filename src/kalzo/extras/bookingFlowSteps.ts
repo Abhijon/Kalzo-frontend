@@ -27,6 +27,8 @@ export function bookingFlowIndex(status: string, paymentStatus: string): number 
     case "completed":
       return 5;
     case "rejected":
+    case "artist_unavailable":
+    case "cancelled":
       return -1;
     default:
       return 0;
@@ -37,7 +39,9 @@ export function statusDisplayLabel(status: string): string {
   const map: Record<string, string> = {
     pending: "awaiting artist",
     accepted: "accepted",
-    rejected: "rejected",
+    rejected: "artist declined",
+    artist_unavailable: "artist unavailable",
+    cancelled: "cancelled · refunded",
     arrived: "arrived · share OTP",
     arrival_confirmed: "arrival confirmed",
     performing: "live performance",

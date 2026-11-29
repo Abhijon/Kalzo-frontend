@@ -4,6 +4,7 @@ import { AccountShell } from "@/kalzo/extras/AccountShell";
 import { payForBooking } from "@/kalzo/extras/bookingClick";
 import { BookingDetailView, useBookingById } from "@/kalzo/extras/BookingDetailView";
 import { CompletionReview } from "@/kalzo/extras/patron/CompletionReview";
+import { SuggestedArtistsGrid } from "@/kalzo/extras/SuggestedArtistsGrid";
 import { kalzoHead } from "@/lib/routeHead";
 
 export const Route = createFileRoute("/bookings/$bookingId")({
@@ -54,6 +55,11 @@ function Room() {
 
   const needsReview =
     b.paymentStatus === "paid" && b.status === "completed" && !b.review;
+
+  const needsSelfServe =
+    b.paymentStatus === "paid" &&
+    (b.status === "artist_unavailable" || b.status === "rejected") &&
+    (b.refundStatus ?? "none") === "none";
 
   const onRetryPayment = async () => {
     if (payBusy) return;
@@ -107,6 +113,13 @@ function Room() {
               </p>
             ) : null}
           </div>
+        ) : needsSelfServe ? (
+          <SuggestedArtistsGrid
+            bookingId={b.id}
+            totalPaidInr={b.totalPaidInr || b.amountInr || 0}
+            reassignmentCount={b.reassignmentCount ?? 0}
+            onChanged={() => void reload()}
+          />
         ) : needsReview ? (
           <CompletionReview booking={b.id} onSaved={() => void reload()} />
         ) : undefined

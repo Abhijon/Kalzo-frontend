@@ -28,12 +28,10 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import {
   adminData,
   adminSupportHistory,
-  approveBookingCancellation,
 } from "@/lib/kalzo.functions";
 import { api, artistFrom, artistListFrom, getAuthToken, getStoredUser } from "@/lib/api";
 import { PatronGate } from "../PatronGate";
 import { canPublishArtist } from "../launchRules";
-import { openVintageConfirm } from "../JoinArtistModal";
 import { awaitingVerification, dailyCounts, inLastDays, paidRevenue, needsRefundReview } from "./metrics";
 import "../account.css";
 import "./admin.css";
@@ -100,7 +98,6 @@ function textMessage(v: unknown): { role: string; text: string } {
 }
 export function AdminDashboard() {
   const read = useServerFn(adminData),
-    approveCancellation = useServerFn(approveBookingCancellation),
     history = useServerFn(adminSupportHistory);
   const [signed, setSigned] = useState<boolean | null>(() => {
     if (typeof window === "undefined") return null;
@@ -570,8 +567,8 @@ export function AdminDashboard() {
                       />
                       <Attention
                         icon={CalendarDays}
-                        title="Cancellations & refunds"
-                        text={`${data.bookings.filter(needsRefundReview).length} bookings require review or processing`}
+                        title="Refund ledger"
+                        text={`${data.bookings.filter(needsRefundReview).length} failed refunds need attention · automated Razorpay`}
                         onClick={() => {
                           go("Bookings");
                           setFilter("refund_review");
@@ -1074,32 +1071,43 @@ export function AdminDashboard() {
       </Dialog>
       <Dialog open={!!booking} onOpenChange={o => { if (!o) setBookingId(null); }}>
         <DialogContent className="kd-dialog">
-          <DialogTitle>Booking review · {booking?.id.slice(0, 8)}</DialogTitle>
-          <DialogDescription>Cancellation and original-payment refund review</DialogDescription>
+          <DialogTitle>Booking audit · {booking?.id.slice(0, 8)}</DialogTitle>
+          <DialogDescription>Read-only Razorpay refund ledger (no manual approval)</DialogDescription>
           {booking && <>
             <h3>{booking.artist_name}</h3>
             <p>{booking.event_date} · {booking.slot}</p>
             <p>{booking.address}</p>
-            <dl><div><dt>Paid amount</dt><dd>{money(booking.amount_inr)}</dd></div><div><dt>Performance</dt><dd>{human(booking.workflow_stage)}</dd></div><div><dt>Refund</dt><dd>{human(booking.refund_status)}</dd></div></dl>
+            <dl>
+              <div><dt>Paid amount</dt><dd>{money(booking.amount_inr)}</dd></div>
+              <div><dt>Status</dt><dd>{human(booking.workflow_stage)}</dd></div>
+              <div><dt>Refund status</dt><dd>{human(booking.refund_status)}</dd></div>
+              {(booking as { refund_razorpay_id?: string }).refund_razorpay_id ? (
+                <div>
+                  <dt>Razorpay refund</dt>
+                  <dd>
+                    <code>{(booking as { refund_razorpay_id?: string }).refund_razorpay_id}</code>
+                  </dd>
+                </div>
+              ) : null}
+              {(booking as { refund_amount_inr?: number }).refund_amount_inr ? (
+                <div>
+                  <dt>Refund amount</dt>
+                  <dd>{money(Number((booking as { refund_amount_inr?: number }).refund_amount_inr))}</dd>
+                </div>
+              ) : null}
+            </dl>
             {booking.note && <p>{booking.note}</p>}
             {error && <p role="alert" className="kd-error">{error}</p>}
-            {booking.refund_status === "review_required" && <Button disabled={busy} onClick={() => {
-              openVintageConfirm({
-                icon: "alert",
-                eyebrow: "ADMINISTRATIVE ACTION",
-                title: "Approve Cancellation & Queue Refund?",
-                description: "Approve cancellation and queue the refund? This records your decision and holds unreleased artist payments; it does not transfer money directly.",
-                confirmLabel: "CONFIRM & QUEUE REFUND",
-                cancelLabel: "GO BACK",
-                onConfirm: async () => {
-                  setBusy(true); setError("");
-                  try { await approveCancellation({ data: { id: booking.id } }); await load(); }
-                  catch (e) { setError(e instanceof Error ? e.message : "Unable to approve cancellation."); }
-                  finally { setBusy(false); }
-                }
-              });
-            }}><CircleCheck size={16} />Approve cancellation & queue refund</Button>}
-            <div className="kd-notice">Refund transfers to the original payment source are not connected yet. Approval records your decision and holds unreleased artist payments; it does not mark money as refunded.</div>
+            {booking.refund_status === "failed" ? (
+              <div className="kd-notice" role="alert">
+                Automated Razorpay refund failed. Check merchant balance and retry from the patron
+                booking page, or contact Razorpay support. Do not mark refunds as successful here.
+              </div>
+            ) : (
+              <div className="kd-notice">
+                Patron refunds run instantly via the Razorpay Refund API. This panel is audit-only.
+              </div>
+            )}
           </>}
         </DialogContent>
       </Dialog>

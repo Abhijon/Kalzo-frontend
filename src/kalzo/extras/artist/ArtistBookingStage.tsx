@@ -201,7 +201,7 @@ export function ArtistBookingStage({
   if (status === "rejected") {
     return (
       <div className="ka-stage-panel">
-        <p>You rejected this invitation. The patron&apos;s refund is under review.</p>
+        <p>You rejected this invitation. The patron can pick another artist or take an instant Razorpay refund.</p>
       </div>
     );
   }

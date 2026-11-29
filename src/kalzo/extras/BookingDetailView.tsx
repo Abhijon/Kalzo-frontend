@@ -29,8 +29,15 @@ export type BookingDto = {
   guests: string | null;
   note: string | null;
   amountInr: number;
+  totalPaidInr?: number;
   status: string;
   paymentStatus: string;
+  reassignmentCount?: number;
+  refundStatus?: string;
+  refundAmountInr?: number;
+  refundRazorpayId?: string | null;
+  refundProcessedAt?: string | null;
+  refundError?: string | null;
   codeReveal?: "none" | "arrival" | "closing";
   arrivalCode?: string | null;
   closingCode?: string | null;
@@ -59,8 +66,15 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
     guests: raw.guests ?? null,
     note: raw.note ?? null,
     amountInr: Number(raw.amountInr ?? raw.amount_inr ?? 0),
+    totalPaidInr: Number(raw.totalPaidInr ?? raw.total_paid_inr ?? raw.amountInr ?? raw.amount_inr ?? 0),
     status: String(raw.status ?? "pending"),
     paymentStatus: String(raw.paymentStatus ?? raw.payment_status ?? "unpaid").toLowerCase(),
+    reassignmentCount: Number(raw.reassignmentCount ?? raw.reassignment_count ?? 0),
+    refundStatus: String(raw.refundStatus ?? raw.refund_status ?? "none"),
+    refundAmountInr: Number(raw.refundAmountInr ?? raw.refund_amount_inr ?? 0),
+    refundRazorpayId: raw.refundRazorpayId ?? raw.refund_razorpay_id ?? null,
+    refundProcessedAt: raw.refundProcessedAt ?? raw.refund_processed_at ?? null,
+    refundError: raw.refundError ?? raw.refund_error ?? null,
     codeReveal:
       raw.codeReveal === "arrival" || raw.codeReveal === "closing" ? raw.codeReveal : "none",
     arrivalCode: raw.arrivalCode ?? raw.arrival_code ?? null,
@@ -97,9 +111,13 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
 
 const PATRON_NOTES: Record<string, string> = {
   payment_pending: "Payment is pending. Complete payment to send this invitation to the artist.",
-  pending: "Waiting for the artist to accept your request.",
+  pending: "Waiting for the artist to accept your request. 100% secured with Kalzo.",
   accepted: "Your artist accepted. On the day, they will confirm arrival and ask for your OTP.",
-  rejected: "This booking was rejected by the artist.",
+  rejected:
+    "This artist declined. Your payment stays secured — pick another artist or take an instant full refund below.",
+  artist_unavailable:
+    "Another patron was accepted for this date. Your payment stays secured — pick another artist or take an instant full refund below.",
+  cancelled: "This booking was cancelled. If a refund was issued, banks typically credit within 5–7 working days.",
   arrived: "Your artist has arrived. Share the arrival OTP below so they can check in.",
   arrival_confirmed: "Arrival confirmed. The artist is recording a short venue check-in video.",
   performing: "The performance is underway. Keep this screen ready for the closing OTP.",
@@ -245,9 +263,68 @@ export function BookingDetailView({
         </div>
       </header>
 
-      <BookingFlowStepper status={b.status} paymentStatus={b.paymentStatus} />
+      {b.status !== "rejected" &&
+      b.status !== "artist_unavailable" &&
+      b.status !== "cancelled" ? (
+        <BookingFlowStepper status={b.status} paymentStatus={b.paymentStatus} />
+      ) : null}
 
       <p className="kb-detail-lead">{notes[leadKey] ?? "This booking is in progress."}</p>
+
+      {audience === "patron" &&
+      paid &&
+      (b.status === "artist_unavailable" || b.status === "rejected") &&
+      (b.refundStatus ?? "none") === "none" ? (
+        <div className="kb-unavailable-banner" role="status">
+          <strong>
+            {b.status === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
+          </strong>
+          <p>
+            Your payment of{" "}
+            <strong>
+              ₹{Number(b.totalPaidInr || b.amountInr || 0).toLocaleString("en-IN")}
+            </strong>{" "}
+            is 100% secure with Kalzo. Pick another available artist below, or cancel for an
+            instant full refund.
+          </p>
+        </div>
+      ) : null}
+
+      {audience === "patron" &&
+      (b.refundStatus === "refunded" || b.refundStatus === "partial_refunded") ? (
+        <div className="kb-refund-seal" role="status">
+          <strong>
+            {b.refundStatus === "refunded"
+              ? "Booking cancelled · refunded"
+              : "Difference refunded · booking transferred"}
+          </strong>
+          <p>
+            Refund amount:{" "}
+            <strong>
+              ₹{Number(b.refundAmountInr || 0).toLocaleString("en-IN")}
+            </strong>
+            {b.refundRazorpayId ? (
+              <>
+                {" "}
+                · Ref: <code>{b.refundRazorpayId}</code>
+              </>
+            ) : null}
+          </p>
+          <p className="kb-refund-seal-note">
+            Razorpay has dispatched the refund. Banks typically credit within 5–7 working days.
+          </p>
+        </div>
+      ) : null}
+
+      {audience === "patron" && b.refundStatus === "failed" ? (
+        <div className="kb-unavailable-banner" role="alert">
+          <strong>Refund initiation delayed</strong>
+          <p>
+            {b.refundError ||
+              "We could not complete the Razorpay refund automatically. Please retry or contact Kalzo support."}
+          </p>
+        </div>
+      ) : null}
 
       {audience === "patron" && paid && b.codeReveal === "arrival" && b.arrivalCode ? (
         <BookingCodeCard kind="arrival" code={b.arrivalCode} />
@@ -304,7 +381,7 @@ export function BookingDetailView({
           <span>
             {audience === "patron"
               ? paid
-                ? "Held in Kalzo safe-keeping until the show is done. Full refund if the artist declines."
+                ? "Held in Kalzo safe-keeping until the show is done. Instant Razorpay refund if the artist declines or the date is taken."
                 : "Payment pending — the artist will see this invitation only after you pay."
               : paid
                 ? "Payment received and held by Kalzo until the show is done."
