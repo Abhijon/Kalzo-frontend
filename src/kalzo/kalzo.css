@@ -328,14 +328,38 @@ input:focus {
   }
 }
 
-.kpill:hover {
-  background: #2A1D18 !important;
-  color: #F2E7D3 !important
+/* Unselected hover: subtle, crisp vintage parchment tint with dark ink text */
+.kpill:not([aria-pressed="true"]):hover {
+  background: rgba(42, 29, 24, 0.08) !important;
+  color: #2A1D18 !important;
+  border-color: #2A1D18 !important;
 }
 
-.kpillD:hover {
-  background: #F2E7D3 !important;
-  color: #2A1D18 !important
+.kpillD:not([aria-pressed="true"]):hover {
+  background: rgba(42, 29, 24, 0.08) !important;
+  color: #2A1D18 !important;
+  border-color: #2A1D18 !important;
+}
+
+/* Selected state: stays firmly selected on click, hover, focus, and active */
+.kpill[aria-pressed="true"],
+.kpill[aria-pressed="true"]:hover,
+.kpill[aria-pressed="true"]:focus,
+.kpill[aria-pressed="true"]:active {
+  background: #2A1D18 !important;
+  color: #F2E7D3 !important;
+  border-color: #2A1D18 !important;
+  box-shadow: 0 2px 8px rgba(42, 29, 24, 0.22) !important;
+}
+
+.kpillD[aria-pressed="true"],
+.kpillD[aria-pressed="true"]:hover,
+.kpillD[aria-pressed="true"]:focus,
+.kpillD[aria-pressed="true"]:active {
+  background: #2A1D18 !important;
+  color: #F2E7D3 !important;
+  border-color: #2A1D18 !important;
+  box-shadow: 0 2px 8px rgba(42, 29, 24, 0.22) !important;
 }
 
 .klink:hover {
@@ -3619,6 +3643,115 @@ video.kartist-art {
 
 .kbook-cta-btn:active {
   transform: scale(0.98);
+}
+
+/* ── House of Kalzo Booking Slots Grid & Vintage Time Pills ── */
+.kbook-slots-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+.kbook-slot-pill {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(42, 29, 24, 0.32) !important;
+  padding: 9px 12px !important;
+  min-height: 42px !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  line-height: 1.15 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  background: rgba(255, 251, 242, 0.8) !important;
+  color: #2A1D18 !important;
+  cursor: pointer !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 1px 2px rgba(42, 29, 24, 0.04) !important;
+}
+
+/* Unselected slot hover */
+.kbook-slot-pill:not([aria-pressed="true"]):not(:disabled):hover {
+  background: rgba(42, 29, 24, 0.09) !important;
+  border-color: #2A1D18 !important;
+  color: #2A1D18 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.08) !important;
+}
+
+/* Selected slot */
+.kbook-slot-pill[aria-pressed="true"],
+.kbook-slot-pill[aria-pressed="true"]:hover,
+.kbook-slot-pill[aria-pressed="true"]:focus,
+.kbook-slot-pill[aria-pressed="true"]:active {
+  background: #2A1D18 !important;
+  border-color: #2A1D18 !important;
+  color: #FFF8EC !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(42, 29, 24, 0.28) !important;
+}
+
+.kbook-slot-pill .kbook-slot-status {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  opacity: 0.72;
+}
+
+.kbook-slot-pill[aria-pressed="true"] .kbook-slot-status,
+.kbook-slot-pill[aria-pressed="true"]:hover .kbook-slot-status {
+  color: #E7A042 !important; /* Heritage Amber/Gold */
+  opacity: 1 !important;
+}
+
+/* Disabled/engaged slot */
+.kbook-slot-pill[aria-disabled="true"],
+.kbook-slot-pill:disabled {
+  opacity: 0.42 !important;
+  text-decoration: line-through !important;
+  cursor: not-allowed !important;
+  background: transparent !important;
+  border-style: dashed !important;
+  border-color: rgba(42, 29, 24, 0.2) !important;
+}
+
+@media (max-width: 860px) {
+  .kbook-slots-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 9px !important;
+  }
+}
+
+@media (max-width: 580px) {
+  .kbook-slots-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .kbook-slot-pill {
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
+    min-height: 40px !important;
+  }
+  .kbook-slot-pill .kbook-slot-status {
+    font-size: 9px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .kbook-slots-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 @media (max-width: 768px) {

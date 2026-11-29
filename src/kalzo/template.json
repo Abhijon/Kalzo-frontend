@@ -5902,7 +5902,7 @@
                                 "a": {
                                   "sc-camel-on-click": "{{ e.pick }}",
                                   "aria-pressed": "{{ e.on }}",
-                                  "class": "kpillD",
+                                  "class": "kpillD kbook-occasion-pill",
                                   "style": "{{ e.style }}"
                                 },
                                 "c": [
@@ -6435,7 +6435,8 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: flex; flex-wrap: wrap; justify-content: center; gap: 10px"
+                          "class": "kbook-slots-grid",
+                          "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; width: 100%; box-sizing: border-box"
                         },
                         "c": [
                           {
@@ -6449,6 +6450,7 @@
                               {
                                 "t": "button",
                                 "a": {
+                                  "class": "kbook-slot-pill",
                                   "sc-camel-on-click": "{{ s.pick }}",
                                   "aria-label": "{{ s.aria }}",
                                   "aria-pressed": "{{ s.on }}",
@@ -6459,6 +6461,7 @@
                                   {
                                     "t": "span",
                                     "a": {
+                                      "class": "kbook-slot-status",
                                       "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-left: 6px"
                                     },
                                     "c": [
@@ -6496,7 +6499,7 @@
                                 "a": {
                                   "sc-camel-on-click": "{{ lessHours }}",
                                   "aria-label": "Less",
-                                  "class": "kpillD",
+                                  "class": "kpillD kbook-occasion-pill",
                                   "style": "width: 44px; height: 44px; border-radius: 999px; border: 1px solid #2A1D18; background: transparent; color: #2A1D18; font-size: 22px"
                                 },
                                 "c": [
@@ -6517,7 +6520,7 @@
                                 "a": {
                                   "sc-camel-on-click": "{{ moreHours }}",
                                   "aria-label": "More",
-                                  "class": "kpillD",
+                                  "class": "kpillD kbook-occasion-pill",
                                   "style": "width: 44px; height: 44px; border-radius: 999px; border: 1px solid #2A1D18; background: transparent; color: #2A1D18; font-size: 22px"
                                 },
                                 "c": [

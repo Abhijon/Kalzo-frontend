@@ -3244,13 +3244,12 @@ export class KalzoLogic extends DCLogic {
             },
             style:
               "width: 100%; box-sizing: border-box; border-radius: 999px; border: 1px solid " +
-              fg +
-              "; padding: 10px 12px; min-height: 44px; font-family: Newsreader, serif; font-size: 17px; line-height: 1.1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: " +
-              (on ? AMBER : "transparent") +
+              (on ? INK : "rgba(42, 29, 24, 0.32)") +
+              "; padding: 9px 12px; min-height: 42px; font-family: 'DM Mono', monospace; font-size: 13.5px; line-height: 1.15; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; background: " +
+              (on ? INK : "rgba(255, 251, 242, 0.75)") +
               "; color: " +
-              (on ? INK : fg) +
+              (on ? CREAM : fg) +
               ";" +
-              (on ? " border-color: " + AMBER + ";" : "") +
               (free ? " cursor: pointer;" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
           };
         });
