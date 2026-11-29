@@ -1,6 +1,13 @@
 import { api, unwrapData } from "@/lib/api";
 
-export type UploadPurpose = "photo" | "artPhoto" | "faceVideo" | "reel" | "venueVideo";
+export type UploadPurpose =
+  | "photo"
+  | "artPhoto"
+  | "faceVideo"
+  | "reel"
+  | "venueVideo"
+  | "chatImage"
+  | "chatVideo";
 
 type StartSingle = {
   mode: "single";
@@ -23,7 +30,7 @@ type StartResult = StartSingle | StartMultipart;
 
 function normalizeContentType(file: Blob, purpose: UploadPurpose): string {
   const raw = ((file.type || "").split(";")[0] ?? "").trim().toLowerCase();
-  if (purpose === "photo" || purpose === "artPhoto") {
+  if (purpose === "photo" || purpose === "artPhoto" || purpose === "chatImage") {
     if (raw === "image/jpeg" || raw === "image/png" || raw === "image/webp") return raw;
     return "image/jpeg";
   }
@@ -123,11 +130,14 @@ export async function uploadArtistMedia(
   },
 ): Promise<string> {
   const contentType = normalizeContentType(file, purpose);
-  const startRes = await api.media.startUpload({
+  const startBody = {
     purpose,
     contentType,
     fileSize: file.size,
-    fileName: opts?.fileName,
+    ...(opts?.fileName ? { fileName: opts.fileName } : {}),
+  };
+  const startRes = await api.media.startUpload({
+    ...startBody,
   });
   if (startRes.error) throw new Error(startRes.error.message || "Could not start upload");
 
@@ -146,10 +156,7 @@ export async function uploadArtistMedia(
         }
         // URL expired / failed — start a fresh single upload session
         const again = await api.media.startUpload({
-          purpose,
-          contentType,
-          fileSize: file.size,
-          fileName: opts?.fileName,
+          ...startBody,
         });
         if (again.error) throw new Error(again.error.message);
         const data = unwrapData(again.data) as StartSingle;

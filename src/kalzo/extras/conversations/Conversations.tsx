@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageSquare, Video, CalendarIcon, Send, Clock } from "lucide-react";
+import { MessageSquare, Video, CalendarIcon, Send, Clock, Eye, ImagePlus, X } from "lucide-react";
 import "./conversations.css";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -9,23 +9,118 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VintageFilterSelect } from "../VintageFilterSelect";
 import "../vintage-dropdowns.css";
+import { api, getStoredUser, unwrapData } from "@/lib/api";
+import { uploadArtistMedia, type UploadPurpose } from "@/lib/directUpload";
 import {
-  patronData,
-  conversationData,
-  sendArtistMessage,
-  scheduleMeeting,
-  decideMeeting,
-} from "@/lib/patron.functions";
+  connectChatSocket,
+  joinConversationRoom,
+  leaveConversationRoom,
+  notifyTyping,
+  onChatMessage,
+  onChatPresence,
+  onChatSeen,
+  onChatTyping,
+  stopTyping,
+  type ChatSocketMessage,
+} from "@/lib/chatSocket";
+import { scheduleMeeting, decideMeeting } from "@/lib/patron.functions";
+
+type ConversationRow = {
+  id: string;
+  artist_name?: string;
+  participant_name?: string;
+  latest_message?: string | null;
+  unread_count?: number;
+  next_meeting?: string | null;
+  artist_owner_id?: string;
+};
+
+type ChatMediaItem = {
+  path?: string;
+  url: string;
+  mime: string;
+};
+
+type ChatMessageRow = {
+  id: string;
+  sender_id: string;
+  body: string;
+  image_path?: string | null;
+  image_url?: string | null;
+  media_mime?: string | null;
+  media?: ChatMediaItem[];
+  created_at: string;
+  seen_by_peer?: boolean;
+};
+
+const MAX_CHAT_MEDIA = 8;
+
+function mediaItemsFromMessage(m: ChatMessageRow | ChatSocketMessage): ChatMediaItem[] {
+  const fromList = Array.isArray((m as ChatMessageRow).media)
+    ? ((m as ChatMessageRow).media as ChatMediaItem[])
+    : Array.isArray((m as ChatSocketMessage).media)
+      ? ((m as ChatSocketMessage).media as ChatMediaItem[])
+      : [];
+  if (fromList.length) {
+    return fromList
+      .map((item) => ({
+        path: item.path,
+        url: String(item.url || "").trim(),
+        mime: String(item.mime || "").trim() || "image/jpeg",
+      }))
+      .filter((item) => !!item.url);
+  }
+  const singleUrl =
+    (m as ChatMessageRow).image_url ||
+    (m as ChatSocketMessage).imageUrl ||
+    null;
+  if (!singleUrl) return [];
+  return [
+    {
+      path: (m as ChatMessageRow).image_path || (m as ChatSocketMessage).imagePath || undefined,
+      url: singleUrl,
+      mime:
+        (m as ChatMessageRow).media_mime ||
+        (m as ChatSocketMessage).mediaMime ||
+        "image/jpeg",
+    },
+  ];
+}
+
+type RoomData = {
+  conversation: ConversationRow & { status?: string };
+  messages: ChatMessageRow[];
+  meetings: any[];
+  userId: string;
+};
+
 export function ConversationList() {
-  const read = useServerFn(patronData);
-  const [d, setD] = useState<Awaited<ReturnType<typeof patronData>> | null>(null),
-    [error, setError] = useState("");
+  const [conversations, setConversations] = useState<ConversationRow[]>([]);
+  const [error, setError] = useState("");
   const [view, setView] = useState("chats");
+  const unreadTotal = conversations.reduce((n, c) => n + Number(c.unread_count || 0), 0);
+
   useEffect(() => {
-    read()
-      .then(setD)
-      .catch((e) => setError(e.message));
-  }, [read]);
+    let cancelled = false;
+    api.conversations
+      .list()
+      .then((res) => {
+        if (cancelled) return;
+        if (res.error) {
+          setError(res.error.message);
+          return;
+        }
+        const data = unwrapData(res.data) as { conversations?: ConversationRow[] };
+        setConversations(Array.isArray(data?.conversations) ? data.conversations : []);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Could not load chats.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <>
       <div className="ka-section-title">
@@ -34,69 +129,317 @@ export function ConversationList() {
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="ka-communication-tabs" role="group" aria-label="Conversation views">
-        <Button variant="outline" aria-pressed={view === "chats"} onClick={() => setView("chats")}><MessageSquare size={22}/> Chats <b>{d?.conversations.length ?? 0}</b></Button>
-        <Button variant="outline" aria-pressed={view === "calls"} onClick={() => setView("calls")}><Video size={22}/> Calls <b>{d?.conversations.filter(c => c.next_meeting).length ?? 0}</b></Button>
+        <Button variant="outline" aria-pressed={view === "chats"} onClick={() => setView("chats")}>
+          <MessageSquare size={22} /> Chats <b>{conversations.length}</b>
+          {unreadTotal > 0 ? <span className="kc-unread-badge">{unreadTotal}</span> : null}
+        </Button>
+        <Button variant="outline" aria-pressed={view === "calls"} onClick={() => setView("calls")}>
+          <Video size={22} /> Calls{" "}
+          <b>{conversations.filter((c) => c.next_meeting).length}</b>
+        </Button>
       </div>
-      {d?.conversations.length ? (
-        <>{d.conversations.filter(c => view === "chats" || c.next_meeting).map((c) => (
-          <article className="ka-booking kc-correspondence" key={c.id}>
-            <MessageSquare size={24} />
-            <h2>{c.participant_name || c.artist_name}</h2>
-            <p>{c.latest_message || "A private conversation on Kalzo"}</p>
-            {c.next_meeting && <p><Clock size={16} /> Call invitation · {new Date(c.next_meeting).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
-            <Link to="/conversations/$conversationId" params={{ conversationId: c.id }}>
-              Open conversation & schedule a call →
-            </Link>
-          </article>
-        ))}{view === "calls" && !d.conversations.some(c => c.next_meeting) && <div className="ka-quiet-state"><Video size={38}/><h3>No scheduled calls yet</h3></div>}</>
+      {conversations.length ? (
+        <div className="ka-chat-list">
+          {conversations
+            .filter((c) => view === "chats" || c.next_meeting)
+            .map((c) => (
+              <article className="ka-booking kc-correspondence" key={c.id}>
+                <div className="kc-correspondence-head">
+                  <MessageSquare size={22} aria-hidden />
+                  <span className="kc-correspondence-kind">
+                    {view === "calls" ? "Call salon" : "Private salon"}
+                  </span>
+                </div>
+                <h2>{c.participant_name || c.artist_name}</h2>
+                <p className="kc-correspondence-preview">
+                  {c.latest_message || "A private conversation on Kalzo"}
+                </p>
+                {(c.unread_count || 0) > 0 ? (
+                  <span className="kc-unread-badge" aria-label={`${c.unread_count} unread messages`}>
+                    {c.unread_count}
+                  </span>
+                ) : null}
+                {c.next_meeting && (
+                  <p className="kc-correspondence-meeting">
+                    <Clock size={16} aria-hidden /> Call invitation ·{" "}
+                    {new Date(c.next_meeting).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })}{" "}
+                    IST
+                  </p>
+                )}
+                <Link to="/conversations/$conversationId" params={{ conversationId: c.id }}>
+                  Open conversation & schedule a call →
+                </Link>
+              </article>
+            ))}
+          {view === "calls" && !conversations.some((c) => c.next_meeting) && (
+            <div className="ka-quiet-state">
+              <Video size={38} />
+              <h3>No scheduled calls yet</h3>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="kc-salon ka-open-salon">
           <svg className="kc-scene" viewBox="0 0 520 220" aria-hidden="true">
-            <g className="kc-letter kc-l1"><rect x="40" y="60" width="70" height="46" rx="3" /><path d="M40 60l35 26 35-26" /></g>
-            <g className="kc-letter kc-l2"><rect x="410" y="40" width="64" height="42" rx="3" /><path d="M410 40l32 24 32-24" /></g>
+            <g className="kc-letter kc-l1">
+              <rect x="40" y="60" width="70" height="46" rx="3" />
+              <path d="M40 60l35 26 35-26" />
+            </g>
+            <g className="kc-letter kc-l2">
+              <rect x="410" y="40" width="64" height="42" rx="3" />
+              <path d="M410 40l32 24 32-24" />
+            </g>
             <g className="kc-phone">
               <path className="kc-base" d="M200 190h120l-14-60h-92z" />
               <circle className="kc-dial" cx="260" cy="160" r="20" />
               <circle cx="260" cy="160" r="6" className="kc-hub" />
-              <path className="kc-receiver" d="M190 112c0-22 30-30 70-30s70 8 70 30l-16 6c-4-10-24-14-54-14s-50 4-54 14z" />
+              <path
+                className="kc-receiver"
+                d="M190 112c0-22 30-30 70-30s70 8 70 30l-16 6c-4-10-24-14-54-14s-50 4-54 14z"
+              />
             </g>
-            <g className="kc-rings"><path d="M340 90q14 12 0 26" /><path d="M354 80q24 22 0 46" /><path d="M180 90q-14 12 0 26" /><path d="M166 80q-24 22 0 46" /></g>
-            <g className="kc-watch"><circle cx="110" cy="170" r="24" /><line className="kc-hand" x1="110" y1="170" x2="110" y2="152" /><circle cx="110" cy="142" r="4" /></g>
+            <g className="kc-rings">
+              <path d="M340 90q14 12 0 26" />
+              <path d="M354 80q24 22 0 46" />
+              <path d="M180 90q-14 12 0 26" />
+              <path d="M166 80q-24 22 0 46" />
+            </g>
+            <g className="kc-watch">
+              <circle cx="110" cy="170" r="24" />
+              <line className="kc-hand" x1="110" y1="170" x2="110" y2="152" />
+              <circle cx="110" cy="142" r="4" />
+            </g>
           </svg>
           <h3>{view === "chats" ? "Your next conversation awaits" : "No scheduled calls yet"}</h3>
-          <p>{view === "chats" ? "Your client conversations and message histories will appear here." : "Accepted calls and new call invitations will appear here."}</p>
+          <p>
+            {view === "chats"
+              ? "Your client conversations and message histories will appear here."
+              : "Accepted calls and new call invitations will appear here."}
+          </p>
         </div>
       )}
     </>
   );
 }
+
 export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => void }) {
-  const read = useServerFn(conversationData),
-    send = useServerFn(sendArtistMessage),
-    schedule = useServerFn(scheduleMeeting),
-    decide = useServerFn(decideMeeting);
-  const [d, setD] = useState<Awaited<ReturnType<typeof conversationData>> | null>(null),
-    [text, setText] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [open, setOpen] = useState(false),
-    [day, setDay] = useState<Date>(),
-    [hour, setHour] = useState("10"),
-    [minute, setMinute] = useState("00"),
-    [period, setPeriod] = useState("AM"),
-    [consent, setConsent] = useState(false);
-  const load = useCallback(
-    () =>
-      read({ data: { id } })
-        .then(setD)
-        .catch((e) => setError(e.message)),
-    [read, id],
-  );
+  const schedule = useServerFn(scheduleMeeting);
+  const decide = useServerFn(decideMeeting);
+  const [d, setD] = useState<RoomData | null>(null);
+  const [text, setText] = useState("");
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [selectedMediaPreviews, setSelectedMediaPreviews] = useState<
+    Array<{ url: string; kind: "image" | "video" }>
+  >([]);
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{ url: string; kind: "image" | "video" } | null>(null);
+  const [peerTyping, setPeerTyping] = useState(false);
+  const [peerOnline, setPeerOnline] = useState(false);
+  const [peerLastActiveAt, setPeerLastActiveAt] = useState<Date | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [day, setDay] = useState<Date>();
+  const [hour, setHour] = useState("10");
+  const [minute, setMinute] = useState("00");
+  const [period, setPeriod] = useState("AM");
+  const [consent, setConsent] = useState(false);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+  const mediaInputRef = useRef<HTMLInputElement | null>(null);
+  const stickToBottomRef = useRef(true);
+  const typingHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const peerAwayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSeenSyncAtRef = useRef(0);
+  const seenSyncInFlightRef = useRef(false);
+
+  function markPeerActive(at?: string) {
+    const when = at ? new Date(at) : new Date();
+    setPeerLastActiveAt(when);
+    setPeerOnline(true);
+    if (peerAwayTimer.current) clearTimeout(peerAwayTimer.current);
+    peerAwayTimer.current = setTimeout(() => setPeerOnline(false), 45000);
+  }
+
+  function lastActiveText() {
+    if (!peerLastActiveAt) return "last active recently";
+    const delta = Date.now() - peerLastActiveAt.getTime();
+    if (delta < 60000) return "last active just now";
+    const mins = Math.floor(delta / 60000);
+    if (mins < 60) return `last active ${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `last active ${hrs}h ago`;
+    return `last active ${peerLastActiveAt.toLocaleString("en-IN")}`;
+  }
+
+  /** Only scroll the chat pane — never the page (avoids whole-screen jump). */
+  const scrollChatToLatest = useCallback(() => {
+    const el = messagesRef.current;
+    if (!el || !stickToBottomRef.current) return;
+    el.scrollTop = el.scrollHeight;
+  }, []);
+
+  const load = useCallback(async () => {
+    const res = await api.conversations.messages(id, { limit: 100 });
+    if (res.error) throw new Error(res.error.message);
+    const data = unwrapData(res.data) as RoomData;
+    const user = getStoredUser();
+    stickToBottomRef.current = true;
+    setD({
+      conversation: data.conversation,
+      messages: Array.isArray(data.messages)
+        ? data.messages.map((m) => ({
+            ...m,
+            media: mediaItemsFromMessage(m),
+            seen_by_peer: Boolean((m as { seen_by_peer?: boolean }).seen_by_peer),
+          }))
+        : [],
+      meetings: Array.isArray(data.meetings) ? data.meetings : [],
+      userId: data.userId || user?.id || "",
+    });
+  }, [id]);
+
+  const markSeenNow = useCallback(async () => {
+    if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+    const now = Date.now();
+    if (seenSyncInFlightRef.current || now - lastSeenSyncAtRef.current < 1500) return;
+    seenSyncInFlightRef.current = true;
+    try {
+      await api.conversations.markSeen(id);
+      lastSeenSyncAtRef.current = Date.now();
+    } finally {
+      seenSyncInFlightRef.current = false;
+    }
+  }, [id]);
+
   useEffect(() => {
-    void load();
-    const t = setInterval(() => void load(), 10000);
-    return () => clearInterval(t);
-  }, [load]);
+    void load().catch((e) => setError(e instanceof Error ? e.message : "Could not load chat."));
+    void markSeenNow();
+  }, [load, markSeenNow]);
+
+  // Pin chat pane to latest message after load / new messages only (not on typing ticks).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => scrollChatToLatest());
+    return () => cancelAnimationFrame(frame);
+  }, [d?.messages.length, scrollChatToLatest]);
+
+  useEffect(() => {
+    connectChatSocket();
+    joinConversationRoom(id);
+    const offMessage = onChatMessage((message: ChatSocketMessage) => {
+      if (message.conversationId !== id) return;
+      if (typingHideTimer.current) clearTimeout(typingHideTimer.current);
+      setPeerTyping(false);
+      stickToBottomRef.current = true;
+      setD((prev) => {
+        if (!prev) return prev;
+        if (prev.messages.some((m) => m.id === message.id)) return prev;
+        return {
+          ...prev,
+          messages: [
+            ...prev.messages,
+            {
+              id: message.id,
+              sender_id: message.senderUserId,
+              body: message.body,
+              image_path: message.imagePath ?? null,
+              image_url: message.imageUrl ?? null,
+              media_mime: message.mediaMime ?? null,
+              media: mediaItemsFromMessage(message),
+              created_at: message.createdAt,
+            },
+          ],
+        };
+      });
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        void markSeenNow();
+      }
+    });
+    const offTyping = onChatTyping((event) => {
+      if (event.conversationId !== id) return;
+      const me = getStoredUser()?.id;
+      if (me && event.userId === me) return;
+      if (event.type === "typing:start") {
+        if (typingHideTimer.current) clearTimeout(typingHideTimer.current);
+        setPeerTyping(true);
+        // Auto-clear if stop events are sparse — reserved typing slot avoids layout jump
+        typingHideTimer.current = setTimeout(() => setPeerTyping(false), 2500);
+      } else {
+        if (typingHideTimer.current) clearTimeout(typingHideTimer.current);
+        setPeerTyping(false);
+      }
+    });
+    const offSeen = onChatSeen((event) => {
+      if (event.conversationId !== id) return;
+      const me = getStoredUser()?.id;
+      if (me && event.userId === me) return;
+      markPeerActive(event.seenAt);
+      setD((prev) => {
+        if (!prev) return prev;
+        const seenAt = new Date(event.seenAt).getTime();
+        return {
+          ...prev,
+          messages: prev.messages.map((m) => {
+            const mine = m.sender_id === prev.userId;
+            if (!mine) return m;
+            const created = new Date(m.created_at).getTime();
+            if (created <= seenAt) return { ...m, seen_by_peer: true };
+            return m;
+          }),
+        };
+      });
+    });
+    const offPresence = onChatPresence((event) => {
+      if (event.conversationId !== id) return;
+      const me = getStoredUser()?.id;
+      if (me && event.userId === me) return;
+      if (event.type === "presence:offline") {
+        if (peerAwayTimer.current) clearTimeout(peerAwayTimer.current);
+        setPeerOnline(false);
+        setPeerLastActiveAt(event.at ? new Date(event.at) : new Date());
+      }
+    });
+    return () => {
+      offMessage();
+      offTyping();
+      offSeen();
+      offPresence();
+      if (typingHideTimer.current) clearTimeout(typingHideTimer.current);
+      if (peerAwayTimer.current) clearTimeout(peerAwayTimer.current);
+      stopTyping(id);
+      leaveConversationRoom(id);
+    };
+  }, [id, markSeenNow]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void markSeenNow();
+    };
+    const onFocus = () => void markSeenNow();
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
+    if (typeof window !== "undefined") window.addEventListener("focus", onFocus);
+    return () => {
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
+      if (typeof window !== "undefined") window.removeEventListener("focus", onFocus);
+    };
+  }, [markSeenNow]);
+
+  useEffect(() => {
+    if (!mediaFiles.length) {
+      setSelectedMediaPreviews([]);
+      return;
+    }
+    const next = mediaFiles.map((file) => ({
+      url: URL.createObjectURL(file),
+      kind: (file.type.startsWith("video/") ? "video" : "image") as "image" | "video",
+    }));
+    setSelectedMediaPreviews(next);
+    return () => {
+      for (const item of next) URL.revokeObjectURL(item.url);
+    };
+  }, [mediaFiles]);
+
   async function act(f: () => Promise<unknown>) {
     setBusy(true);
     setError("");
@@ -109,6 +452,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
       setBusy(false);
     }
   }
+
   async function book() {
     if (!day) return;
     const h = (Number(hour) % 12) + (period === "PM" ? 12 : 0);
@@ -120,12 +464,18 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
       setOpen(false);
     });
   }
+
+  const participantLabel =
+    d?.conversation?.participant_name?.trim() ||
+    d?.conversation?.artist_name?.trim() ||
+    "Participant";
+
   return (
     <>
       <div className="ka-section-title">
         <MessageSquare size={30} />
         <div>
-          <h2>{d?.conversation?.artist_name || "Your conversation"}</h2>
+          <h2>{participantLabel || "Your conversation"}</h2>
           <p>Private Kalzo chat</p>
         </div>
         <Button className="ml-auto" onClick={() => setOpen(true)}>
@@ -138,53 +488,248 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
           {error}
         </p>
       )}
-      <div className="kl-form">
-        <section>
+      <div className="kl-form kc-room-grid">
+        <section className="kc-room-main">
           <h2>Conversation</h2>
-          <div className="ka-chat-messages">
-            {d?.messages.map((m) => (
-              <p key={m.id} className={m.sender_id === d.userId ? "ka-chat-own" : ""}>
-                <small>
-                  {m.sender_id === d.userId ? "You" : "Participant"} ·{" "}
-                  {new Date(m.created_at).toLocaleString("en-IN")}
-                </small>
-                {m.body}
-              </p>
-            ))}
-            {!d?.messages.length && <p>No messages yet.</p>}
+          <div className="kc-chat-shell">
+            <div className="kc-chat-topbar">
+              <div className="kc-chat-person">
+                <span className="kc-chat-avatar" aria-hidden="true">
+                  {(participantLabel || "P").charAt(0)}
+                </span>
+                <div>
+                  <b>{participantLabel}</b>
+                  <small className={peerOnline ? "kc-presence kc-presence-on" : "kc-presence"}>
+                    <i aria-hidden="true" />
+                    {peerOnline ? "online" : lastActiveText()}
+                  </small>
+                </div>
+              </div>
+          
+            </div>
+            <div
+              className="ka-chat-messages"
+              ref={messagesRef}
+              onScroll={() => {
+                const el = messagesRef.current;
+                if (!el) return;
+                const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+                stickToBottomRef.current = dist < 80;
+              }}
+            >
+              {d?.messages.map((m) => (
+                <p key={m.id} className={m.sender_id === d.userId ? "ka-chat-own" : ""}>
+                  <small>
+                    {m.sender_id === d.userId ? "You" : participantLabel} ·{" "}
+                    {new Date(m.created_at).toLocaleString("en-IN")}
+                    {m.sender_id === d.userId && m.seen_by_peer ? (
+                      <span className="kc-seen-indicator" title="Seen by participant">
+                        <Eye size={12} />
+                        <span>Seen</span>
+                      </span>
+                    ) : null}
+                  </small>
+                  {m.body}
+                  {(() => {
+                    const items = mediaItemsFromMessage(m);
+                    if (!items.length) return null;
+                    return (
+                      <span className={items.length > 1 ? "kc-chat-media-grid" : undefined}>
+                        {items.map((item, idx) => (
+                          <button
+                            key={`${m.id}-media-${idx}`}
+                            type="button"
+                            className="kc-chat-image-btn"
+                            onClick={() =>
+                              setPreview({
+                                url: item.url,
+                                kind: item.mime.startsWith("video/") ? "video" : "image",
+                              })
+                            }
+                            aria-label={
+                              item.mime.startsWith("video/")
+                                ? "Open video preview"
+                                : "Open image preview"
+                            }
+                          >
+                            {item.mime.startsWith("video/") ? (
+                              <video className="kc-chat-media" src={item.url} muted playsInline />
+                            ) : (
+                              <img src={item.url} alt="Shared in chat" className="kc-chat-media" />
+                            )}
+                          </button>
+                        ))}
+                      </span>
+                    );
+                  })()}
+                </p>
+              ))}
+              {!d?.messages.length && <p>No messages yet.</p>}
+              <div className="ka-chat-typing-slot" aria-live="polite">
+                {peerTyping ? (
+                  <div className="kl-typing-indicator" aria-label="Participant is typing">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <form
+              className="kc-chat-composer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void act(async () => {
+                  stopTyping(id);
+                  stickToBottomRef.current = true;
+                  const trimmed = text.trim();
+                  const uploaded: Array<{ mediaPath: string; mediaMime: string }> = [];
+                  if (mediaFiles.length) {
+                    setUploadPct(0);
+                    for (let i = 0; i < mediaFiles.length; i++) {
+                      const file = mediaFiles[i]!;
+                      const mime = ((file.type || "").split(";")[0] ?? "").toLowerCase();
+                      const purpose: UploadPurpose = mime.startsWith("video/")
+                        ? "chatVideo"
+                        : "chatImage";
+                      const mediaPath = await uploadArtistMedia(file, purpose, {
+                        fileName: file.name,
+                        onProgress: (ratio) => {
+                          const overall = ((i + ratio) / mediaFiles.length) * 100;
+                          setUploadPct(Math.max(0, Math.min(100, Math.round(overall))));
+                        },
+                      });
+                      uploaded.push({
+                        mediaPath,
+                        mediaMime: mime || (purpose === "chatVideo" ? "video/webm" : "image/jpeg"),
+                      });
+                    }
+                    setUploadPct(100);
+                  }
+                  const payload: {
+                    body?: string;
+                    media?: Array<{ mediaPath: string; mediaMime: string }>;
+                  } = {};
+                  if (trimmed) payload.body = trimmed;
+                  if (uploaded.length) payload.media = uploaded;
+                  const res = await api.conversations.send(id, payload);
+                  if (res.error) throw new Error(res.error.message);
+                  setText("");
+                  setMediaFiles([]);
+                  setUploadPct(null);
+                  if (mediaInputRef.current) mediaInputRef.current.value = "";
+                });
+              }}
+            >
+              <label className="kc-chat-label">
+                <div
+                  className={
+                    mediaFiles.length
+                      ? "kc-chat-compose-box kc-chat-compose-box-media"
+                      : "kc-chat-compose-box"
+                  }
+                >
+                  {selectedMediaPreviews.length ? (
+                    <div className="kc-selected-media-row">
+                      {selectedMediaPreviews.map((item, idx) => (
+                        <div className="kc-selected-media-chip" key={`${item.url}-${idx}`}>
+                          <button
+                            type="button"
+                            className="kc-selected-media-open"
+                            aria-label="Open selected media preview"
+                            onClick={() => setPreview({ url: item.url, kind: item.kind })}
+                          >
+                            {item.kind === "video" ? (
+                              <video className="kc-selected-media-preview" src={item.url} muted />
+                            ) : (
+                              <img className="kc-selected-media-preview" src={item.url} alt="" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="kc-selected-media-remove"
+                            aria-label="Remove selected media"
+                            onClick={() => {
+                              setMediaFiles((prev) => prev.filter((_, i) => i !== idx));
+                              setUploadPct(null);
+                              setPreview(null);
+                              if (mediaInputRef.current) mediaInputRef.current.value = "";
+                            }}
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  <textarea
+                    className="kc-chat-input"
+                    aria-label="Message to participant"
+                    value={text}
+                    maxLength={2000}
+                    placeholder={mediaFiles.length ? "Add a caption" : "Type a message"}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setText(next);
+                      if (next.trim()) notifyTyping(id);
+                      else stopTyping(id);
+                    }}
+                    rows={3}
+                  />
+                </div>
+                <input
+                  ref={mediaInputRef}
+                  className="kc-media-input-hidden"
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                  onChange={(e) => {
+                    setUploadPct(null);
+                    const picked = Array.from(e.target.files ?? []);
+                    if (!picked.length) return;
+                    setMediaFiles((prev) => {
+                      const merged = [...prev, ...picked];
+                      return merged.slice(0, MAX_CHAT_MEDIA);
+                    });
+                    e.target.value = "";
+                  }}
+                />
+                {uploadPct !== null ? (
+                  <small className="kl-note">Uploading media: {uploadPct}%</small>
+                ) : null}
+              </label>
+              <div className="kc-chat-actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="kc-chat-media-trigger"
+                  onClick={() => mediaInputRef.current?.click()}
+                  aria-label="Upload media"
+                  disabled={busy || mediaFiles.length >= MAX_CHAT_MEDIA}
+                >
+                  <ImagePlus size={18} />
+                </Button>
+                <Button
+                  disabled={busy || (!text.trim() && !mediaFiles.length)}
+                  type="submit"
+                  className="kc-chat-send"
+                >
+                  <Send size={16} />
+                </Button>
+              </div>
+            </form>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void act(async () => {
-                await send({ data: { id, body: text } });
-                setText("");
-              });
-            }}
-          >
-            <label>
-              Your message
-              <textarea
-                aria-label="Message to participant"
-                value={text}
-                maxLength={2000}
-                onChange={(e) => setText(e.target.value)}
-                rows={4}
-              />
-            </label>
-            <Button disabled={busy || !text.trim()} type="submit">
-              <Send size={16} />
-              Send message
-            </Button>
-          </form>
-          <p className="kl-note">
+          <p className="kl-note kc-chat-note">
             Keep bookings and payments on Kalzo. Contact and off-platform payment details are
             blocked.
           </p>
         </section>
-        <section>
+        <section className="kc-room-side">
           <h2>Scheduled calls & recordings</h2>
-          <p>{d?.meetings.filter(m => m.status !== "declined").length ?? 0} call invitations · {d?.meetings.filter(m => !!m.recording_url).length ?? 0} recordings</p>
+          <p>
+            {d?.meetings.filter((m) => m.status !== "declined").length ?? 0} call invitations ·{" "}
+            {d?.meetings.filter((m) => !!m.recording_url).length ?? 0} recordings
+          </p>
           {d?.meetings.map((m) => (
             <article className="ka-booking" key={m.id}>
               <Clock size={20} />
@@ -192,7 +737,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
                 {new Date(m.event_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST
               </h3>
               <p>
-                {m.duration_minutes} minutes · Zoom · {m.status.replaceAll("_", " ")}
+                {m.duration_minutes} minutes · Zoom · {String(m.status).replaceAll("_", " ")}
               </p>
               {m.status === "pending" && d.conversation?.artist_owner_id === d.userId && (
                 <div className="kl-actions">
@@ -294,7 +839,10 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
             </label>
           </div>
           <p>All times are India Standard Time (IST).</p>
-          <p className="kl-note">This call is going to be recorded. Do not discuss off-platform deals; doing so may lead to suspension of your account.</p>
+          <p className="kl-note">
+            This call is going to be recorded. Do not discuss off-platform deals; doing so may lead
+            to suspension of your account.
+          </p>
           <label className="flex gap-2">
             <input
               type="checkbox"
@@ -306,6 +854,24 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
           <Button disabled={!day || !consent || busy} onClick={() => void book()}>
             Send meeting invitation
           </Button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!preview} onOpenChange={(next) => !next && setPreview(null)}>
+        <DialogContent className="kc-image-preview-modal">
+          <DialogTitle className="sr-only">Media preview</DialogTitle>
+          <button
+            type="button"
+            className="kc-image-preview-close"
+            aria-label="Close media preview"
+            onClick={() => setPreview(null)}
+          >
+            <X size={16} />
+          </button>
+          {preview?.kind === "video" ? (
+            <video src={preview.url} className="kc-image-preview" controls autoPlay playsInline />
+          ) : preview ? (
+            <img src={preview.url} alt="Chat media preview" className="kc-image-preview" />
+          ) : null}
         </DialogContent>
       </Dialog>
     </>

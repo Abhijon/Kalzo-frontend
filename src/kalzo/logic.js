@@ -1045,6 +1045,8 @@ export class KalzoLogic extends DCLogic {
     }
     function dayOff(a, d) {
       if (a.sample) return false;
+      // Finder "Any day" (-1) or out-of-range index — not a concrete diary day.
+      if (!dates || typeof d !== "number" || d < 0 || !dates[d]) return false;
       if (isDateBooked(a, d)) return true;
       var week = a.weekAvailability || [];
       if (week.length) {
@@ -2093,7 +2095,7 @@ export class KalzoLogic extends DCLogic {
             screen: "profile",
             artistId: a.id,
             tab: "about",
-            bDay: fd,
+            bDay: fd >= 0 ? fd : 0,
             slot: null,
             media: "video",
           });
@@ -2103,7 +2105,12 @@ export class KalzoLogic extends DCLogic {
           if (typeof window !== "undefined") {
             window.scrollTo(0, 0);
           }
-          self.setState({ screen: "book", artistId: a.id, bDay: fd, slot: free ? x.fs[0] : null });
+          self.setState({
+            screen: "book",
+            artistId: a.id,
+            bDay: fd >= 0 ? fd : 0,
+            slot: free ? x.fs[0] : null,
+          });
         },
         match: mt(a),
         hasMatch: !!loc && !!mt(a),
@@ -2177,7 +2184,7 @@ export class KalzoLogic extends DCLogic {
             screen: "profile",
             artistId: a.id,
             tab: "about",
-            bDay: fd,
+            bDay: fd >= 0 ? fd : 0,
             slot: null,
             media: "photo",
           });
@@ -3037,12 +3044,14 @@ export class KalzoLogic extends DCLogic {
         break;
       }
     }
+    // Clamp: finder "Any day" uses fDay=-1; booking always needs a real calendar index.
+    var bookDay = typeof s.bDay === "number" && s.bDay >= 0 ? s.bDay : 0;
     function dateList(dark) {
       return dates.map(function (d, i) {
         var booked = isDateBooked(a, i),
           free = freeOn(a, i),
           disabled = !free,
-          on = !disabled && s.bDay === i,
+          on = !disabled && bookDay === i,
           fg = dark ? CREAM : INK,
           bgOn = dark ? CREAM : INK,
           fgOn = dark ? INK : CREAM;
@@ -3103,12 +3112,12 @@ export class KalzoLogic extends DCLogic {
         };
       });
     }
-    var bOff = dayOff(a, s.bDay);
+    var bOff = dayOff(a, bookDay);
     function slotList(dark) {
       return bOff
         ? []
         : a.slots.map(function (t, si) {
-          var free = slotFree(a, s.bDay, si),
+          var free = slotFree(a, bookDay, si),
             on = s.slot === t,
             fg = dark ? CREAM : INK;
           return {
@@ -3132,7 +3141,7 @@ export class KalzoLogic extends DCLogic {
           };
         });
     }
-    var picked = dayShort(s.bDay) + (s.slot ? ", " + s.slot : " · hour not chosen");
+    var picked = dayShort(bookDay) + (s.slot ? ", " + s.slot : " · hour not chosen");
     var events = [
       "birthday",
       "wedding or sangeet",
@@ -3715,7 +3724,7 @@ export class KalzoLogic extends DCLogic {
       slotL: slotList(false),
       slotD: slotList(false),
       bDayOff: bOff,
-      bDayLong: dayLong(s.bDay),
+      bDayLong: dayLong(bookDay),
       hasBookedNotice: bookedDatesList.length > 0,
       bookedDatesSummary: bookedDatesList.join(" · "),
       pickedText: picked,
@@ -3805,7 +3814,7 @@ export class KalzoLogic extends DCLogic {
             : isFromFav
               ? "BACK TO FAVOURITES"
               : "BACK TO THE SEARCH",
-      bookingId: "Nº KZ-" + (48210 + qty * 13 + s.bDay * 7),
+      bookingId: "Nº KZ-" + (48210 + qty * 13 + bookDay * 7),
       escSteps: escSteps,
       released: e >= 6,
       selectedArtistId: a.id,
@@ -3994,7 +4003,7 @@ export class KalzoLogic extends DCLogic {
             detail: {
               artist_id: a.id,
               artist_name: a.name,
-              event_date: dates[s.bDay].iso,
+              event_date: dates[bookDay].iso,
               slot: s.slot || "",
               quantity: qty,
               city: loc && loc.type === "city" ? loc.city : "",

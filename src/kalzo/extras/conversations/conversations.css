@@ -29,8 +29,505 @@ box-shadow:inset 0 0 0 8px oklch(0.96 0.02 80 / .6),0 18px 40px -24px var(--desk
 .kc-salon h3 { font-size:30px; }
 .kc-scene { stroke:var(--artist-black-ink); }
 .kc-dial,.kc-letter rect,.kc-watch circle:first-child { fill:var(--artist-paper); }
-.kc-correspondence { border-radius:0!important;clip-path:polygon(2% 0,98% 0,100% 12%,100% 88%,98% 100%,2% 100%,0 88%,0 12%);margin:20px 0;background:var(--artist-archive-blue)!important; }
-.kc-correspondence p { display:flex;align-items:center;gap:8px;overflow-wrap:anywhere; }
+/* Chat list cards — same royal vintage language as booking cards */
+.kc-correspondence {
+  position: relative;
+  isolation: isolate;
+  clip-path: none;
+  border-radius: 8px !important;
+  margin: 18px 0 22px;
+  padding: 26px 28px 24px !important;
+  background:
+    radial-gradient(circle at 16% 0, color-mix(in oklab, var(--artist-gold-deep) 24%, transparent), transparent 52%),
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, var(--artist-gold-deep) 12%, transparent) 0 1px,
+      transparent 1px 12px
+    ),
+    var(--artist-paper) !important;
+  border: 4px double var(--artist-gold-deep) !important;
+  box-shadow:
+    inset 0 0 0 6px color-mix(in oklab, var(--artist-gold-deep) 9%, transparent),
+    0 16px 26px -22px var(--desk-shadow, oklch(0.3 0.04 40 / .35));
+  color: var(--artist-black-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.kc-correspondence::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in oklab, var(--artist-gold-deep) 42%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.kc-correspondence::after {
+  content: "KALZO CORRESPONDENCE";
+  position: absolute;
+  right: 22px;
+  top: -10px;
+  padding: 2px 10px;
+  font: 700 10px "DM Mono", monospace;
+  letter-spacing: .16em;
+  color: var(--artist-black-ink);
+  background: var(--artist-archive-gold);
+  border: 1px solid color-mix(in oklab, var(--artist-gold-deep) 40%, transparent);
+}
+.kc-correspondence-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.kc-correspondence-head > svg {
+  color: var(--artist-gold-deep);
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+.kc-correspondence-kind {
+  font: 700 10px "DM Mono", monospace;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--artist-black-ink) 72%, var(--artist-muted));
+}
+.kc-correspondence h2 {
+  margin: 0;
+  font-family: Newsreader, Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.15;
+  color: var(--artist-ink);
+}
+.kc-correspondence p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: color-mix(in oklab, var(--artist-black-ink) 66%, var(--artist-muted));
+  font-size: 16px;
+  line-height: 1.45;
+}
+.kc-correspondence-preview {
+  max-width: 72ch;
+}
+.kc-correspondence-meeting {
+  font-size: 14px;
+  font-family: "DM Mono", monospace;
+  letter-spacing: .03em;
+  color: color-mix(in oklab, var(--artist-rust) 75%, var(--artist-black-ink));
+}
+.kc-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 700 12px/1 "DM Mono", monospace;
+  letter-spacing: .02em;
+  color: #fffdf6;
+  background: #1f9f54;
+  border: 1px solid color-mix(in oklab, #1f6f43 45%, transparent);
+}
+.kc-correspondence a {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 2px;
+  font-family: "DM Mono", monospace;
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--artist-gold-deep);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--artist-gold-deep) 45%, transparent);
+}
+.kc-correspondence a:hover {
+  color: var(--artist-rust, #9c3a22);
+  border-bottom-color: currentColor;
+}
+.ka-communication-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 6px;
+}
+.ka-communication-tabs .ka-chat-list {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .kc-correspondence {
+    padding: 22px 20px 20px !important;
+    margin: 14px 0 18px;
+  }
+  .kc-correspondence::after {
+    right: 14px;
+    top: -9px;
+    letter-spacing: .12em;
+  }
+}
+
+/* WhatsApp-like room layout: conversation dominates, calls on side */
+.kc-room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.kc-room-main,
+.kc-room-side {
+  min-width: 0;
+}
+
+.kc-chat-shell {
+  border: 4px double var(--artist-gold-deep);
+  background: var(--artist-paper);
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--artist-gold-deep) 30%, transparent);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(280px, 45vh) auto;
+}
+
+.kc-chat-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in oklab, var(--artist-gold-deep) 35%, transparent);
+  background: color-mix(in oklab, var(--artist-archive-blue) 32%, var(--artist-paper));
+}
+
+.kc-chat-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kc-chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 700 13px "DM Mono", monospace;
+  color: #fffdf6;
+  background: #2f4a43;
+  border: 1px solid color-mix(in oklab, #2f4a43 68%, transparent);
+}
+
+.kc-chat-person b {
+  display: block;
+  font: 600 16px/1.2 Newsreader, Georgia, serif;
+  color: var(--artist-black-ink);
+}
+
+.kc-chat-person small {
+  display: block;
+  font: 500 10px/1.2 "DM Mono", monospace;
+  letter-spacing: .06em;
+  color: color-mix(in oklab, var(--artist-black-ink) 54%, transparent);
+  text-transform: uppercase;
+}
+
+.kc-presence {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+.kc-presence i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--artist-black-ink) 35%, var(--artist-border));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--artist-black-ink) 15%, transparent);
+}
+.kc-presence-on {
+  color: color-mix(in oklab, #1f6f43 82%, var(--artist-black-ink)) !important;
+}
+.kc-presence-on i {
+  background: #1f9f54;
+  box-shadow: 0 0 0 1px color-mix(in oklab, #1f6f43 45%, transparent), 0 0 8px #1f9f5460;
+}
+
+.kc-chat-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: color-mix(in oklab, var(--artist-black-ink) 60%, transparent);
+}
+
+.kc-chat-shell .ka-chat-messages {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  height: auto;
+  min-height: 0;
+  padding: 14px;
+}
+.kc-chat-shell .ka-chat-messages p {
+  max-width: 78%;
+  border-radius: 12px;
+}
+.kc-chat-shell .ka-chat-messages .ka-chat-own {
+  background: #dff0d7;
+  border-color: color-mix(in oklab, #7cab6f 55%, transparent);
+  color: #1a2b19 !important;
+}
+.kc-chat-shell .ka-chat-messages .ka-chat-own small {
+  color: color-mix(in oklab, #1a2b19 62%, transparent) !important;
+}
+.kc-seen-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 700 10px/1 "DM Mono", monospace;
+  letter-spacing: .04em;
+  color: #9c3a22 !important;
+  background: color-mix(in oklab, #0f6d4f 12%, #fff);
+  border: 1px solid color-mix(in oklab, #9c3a22 28%, transparent);
+}
+.kc-seen-indicator svg,
+.kc-seen-indicator span {
+  color: #9c3a22 !important;
+}
+
+/* Override white text inherited from own-message bubble styles */
+.kl-account .ka-chat-messages .ka-chat-own .kc-seen-indicator,
+.kl-account .ka-chat-messages .ka-chat-own .kc-seen-indicator svg,
+.kl-account .ka-chat-messages .ka-chat-own .kc-seen-indicator span {
+  color: #9c3a22 !important;
+}
+
+.kc-chat-composer {
+  border-top: 1px solid color-mix(in oklab, var(--artist-gold-deep) 35%, transparent);
+  padding: 8px 10px 10px;
+  background: color-mix(in oklab, var(--artist-paper) 86%, #fff);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.kc-chat-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.kc-chat-compose-box {
+  border: 1px solid color-mix(in oklab, var(--artist-border) 88%, transparent);
+  border-radius: 18px;
+  background: #fffdf9;
+  min-width: 0;
+}
+
+.kc-chat-compose-box-media {
+  padding: 8px 8px 4px;
+}
+
+.kc-chat-input {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 12px;
+  font: 400 16px/1.45 Newsreader, Georgia, serif;
+  resize: none;
+  outline: none;
+}
+
+.kc-selected-media-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 4px 6px;
+}
+
+.kc-selected-media-chip {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+}
+
+.kc-chat-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+  max-width: 280px;
+}
+
+.kc-chat-media-grid .kc-chat-image-btn {
+  margin-top: 0;
+}
+
+.kc-chat-media-grid .kc-chat-media {
+  max-width: 100%;
+  width: 100%;
+  height: 120px;
+  margin-top: 0;
+}
+
+.kc-selected-media-open {
+  display: block;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+
+.kc-selected-media-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #e9e1d3;
+  display: block;
+  pointer-events: none;
+}
+
+.kc-selected-media-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--artist-gold-deep) 40%, transparent);
+  background: #fffdf9;
+  color: var(--artist-black-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kc-media-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kc-chat-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.kc-chat-media-trigger {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 0 !important;
+}
+
+.kc-chat-send {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 0 !important;
+}
+
+.kc-chat-media {
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+  margin-top: 8px;
+  display: block;
+  object-fit: cover;
+}
+
+.kc-chat-image-btn {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  border-radius: 10px;
+}
+
+.kc-chat-image-btn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--artist-gold-deep) 55%, white);
+  outline-offset: 2px;
+}
+
+.kc-image-preview-modal {
+  max-width: min(92vw, 960px) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.kc-image-preview-modal > button.absolute.right-4.top-4 {
+  display: none !important;
+}
+
+.kc-image-preview-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--artist-gold-deep) 40%, transparent);
+  background: color-mix(in oklab, var(--artist-paper) 86%, #fff);
+  color: var(--artist-black-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kc-image-preview {
+  width: 100%;
+  max-height: min(82vh, 820px);
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.kc-chat-note {
+  margin-top: 10px;
+}
+
+.kc-room-side .ka-booking {
+  border: 3px double var(--artist-gold-deep);
+  background: color-mix(in oklab, var(--artist-wash) 62%, var(--artist-paper));
+}
+
+@media (max-width: 980px) {
+  .kc-room-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
 @keyframes kc-paper-settle { 50% { transform:translateY(-3px); } }
 @media(max-width:600px) { .kc-salon { padding:95px 42px 100px;min-height:570px; }.kc-salon h3 { font-size:25px; } }
 @media(prefers-reduced-motion:reduce) { .kc-scroll-paper { animation:none; } }

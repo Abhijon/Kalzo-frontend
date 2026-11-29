@@ -505,7 +505,14 @@ const storageAdapter = {
 /** Direct-to-S3 artist media (presigned single or multipart). */
 const mediaApi = {
   startUpload: (body: {
-    purpose: "photo" | "artPhoto" | "faceVideo" | "reel" | "venueVideo";
+    purpose:
+      | "photo"
+      | "artPhoto"
+      | "faceVideo"
+      | "reel"
+      | "venueVideo"
+      | "chatImage"
+      | "chatVideo";
     contentType: string;
     fileSize: number;
     fileName?: string;
@@ -780,6 +787,44 @@ export const api = {
     /** DELETE /devices */
     unregister: (token: string) =>
       req(`${API_V1}/devices`, { method: "DELETE", body: { token } }),
+  },
+
+  conversations: {
+    /** POST /conversations — customer opens/gets chat with artist */
+    open: (artistId: string) =>
+      req(`${API_V1}/conversations`, { method: "POST", body: { artistId } }),
+    /** GET /conversations */
+    list: () => req(`${API_V1}/conversations`),
+    /** GET /conversations/:id */
+    get: (id: string) => req(`${API_V1}/conversations/${encodeURIComponent(id)}`),
+    /** GET /conversations/:id/messages */
+    messages: (id: string, params?: { limit?: number; before?: string }) =>
+      req(`${API_V1}/conversations/${encodeURIComponent(id)}/messages`, { params }),
+    /** POST /conversations/:id/messages */
+    send: (
+      id: string,
+      body:
+        | string
+        | FormData
+        | {
+            body?: string;
+            mediaPath?: string;
+            mediaMime?: string;
+            media?: Array<{ mediaPath: string; mediaMime: string }>;
+          },
+    ) =>
+      req(`${API_V1}/conversations/${encodeURIComponent(id)}/messages`, {
+        method: "POST",
+        body:
+          typeof body === "string" || body instanceof FormData
+            ? body
+            : body,
+      }),
+    /** POST /conversations/:id/seen */
+    markSeen: (id: string) =>
+      req(`${API_V1}/conversations/${encodeURIComponent(id)}/seen`, {
+        method: "POST",
+      }),
   },
 
   favorites: {

@@ -16,6 +16,7 @@ function unwrapData(raw) {
 function pathFromPushData(data) {
   data = unwrapData(data);
   var bookingId = String(data.bookingId || data.booking_id || "").trim();
+  var conversationId = String(data.conversationId || data.conversation_id || "").trim();
   var audience = String(data.audience || "").trim().toLowerCase();
   var explicit = String(data.url || data.link || data.path || "").trim();
 
@@ -26,12 +27,15 @@ function pathFromPushData(data) {
       if (
         u.pathname.indexOf("/bookings") === 0 ||
         u.pathname.indexOf("/artist") === 0 ||
-        u.pathname.indexOf("/account") === 0
+        u.pathname.indexOf("/account") === 0 ||
+        u.pathname.indexOf("/conversations") === 0
       ) {
         return u.pathname;
       }
     } catch (e) {}
   }
+
+  if (conversationId) return "/conversations/" + conversationId;
 
   if (audience === "artist") {
     return bookingId ? "/artist/bookings/" + bookingId : "/artist";

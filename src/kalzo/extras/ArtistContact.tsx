@@ -3,8 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import { MessageSquare, Video, Heart, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { openArtistChat, favoriteArtist } from "@/lib/patron.functions";
-import { api, getAuthToken, getStoredUser } from "@/lib/api";
+import { favoriteArtist } from "@/lib/patron.functions";
+import { api, getAuthToken, getStoredUser, unwrapData } from "@/lib/api";
 import { PatronGate } from "./PatronGate";
 import { openGuestBookingModal, openActionGuardModal, closeActionGuardModal } from "./JoinArtistModal";
 
@@ -15,8 +15,7 @@ export function ArtistContact({
   artist: string;
   signed?: boolean;
 }) {
-  const open = useServerFn(openArtistChat),
-    favorite = useServerFn(favoriteArtist),
+  const favorite = useServerFn(favoriteArtist),
     nav = useNavigate();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -62,11 +61,16 @@ export function ArtistContact({
 
   const chat = async () => {
     setBusy(true);
+    setError("");
     try {
-      const c = await open({ data: { artist } });
+      const res = await api.conversations.open(artist);
+      if (res.error) throw new Error(res.error.message);
+      const data = unwrapData(res.data) as { id?: string; conversation?: { id?: string } };
+      const conversationId = data.id || data.conversation?.id;
+      if (!conversationId) throw new Error("Could not open chat.");
       await nav({
         to: "/conversations/$conversationId",
-        params: { conversationId: c.id },
+        params: { conversationId },
         search: { from: "profile", artist },
       });
     } catch (e) {
