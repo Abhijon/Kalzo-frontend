@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
 import { openRazorpayCheckout, RazorpayFailureError } from "./razorpay";
+import { VintageNotice } from "./artist/VintageNotice";
 import "./suggested-artists.css";
 
 export type AlternativeArtist = {
@@ -61,6 +62,7 @@ export function SuggestedArtistsGrid({
   const [err, setErr] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refundBusy, setRefundBusy] = useState(false);
+  const [confirmRefundOpen, setConfirmRefundOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   // Filters state — default to same_art as preferred
@@ -194,12 +196,8 @@ export function SuggestedArtistsGrid({
       }
     };
 
-    const fullRefund = async () => {
+    const executeFullRefund = async () => {
       if (refundBusy) return;
-      const ok = window.confirm(
-        `Cancel this booking and refund ₹${totalPaidInr.toLocaleString("en-IN")} instantly via Razorpay to your original payment method?`,
-      );
-      if (!ok) return;
       setRefundBusy(true);
       setErr("");
       try {
@@ -217,6 +215,7 @@ export function SuggestedArtistsGrid({
         setErr(e instanceof Error ? e.message : "Refund failed");
       } finally {
         setRefundBusy(false);
+        setConfirmRefundOpen(false);
       }
     };
 
@@ -407,7 +406,7 @@ export function SuggestedArtistsGrid({
               type="button"
               className="kl-btn kl-btn-wax ksag-refund-btn"
               disabled={refundBusy}
-              onClick={() => void fullRefund()}
+              onClick={() => setConfirmRefundOpen(true)}
             >
               <span className="kl-btn-wax-k" aria-hidden="true">K</span>
               <span>
@@ -422,6 +421,27 @@ export function SuggestedArtistsGrid({
             </p>
           </div>
         </div>
-    </section>
+
+        <VintageNotice
+          open={confirmRefundOpen}
+          onOpenChange={setConfirmRefundOpen}
+          kicker="Safe-Keeping & Refund"
+          tone="warn"
+          title="Cancel Invitation & Refund?"
+          description={
+            <div style={{ display: "grid", gap: "8px" }}>
+              <p style={{ margin: 0 }}>
+                Cancel this booking and refund <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> immediately via Razorpay to your original payment method?
+              </p>
+              <p style={{ margin: 0, fontSize: "14px", fontStyle: "italic", color: "#6b5246" }}>
+                Funds are dispatched instantly by Razorpay. Banks typically reflect the credit within 5–7 business days.
+              </p>
+            </div>
+          }
+          confirmLabel={refundBusy ? "Processing refund…" : `Confirm & refund ₹${totalPaidInr.toLocaleString("en-IN")}`}
+          cancelLabel="Keep invitation"
+          onConfirm={() => void executeFullRefund()}
+        />
+      </section>
     );
   }
