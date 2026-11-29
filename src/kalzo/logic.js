@@ -71,6 +71,9 @@ export class KalzoLogic extends DCLogic {
       artistId: "a1",
       tab: "about",
       bDay: 0,
+      calOpen: false,
+      calY: null,
+      calM: null,
       slot: null,
       hours: 2,
       plates: 50,
@@ -1128,18 +1131,43 @@ export class KalzoLogic extends DCLogic {
       DOWL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    // The next 14 days from today (India time), so the calendar never goes stale.
+    // Booking horizon (India time). Strip shows the first 14; calendar covers the rest.
+    var STRIP_DAYS = 14;
+    var BOOK_HORIZON = 120;
     var MON = [], dates = [];
     var today0 = new Date(Date.now() + 330 * 60000);
-    for (var i = 0; i < 14; i++) {
-      var dt = new Date(Date.UTC(today0.getUTCFullYear(), today0.getUTCMonth(), today0.getUTCDate() + i));
+    var todayY = today0.getUTCFullYear();
+    var todayM = today0.getUTCMonth();
+    var todayD = today0.getUTCDate();
+    for (var i = 0; i < BOOK_HORIZON; i++) {
+      var dt = new Date(Date.UTC(todayY, todayM, todayD + i));
       MON.push(MONTHS[dt.getUTCMonth()]);
       dates.push({
         d: (dt.getUTCDay() + 6) % 7,
         num: dt.getUTCDate(),
         month: MONTHS_LONG[dt.getUTCMonth()],
+        year: dt.getUTCFullYear(),
         iso: dt.toISOString().slice(0, 10),
       });
+    }
+    var lastParts = dates[dates.length - 1].iso.split("-");
+    var lastY = +lastParts[0];
+    var lastM = +lastParts[1] - 1;
+    var calY = typeof s.calY === "number" && s.calY > 0 ? s.calY : todayY;
+    var calM = typeof s.calM === "number" && s.calM >= 0 && s.calM <= 11 ? s.calM : todayM;
+    if (calY < todayY || (calY === todayY && calM < todayM)) {
+      calY = todayY;
+      calM = todayM;
+    }
+    if (calY > lastY || (calY === lastY && calM > lastM)) {
+      calY = lastY;
+      calM = lastM;
+    }
+    function isoIndex(iso) {
+      for (var zi = 0; zi < dates.length; zi++) {
+        if (dates[zi].iso === iso) return zi;
+      }
+      return -1;
     }
     function dayLong(d) {
       if (d === -1) return "Any day";
@@ -2634,7 +2662,7 @@ export class KalzoLogic extends DCLogic {
           (fd === -1 ? CREAM : INK),
       },
     ].concat(
-      dates.map(function (d, i) {
+      dates.slice(0, STRIP_DAYS).map(function (d, i) {
         var on = fd === i;
         return {
           dow: i === 0 ? "TONIGHT" : i === 1 ? "TMRW" : DOW[d.d],
@@ -2749,7 +2777,7 @@ export class KalzoLogic extends DCLogic {
     );
     var dayOpts = opts(
       [["-1", "Any day"]].concat(
-        dates.map(function (d, i) {
+        dates.slice(0, STRIP_DAYS).map(function (d, i) {
           return [
             i,
             i === 0
@@ -3036,6 +3064,7 @@ export class KalzoLogic extends DCLogic {
     });
     // Booking date picker keeps calendar dates (separate from the finder THIS WEEK strip).
     var bookedDateItems = dates
+      .slice(0, STRIP_DAYS)
       .map(function (d, i) {
         if (!isDateBooked(a, i)) return null;
         return {
@@ -3054,9 +3083,11 @@ export class KalzoLogic extends DCLogic {
       }
     }
     // Clamp: finder "Any day" uses fDay=-1; booking always needs a real calendar index.
-    var bookDay = typeof s.bDay === "number" && s.bDay >= 0 ? s.bDay : 0;
+    var bookDay =
+      typeof s.bDay === "number" && s.bDay >= 0 && s.bDay < dates.length ? s.bDay : 0;
     function dateList(dark) {
-      return dates.map(function (d, i) {
+      // Quick strip: first 14 days only.
+      return dates.slice(0, STRIP_DAYS).map(function (d, i) {
         var booked = isDateBooked(a, i),
           free = freeOn(a, i),
           disabled = !free,
@@ -3065,7 +3096,7 @@ export class KalzoLogic extends DCLogic {
           bgOn = dark ? CREAM : INK,
           fgOn = dark ? INK : CREAM;
         var cardStyle =
-          "flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 0 9px; border-radius: 32px 32px 6px 6px; ";
+          "flex: none; width: 58px; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 0 7px; border-radius: 28px 28px 6px 6px; ";
         if (booked) {
           cardStyle +=
             "border: 1px dashed " +
@@ -3110,7 +3141,7 @@ export class KalzoLogic extends DCLogic {
           aria: dayLong(i) + (booked ? ", booked" : free ? ", open hours" : ", off day"),
           pick: function () {
             if (disabled) return;
-            self.setState({ bDay: i, slot: null });
+            self.setState({ bDay: i, slot: null, calOpen: false });
           },
           style: cardStyle,
           dotStyle:
@@ -3121,6 +3152,80 @@ export class KalzoLogic extends DCLogic {
         };
       });
     }
+    var calCanPrev = !(calY === todayY && calM === todayM);
+    var calCanNext = !(calY === lastY && calM === lastM);
+    var calTitle = MONTHS_LONG[calM] + " " + calY;
+    var calCells = [];
+    (function buildCal() {
+      var first = new Date(Date.UTC(calY, calM, 1));
+      // Monday-first offset: Sun=0 → 6, Mon=1 → 0, …
+      var lead = (first.getUTCDay() + 6) % 7;
+      var dim = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
+      var c;
+      for (c = 0; c < lead; c++) {
+        calCells.push({
+          empty: true,
+          label: "",
+          cls: "kdiary-cal-cell is-empty",
+          open: false,
+          selected: false,
+          disabled: true,
+          aria: "",
+          pick: function () {},
+        });
+      }
+      for (var dayN = 1; dayN <= dim; dayN++) {
+        var iso =
+          calY +
+          "-" +
+          String(calM + 1).padStart(2, "0") +
+          "-" +
+          String(dayN).padStart(2, "0");
+        var idx = isoIndex(iso);
+        var inHorizon = idx >= 0;
+        var booked = inHorizon && isDateBooked(a, idx);
+        var open = inHorizon && freeOn(a, idx);
+        var selected = inHorizon && bookDay === idx;
+        var disabled = !inHorizon || !open;
+        var cls = "kdiary-cal-cell";
+        if (selected) cls += " is-selected";
+        else if (open) cls += " is-open";
+        else cls += " is-closed";
+        if (booked) cls += " is-booked";
+        calCells.push({
+          empty: false,
+          label: String(dayN),
+          cls: cls,
+          open: open,
+          booked: booked,
+          selected: selected,
+          disabled: disabled,
+          aria:
+            MONTHS_LONG[calM] +
+            " " +
+            dayN +
+            (disabled ? ", unavailable" : open ? ", bookable" : ""),
+          pick: (function (dayIdx, isDisabled) {
+            return function () {
+              if (isDisabled) return;
+              self.setState({ bDay: dayIdx, slot: null, calOpen: false });
+            };
+          })(idx, disabled),
+        });
+      }
+      while (calCells.length % 7 !== 0) {
+        calCells.push({
+          empty: true,
+          label: "",
+          cls: "kdiary-cal-cell is-empty",
+          open: false,
+          selected: false,
+          disabled: true,
+          aria: "",
+          pick: function () {},
+        });
+      }
+    })();
     var bOff = dayOff(a, bookDay);
     function slotList(dark) {
       return bOff
@@ -3138,15 +3243,15 @@ export class KalzoLogic extends DCLogic {
               if (free) self.setState({ slot: t });
             },
             style:
-              "border-radius: 999px; border: 1px solid " +
+              "width: 100%; box-sizing: border-box; border-radius: 999px; border: 1px solid " +
               fg +
-              "; padding: 10px 18px; min-height: 46px; font-family: Newsreader, serif; font-size: 22px; background: " +
+              "; padding: 10px 12px; min-height: 44px; font-family: Newsreader, serif; font-size: 17px; line-height: 1.1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: " +
               (on ? AMBER : "transparent") +
               "; color: " +
               (on ? INK : fg) +
               ";" +
               (on ? " border-color: " + AMBER + ";" : "") +
-              (free ? "" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
+              (free ? " cursor: pointer;" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
           };
         });
     }
@@ -3732,8 +3837,48 @@ export class KalzoLogic extends DCLogic {
       dateD: dateList(false),
       slotL: slotList(false),
       slotD: slotList(false),
+      calOpen: !!s.calOpen,
+      calClosed: !s.calOpen,
+      calTitle: calTitle,
+      calCells: calCells,
+      calCanPrev: calCanPrev,
+      calCanNext: calCanNext,
+      calPrevDisabled: !calCanPrev,
+      calNextDisabled: !calCanNext,
+      calBtnLabel: bookDay >= STRIP_DAYS ? dayShort(bookDay) : "Choose Date",
+      toggleCal: function () {
+        var open = !s.calOpen;
+        var patch = { calOpen: open };
+        if (open) {
+          var cur = dates[bookDay] || dates[0];
+          var parts = cur.iso.split("-");
+          patch.calY = +parts[0];
+          patch.calM = +parts[1] - 1;
+        }
+        self.setState(patch);
+      },
+      calPrev: function () {
+        if (!calCanPrev) return;
+        var y = calY;
+        var m = calM - 1;
+        if (m < 0) {
+          m = 11;
+          y -= 1;
+        }
+        self.setState({ calY: y, calM: m });
+      },
+      calNext: function () {
+        if (!calCanNext) return;
+        var y = calY;
+        var m = calM + 1;
+        if (m > 11) {
+          m = 0;
+          y += 1;
+        }
+        self.setState({ calY: y, calM: m });
+      },
       bDayOff: bOff,
-      bDayLong: dayLong(s.bDay),
+      bDayLong: dayLong(bookDay),
       hasBookedNotice: bookedDateItems.length > 0,
       bookedDatesCount: bookedDateItems.length + (bookedDateItems.length === 1 ? " DATE" : " DATES"),
       bookedDateItems: bookedDateItems,

@@ -94,6 +94,7 @@ export function AccountShell({
                   <>
                     <Link to="/artist/profile">Artist panel</Link>
                     <Link to="/artist/bookings">Inbound bookings</Link>
+                    <Link to="/admin">Admin desk</Link>
                   </>
                 )}
                 {kind === "patron" && (

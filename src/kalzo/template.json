@@ -269,8 +269,18 @@
               },
               {
                 "t": "div",
-                "a": { "class": "kheader-bar-brand" },
-                "c": [{ "t": "kalzo-brand", "a": { "compact": "true" }, "c": [] }]
+                "a": {
+                  "class": "kheader-bar-brand"
+                },
+                "c": [
+                  {
+                    "t": "kalzo-brand",
+                    "a": {
+                      "compact": "true"
+                    },
+                    "c": []
+                  }
+                ]
               },
               {
                 "t": "nav",
@@ -333,7 +343,10 @@
               },
               {
                 "t": "div",
-                "a": { "class": "kheader-tools", "style": "display: flex; align-items: center; gap: 8px; flex: none" },
+                "a": {
+                  "class": "kheader-tools",
+                  "style": "display: flex; align-items: center; gap: 8px; flex: none"
+                },
                 "c": [
                   {
                     "t": "a",
@@ -358,20 +371,41 @@
                           "stroke-linecap": "round"
                         },
                         "c": [
-                          { "t": "circle", "a": { "cx": "11", "cy": "11", "r": "7" }, "c": [] },
-                          { "t": "path", "a": { "d": "M20 20l-3.5-3.5" }, "c": [] }
+                          {
+                            "t": "circle",
+                            "a": {
+                              "cx": "11",
+                              "cy": "11",
+                              "r": "7"
+                            },
+                            "c": []
+                          },
+                          {
+                            "t": "path",
+                            "a": {
+                              "d": "M20 20l-3.5-3.5"
+                            },
+                            "c": []
+                          }
                         ]
                       }
                     ]
                   },
-                  { "t": "kalzo-menu", "a": {}, "c": [] }
+                  {
+                    "t": "kalzo-menu",
+                    "a": {},
+                    "c": []
+                  }
                 ]
               }
             ]
           },
           {
             "t": "div",
-            "a": { "class": "kheader-brand", "style": "text-align: center; padding: 18px 0 14px" },
+            "a": {
+              "class": "kheader-brand",
+              "style": "text-align: center; padding: 18px 0 14px"
+            },
             "c": [
               {
                 "t": "kalzo-brand",
@@ -690,7 +724,7 @@
             "t": "section",
             "a": {
               "id": "artforms",
-              "style": "padding: 36px 0 60px; overflow: hidden"
+              "style": "padding: 28px 0 36px; overflow: visible"
             },
             "c": [
               {
@@ -798,7 +832,8 @@
                 "a": {
                   "sc-camel-on-touch-start": "{{ tStart }}",
                   "sc-camel-on-touch-end": "{{ tEnd }}",
-                  "style": "position: relative; height: 480px; margin-top: 26px"
+                  "class": "kartforms-stage",
+                  "style": "position: relative; height: 380px; margin-top: 18px; margin-bottom: 8px"
                 },
                 "c": [
                   {
@@ -961,7 +996,7 @@
             "t": "section",
             "a": {
               "id": "finder",
-              "style": "max-width: 1320px; margin: 0 auto; padding: 30px 24px 80px; display: flex; flex-direction: column; gap: 26px"
+              "style": "max-width: 1320px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-direction: column; gap: 22px"
             },
             "c": [
               {
@@ -2447,7 +2482,11 @@
                     "c": [
                       {
                         "t": "article",
-                        "a": { "class": "kartist-row", "style": "{{ r.catVars }}; cursor: pointer", "sc-camel-on-click": "{{ r.open }}" },
+                        "a": {
+                          "class": "kartist-row",
+                          "style": "{{ r.catVars }}; cursor: pointer",
+                          "sc-camel-on-click": "{{ r.open }}"
+                        },
                         "c": [
                           {
                             "t": "div",
@@ -2457,11 +2496,15 @@
                             "c": [
                               {
                                 "t": "div",
-                                "a": { "class": "kartist-poster" },
+                                "a": {
+                                  "class": "kartist-poster"
+                                },
                                 "c": [
                                   {
                                     "t": "sc-if",
-                                    "a": { "value": "{{ r.showPhotoMode }}" },
+                                    "a": {
+                                      "value": "{{ r.showPhotoMode }}"
+                                    },
                                     "c": [
                                       {
                                         "t": "img",
@@ -2479,7 +2522,10 @@
                                   },
                                   {
                                     "t": "sc-if",
-                                    "a": { "value": "{{ r.showVideoMode }}", "hint-placeholder-val": "{{ false }}" },
+                                    "a": {
+                                      "value": "{{ r.showVideoMode }}",
+                                      "hint-placeholder-val": "{{ false }}"
+                                    },
                                     "c": [
                                       {
                                         "t": "video",
@@ -2576,7 +2622,10 @@
                                       },
                                       {
                                         "t": "sc-if",
-                                        "a": { "value": "{{ r.showVideoMode }}", "hint-placeholder-val": "{{ false }}" },
+                                        "a": {
+                                          "value": "{{ r.showVideoMode }}",
+                                          "hint-placeholder-val": "{{ false }}"
+                                        },
                                         "c": [
                                           {
                                             "t": "button",
@@ -2589,7 +2638,9 @@
                                             "c": [
                                               {
                                                 "t": "sc-if",
-                                                "a": { "value": "{{ r.isMuted }}" },
+                                                "a": {
+                                                  "value": "{{ r.isMuted }}"
+                                                },
                                                 "c": [
                                                   {
                                                     "t": "svg",
@@ -2605,16 +2656,42 @@
                                                       "stroke-linejoin": "round"
                                                     },
                                                     "c": [
-                                                      { "t": "polygon", "a": { "points": "11 5 6 9 2 9 2 15 6 15 11 19 11 5" }, "c": [] },
-                                                      { "t": "line", "a": { "x1": "23", "y1": "9", "x2": "17", "y2": "15" }, "c": [] },
-                                                      { "t": "line", "a": { "x1": "17", "y1": "9", "x2": "23", "y2": "15" }, "c": [] }
+                                                      {
+                                                        "t": "polygon",
+                                                        "a": {
+                                                          "points": "11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                                                        },
+                                                        "c": []
+                                                      },
+                                                      {
+                                                        "t": "line",
+                                                        "a": {
+                                                          "x1": "23",
+                                                          "y1": "9",
+                                                          "x2": "17",
+                                                          "y2": "15"
+                                                        },
+                                                        "c": []
+                                                      },
+                                                      {
+                                                        "t": "line",
+                                                        "a": {
+                                                          "x1": "17",
+                                                          "y1": "9",
+                                                          "x2": "23",
+                                                          "y2": "15"
+                                                        },
+                                                        "c": []
+                                                      }
                                                     ]
                                                   }
                                                 ]
                                               },
                                               {
                                                 "t": "sc-if",
-                                                "a": { "value": "{{ r.isUnmuted }}" },
+                                                "a": {
+                                                  "value": "{{ r.isUnmuted }}"
+                                                },
                                                 "c": [
                                                   {
                                                     "t": "svg",
@@ -2630,9 +2707,27 @@
                                                       "stroke-linejoin": "round"
                                                     },
                                                     "c": [
-                                                      { "t": "polygon", "a": { "points": "11 5 6 9 2 9 2 15 6 15 11 19 11 5" }, "c": [] },
-                                                      { "t": "path", "a": { "d": "M15.54 8.46a5 5 0 0 1 0 7.07" }, "c": [] },
-                                                      { "t": "path", "a": { "d": "M19.07 4.93a10 10 0 0 1 0 14.14" }, "c": [] }
+                                                      {
+                                                        "t": "polygon",
+                                                        "a": {
+                                                          "points": "11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                                                        },
+                                                        "c": []
+                                                      },
+                                                      {
+                                                        "t": "path",
+                                                        "a": {
+                                                          "d": "M15.54 8.46a5 5 0 0 1 0 7.07"
+                                                        },
+                                                        "c": []
+                                                      },
+                                                      {
+                                                        "t": "path",
+                                                        "a": {
+                                                          "d": "M19.07 4.93a10 10 0 0 1 0 14.14"
+                                                        },
+                                                        "c": []
+                                                      }
                                                     ]
                                                   }
                                                 ]
@@ -4292,7 +4387,8 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px"
+                          "class": "kartist-reels",
+                          "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px"
                         },
                         "c": [
                           {
@@ -4358,12 +4454,14 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: flex; flex-direction: column; gap: 18px"
+                          "class": "kdiary",
+                          "style": "display: flex; flex-direction: column; gap: 14px"
                         },
                         "c": [
                           {
                             "t": "span",
                             "a": {
+                              "class": "kdiary-hint",
                               "style": "font-style: italic; color: #6B5246"
                             },
                             "c": [
@@ -4373,69 +4471,384 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px"
+                              "class": "kdiary-dates-row"
                             },
                             "c": [
                               {
-                                "t": "sc-for",
+                                "t": "div",
                                 "a": {
-                                  "list": "{{ dateL }}",
-                                  "as": "d",
-                                  "hint-placeholder-count": "14"
+                                  "class": "kdiary-dates",
+                                  "style": "display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch"
+                                },
+                                "c": [
+                                  {
+                                    "t": "sc-for",
+                                    "a": {
+                                      "list": "{{ dateL }}",
+                                      "as": "d",
+                                      "hint-placeholder-count": "14"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "button",
+                                        "a": {
+                                          "class": "kdiary-date",
+                                          "sc-camel-on-click": "{{ d.pick }}",
+                                          "disabled": "{{ d.disabled }}",
+                                          "aria-label": "{{ d.aria }}",
+                                          "aria-pressed": "{{ d.on }}",
+                                          "style": "{{ d.style }}"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
+                                            },
+                                            "c": [
+                                              "{{ d.dow }}"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
+                                            },
+                                            "c": [
+                                              "{{ d.num }}"
+                                            ]
+                                          },
+                                          {
+                                            "t": "sc-if",
+                                            "a": {
+                                              "value": "{{ d.isFree }}",
+                                              "hint-placeholder-val": "{{ true }}"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "{{ d.dotStyle }}"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "sc-if",
+                                            "a": {
+                                              "value": "{{ d.hasStatusTag }}",
+                                              "hint-placeholder-val": "{{ false }}"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "{{ d.tagStyle }}"
+                                                },
+                                                "c": [
+                                                  "{{ d.statusTag }}"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kdiary-cal"
                                 },
                                 "c": [
                                   {
                                     "t": "button",
                                     "a": {
-                                      "sc-camel-on-click": "{{ d.pick }}",
-                                      "disabled": "{{ d.disabled }}",
-                                      "aria-label": "{{ d.aria }}",
-                                      "aria-pressed": "{{ d.on }}",
-                                      "style": "{{ d.style }}"
+                                      "type": "button",
+                                      "class": "kdiary-cal-btn",
+                                      "sc-camel-on-click": "{{ toggleCal }}",
+                                      "aria-expanded": "{{ calOpen }}",
+                                      "aria-haspopup": "dialog"
                                     },
                                     "c": [
                                       {
-                                        "t": "span",
+                                        "t": "svg",
                                         "a": {
-                                          "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
+                                          "width": "16",
+                                          "height": "16",
+                                          "viewBox": "0 0 24 24",
+                                          "fill": "none",
+                                          "stroke": "currentColor",
+                                          "stroke-width": "2",
+                                          "stroke-linecap": "round",
+                                          "stroke-linejoin": "round",
+                                          "aria-hidden": "true"
                                         },
-                                        "c": [
-                                          "{{ d.dow }}"
-                                        ]
-                                      },
-                                      {
-                                        "t": "span",
-                                        "a": {
-                                          "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
-                                        },
-                                        "c": [
-                                          "{{ d.num }}"
-                                        ]
-                                      },
-                                      {
-                                        "t": "sc-if",
-                                        "a": { "value": "{{ d.isFree }}", "hint-placeholder-val": "{{ true }}" },
                                         "c": [
                                           {
-                                            "t": "span",
+                                            "t": "rect",
                                             "a": {
-                                              "style": "{{ d.dotStyle }}"
+                                              "x": "3",
+                                              "y": "4",
+                                              "width": "18",
+                                              "height": "18",
+                                              "rx": "2"
+                                            },
+                                            "c": []
+                                          },
+                                          {
+                                            "t": "line",
+                                            "a": {
+                                              "x1": "16",
+                                              "y1": "2",
+                                              "x2": "16",
+                                              "y2": "6"
+                                            },
+                                            "c": []
+                                          },
+                                          {
+                                            "t": "line",
+                                            "a": {
+                                              "x1": "8",
+                                              "y1": "2",
+                                              "x2": "8",
+                                              "y2": "6"
+                                            },
+                                            "c": []
+                                          },
+                                          {
+                                            "t": "line",
+                                            "a": {
+                                              "x1": "3",
+                                              "y1": "10",
+                                              "x2": "21",
+                                              "y2": "10"
                                             },
                                             "c": []
                                           }
                                         ]
                                       },
                                       {
-                                        "t": "sc-if",
-                                        "a": { "value": "{{ d.hasStatusTag }}", "hint-placeholder-val": "{{ false }}" },
+                                        "t": "span",
+                                        "c": [
+                                          "{{ calBtnLabel }}"
+                                        ],
+                                        "a": {}
+                                      },
+                                      {
+                                        "t": "svg",
+                                        "a": {
+                                          "class": "kdiary-cal-chevron",
+                                          "width": "14",
+                                          "height": "14",
+                                          "viewBox": "0 0 24 24",
+                                          "fill": "none",
+                                          "stroke": "currentColor",
+                                          "stroke-width": "2.2",
+                                          "stroke-linecap": "round",
+                                          "stroke-linejoin": "round",
+                                          "aria-hidden": "true"
+                                        },
                                         "c": [
                                           {
-                                            "t": "span",
+                                            "t": "polyline",
                                             "a": {
-                                              "style": "{{ d.tagStyle }}"
+                                              "points": "6 9 12 15 18 9"
+                                            },
+                                            "c": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "t": "sc-if",
+                                    "a": {
+                                      "value": "{{ calOpen }}",
+                                      "hint-placeholder-val": "{{ false }}"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kdiary-cal-panel",
+                                          "role": "dialog",
+                                          "aria-label": "Choose a booking date"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "kdiary-cal-head"
                                             },
                                             "c": [
-                                              "{{ d.statusTag }}"
+                                              {
+                                                "t": "button",
+                                                "a": {
+                                                  "type": "button",
+                                                  "class": "kdiary-cal-nav",
+                                                  "sc-camel-on-click": "{{ calPrev }}",
+                                                  "disabled": "{{ calPrevDisabled }}",
+                                                  "aria-label": "Previous month"
+                                                },
+                                                "c": [
+                                                  "‹"
+                                                ]
+                                              },
+                                              {
+                                                "t": "strong",
+                                                "c": [
+                                                  "{{ calTitle }}"
+                                                ],
+                                                "a": {}
+                                              },
+                                              {
+                                                "t": "button",
+                                                "a": {
+                                                  "type": "button",
+                                                  "class": "kdiary-cal-nav",
+                                                  "sc-camel-on-click": "{{ calNext }}",
+                                                  "disabled": "{{ calNextDisabled }}",
+                                                  "aria-label": "Next month"
+                                                },
+                                                "c": [
+                                                  "›"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "kdiary-cal-dows"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Mo"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Tu"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "We"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Th"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Fr"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Sa"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {},
+                                                "c": [
+                                                  "Su"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "kdiary-cal-grid"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "sc-for",
+                                                "a": {
+                                                  "list": "{{ calCells }}",
+                                                  "as": "c",
+                                                  "hint-placeholder-count": "35"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "button",
+                                                    "a": {
+                                                      "type": "button",
+                                                      "class": "{{ c.cls }}",
+                                                      "sc-camel-on-click": "{{ c.pick }}",
+                                                      "disabled": "{{ c.disabled }}",
+                                                      "aria-label": "{{ c.aria }}",
+                                                      "aria-pressed": "{{ c.selected }}"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "span",
+                                                        "a": {
+                                                          "class": "kdiary-cal-num"
+                                                        },
+                                                        "c": [
+                                                          "{{ c.label }}"
+                                                        ]
+                                                      },
+                                                      {
+                                                        "t": "i",
+                                                        "a": {
+                                                          "class": "kdiary-cal-mark",
+                                                          "aria-hidden": "true"
+                                                        },
+                                                        "c": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "kdiary-cal-legend"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "is-open"
+                                                },
+                                                "c": [
+                                                  "● Open (Bookable)"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "is-closed"
+                                                },
+                                                "c": [
+                                                  "○ Closed (Unavailable)"
+                                                ]
+                                              }
                                             ]
                                           }
                                         ]
@@ -4448,7 +4861,10 @@
                           },
                           {
                             "t": "sc-if",
-                            "a": { "value": "{{ hasBookedNotice }}", "hint-placeholder-val": "{{ false }}" },
+                            "a": {
+                              "value": "{{ hasBookedNotice }}",
+                              "hint-placeholder-val": "{{ false }}"
+                            },
                             "c": [
                               {
                                 "t": "div",
@@ -4516,7 +4932,8 @@
                           {
                             "t": "strong",
                             "a": {
-                              "style": "font-family: Newsreader, serif; font-weight: 400; font-size: 34px"
+                              "class": "kdiary-title",
+                              "style": "font-family: Newsreader, serif; font-weight: 400; font-size: clamp(22px, 5vw, 30px); line-height: 1.2"
                             },
                             "c": [
                               "{{ bDayLong }}"
@@ -4533,7 +4950,7 @@
                                 "t": "div",
                                 "a": {
                                   "class": "kbook-diary-notice",
-                                  "style": "margin: 8px 0 12px"
+                                  "style": "margin: 4px 0 8px"
                                 },
                                 "c": [
                                   {
@@ -4557,22 +4974,44 @@
                                         "c": [
                                           {
                                             "t": "rect",
-                                            "a": { "x": "3", "y": "4", "width": "18", "height": "18", "rx": "2", "ry": "2" },
+                                            "a": {
+                                              "x": "3",
+                                              "y": "4",
+                                              "width": "18",
+                                              "height": "18",
+                                              "rx": "2",
+                                              "ry": "2"
+                                            },
                                             "c": []
                                           },
                                           {
                                             "t": "line",
-                                            "a": { "x1": "16", "y1": "2", "x2": "16", "y2": "6" },
+                                            "a": {
+                                              "x1": "16",
+                                              "y1": "2",
+                                              "x2": "16",
+                                              "y2": "6"
+                                            },
                                             "c": []
                                           },
                                           {
                                             "t": "line",
-                                            "a": { "x1": "8", "y1": "2", "x2": "8", "y2": "6" },
+                                            "a": {
+                                              "x1": "8",
+                                              "y1": "2",
+                                              "x2": "8",
+                                              "y2": "6"
+                                            },
                                             "c": []
                                           },
                                           {
                                             "t": "line",
-                                            "a": { "x1": "3", "y1": "10", "x2": "21", "y2": "10" },
+                                            "a": {
+                                              "x1": "3",
+                                              "y1": "10",
+                                              "x2": "21",
+                                              "y2": "10"
+                                            },
                                             "c": []
                                           }
                                         ]
@@ -4612,7 +5051,8 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; flex-wrap: wrap; gap: 10px"
+                              "class": "kdiary-slots",
+                              "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px"
                             },
                             "c": [
                               {
@@ -4626,6 +5066,7 @@
                                   {
                                     "t": "button",
                                     "a": {
+                                      "class": "kdiary-slot",
                                       "sc-camel-on-click": "{{ s.pick }}",
                                       "aria-label": "{{ s.aria }}",
                                       "aria-pressed": "{{ s.on }}",
@@ -4636,6 +5077,7 @@
                                       {
                                         "t": "span",
                                         "a": {
+                                          "class": "kdiary-slot-status",
                                           "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-left: 6px"
                                         },
                                         "c": [
@@ -5474,7 +5916,8 @@
                       {
                         "t": "p",
                         "a": {
-                          "style": "margin: 0; font-size: 20px"
+                          "class": "kbook-lead-line",
+                          "style": "margin: 0; font-size: 20px; color: #2A1D18"
                         },
                         "c": [
                           "on the day of"
@@ -5483,69 +5926,384 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 10px; max-width: 100%"
+                          "class": "kdiary-dates-row kbook-dates-row"
                         },
                         "c": [
                           {
-                            "t": "sc-for",
+                            "t": "div",
                             "a": {
-                              "list": "{{ dateD }}",
-                              "as": "d",
-                              "hint-placeholder-count": "14"
+                              "class": "kdiary-dates",
+                              "style": "display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 10px; max-width: 100%; -webkit-overflow-scrolling: touch"
+                            },
+                            "c": [
+                              {
+                                "t": "sc-for",
+                                "a": {
+                                  "list": "{{ dateD }}",
+                                  "as": "d",
+                                  "hint-placeholder-count": "14"
+                                },
+                                "c": [
+                                  {
+                                    "t": "button",
+                                    "a": {
+                                      "class": "kdiary-date",
+                                      "sc-camel-on-click": "{{ d.pick }}",
+                                      "disabled": "{{ d.disabled }}",
+                                      "aria-label": "{{ d.aria }}",
+                                      "aria-pressed": "{{ d.on }}",
+                                      "style": "{{ d.style }}"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
+                                        },
+                                        "c": [
+                                          "{{ d.dow }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
+                                        },
+                                        "c": [
+                                          "{{ d.num }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "sc-if",
+                                        "a": {
+                                          "value": "{{ d.isFree }}",
+                                          "hint-placeholder-val": "{{ true }}"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "{{ d.dotStyle }}"
+                                            },
+                                            "c": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "sc-if",
+                                        "a": {
+                                          "value": "{{ d.hasStatusTag }}",
+                                          "hint-placeholder-val": "{{ false }}"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "style": "{{ d.tagStyle }}"
+                                            },
+                                            "c": [
+                                              "{{ d.statusTag }}"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "div",
+                            "a": {
+                              "class": "kdiary-cal"
                             },
                             "c": [
                               {
                                 "t": "button",
                                 "a": {
-                                  "sc-camel-on-click": "{{ d.pick }}",
-                                  "disabled": "{{ d.disabled }}",
-                                  "aria-label": "{{ d.aria }}",
-                                  "aria-pressed": "{{ d.on }}",
-                                  "style": "{{ d.style }}"
+                                  "type": "button",
+                                  "class": "kdiary-cal-btn",
+                                  "sc-camel-on-click": "{{ toggleCal }}",
+                                  "aria-expanded": "{{ calOpen }}",
+                                  "aria-haspopup": "dialog"
                                 },
                                 "c": [
                                   {
-                                    "t": "span",
+                                    "t": "svg",
                                     "a": {
-                                      "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 24 24",
+                                      "fill": "none",
+                                      "stroke": "currentColor",
+                                      "stroke-width": "2",
+                                      "stroke-linecap": "round",
+                                      "stroke-linejoin": "round",
+                                      "aria-hidden": "true"
                                     },
-                                    "c": [
-                                      "{{ d.dow }}"
-                                    ]
-                                  },
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
-                                    },
-                                    "c": [
-                                      "{{ d.num }}"
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": { "value": "{{ d.isFree }}", "hint-placeholder-val": "{{ true }}" },
                                     "c": [
                                       {
-                                        "t": "span",
+                                        "t": "rect",
                                         "a": {
-                                          "style": "{{ d.dotStyle }}"
+                                          "x": "3",
+                                          "y": "4",
+                                          "width": "18",
+                                          "height": "18",
+                                          "rx": "2"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "line",
+                                        "a": {
+                                          "x1": "16",
+                                          "y1": "2",
+                                          "x2": "16",
+                                          "y2": "6"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "line",
+                                        "a": {
+                                          "x1": "8",
+                                          "y1": "2",
+                                          "x2": "8",
+                                          "y2": "6"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "line",
+                                        "a": {
+                                          "x1": "3",
+                                          "y1": "10",
+                                          "x2": "21",
+                                          "y2": "10"
                                         },
                                         "c": []
                                       }
                                     ]
                                   },
                                   {
-                                    "t": "sc-if",
-                                    "a": { "value": "{{ d.hasStatusTag }}", "hint-placeholder-val": "{{ false }}" },
+                                    "t": "span",
+                                    "c": [
+                                      "{{ calBtnLabel }}"
+                                    ],
+                                    "a": {}
+                                  },
+                                  {
+                                    "t": "svg",
+                                    "a": {
+                                      "class": "kdiary-cal-chevron",
+                                      "width": "14",
+                                      "height": "14",
+                                      "viewBox": "0 0 24 24",
+                                      "fill": "none",
+                                      "stroke": "currentColor",
+                                      "stroke-width": "2.2",
+                                      "stroke-linecap": "round",
+                                      "stroke-linejoin": "round",
+                                      "aria-hidden": "true"
+                                    },
                                     "c": [
                                       {
-                                        "t": "span",
+                                        "t": "polyline",
                                         "a": {
-                                          "style": "{{ d.tagStyle }}"
+                                          "points": "6 9 12 15 18 9"
+                                        },
+                                        "c": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "sc-if",
+                                "a": {
+                                  "value": "{{ calOpen }}",
+                                  "hint-placeholder-val": "{{ false }}"
+                                },
+                                "c": [
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kdiary-cal-panel",
+                                      "role": "dialog",
+                                      "aria-label": "Choose a booking date"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kdiary-cal-head"
                                         },
                                         "c": [
-                                          "{{ d.statusTag }}"
+                                          {
+                                            "t": "button",
+                                            "a": {
+                                              "type": "button",
+                                              "class": "kdiary-cal-nav",
+                                              "sc-camel-on-click": "{{ calPrev }}",
+                                              "disabled": "{{ calPrevDisabled }}",
+                                              "aria-label": "Previous month"
+                                            },
+                                            "c": [
+                                              "‹"
+                                            ]
+                                          },
+                                          {
+                                            "t": "strong",
+                                            "c": [
+                                              "{{ calTitle }}"
+                                            ],
+                                            "a": {}
+                                          },
+                                          {
+                                            "t": "button",
+                                            "a": {
+                                              "type": "button",
+                                              "class": "kdiary-cal-nav",
+                                              "sc-camel-on-click": "{{ calNext }}",
+                                              "disabled": "{{ calNextDisabled }}",
+                                              "aria-label": "Next month"
+                                            },
+                                            "c": [
+                                              "›"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kdiary-cal-dows"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Mo"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Tu"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "We"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Th"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Fr"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Sa"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {},
+                                            "c": [
+                                              "Su"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kdiary-cal-grid"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "sc-for",
+                                            "a": {
+                                              "list": "{{ calCells }}",
+                                              "as": "c",
+                                              "hint-placeholder-count": "35"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "button",
+                                                "a": {
+                                                  "type": "button",
+                                                  "class": "{{ c.cls }}",
+                                                  "sc-camel-on-click": "{{ c.pick }}",
+                                                  "disabled": "{{ c.disabled }}",
+                                                  "aria-label": "{{ c.aria }}",
+                                                  "aria-pressed": "{{ c.selected }}"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "kdiary-cal-num"
+                                                    },
+                                                    "c": [
+                                                      "{{ c.label }}"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "i",
+                                                    "a": {
+                                                      "class": "kdiary-cal-mark",
+                                                      "aria-hidden": "true"
+                                                    },
+                                                    "c": []
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kdiary-cal-legend"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "is-open"
+                                            },
+                                            "c": [
+                                              "● Open (Bookable)"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "is-closed"
+                                            },
+                                            "c": [
+                                              "○ Closed (Unavailable)"
+                                            ]
+                                          }
                                         ]
                                       }
                                     ]
@@ -5559,7 +6317,8 @@
                       {
                         "t": "p",
                         "a": {
-                          "style": "margin: 0; font-size: 20px"
+                          "class": "kbook-lead-line",
+                          "style": "margin: 0; font-size: 20px; color: #2A1D18"
                         },
                         "c": [
                           "commencing at"

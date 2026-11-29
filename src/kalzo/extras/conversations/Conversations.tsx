@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageSquare, Video, CalendarIcon, Send, Clock, Eye, ImagePlus, X } from "lucide-react";
+import {
+  MessageSquare,
+  Video,
+  CalendarIcon,
+  Send,
+  Clock,
+  Check,
+  CheckCheck,
+  ImagePlus,
+  X,
+} from "lucide-react";
 import "./conversations.css";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -517,54 +527,70 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
                 stickToBottomRef.current = dist < 80;
               }}
             >
-              {d?.messages.map((m) => (
-                <p key={m.id} className={m.sender_id === d.userId ? "ka-chat-own" : ""}>
-                  <small>
-                    {m.sender_id === d.userId ? "You" : participantLabel} ·{" "}
-                    {new Date(m.created_at).toLocaleString("en-IN")}
-                    {m.sender_id === d.userId && m.seen_by_peer ? (
-                      <span className="kc-seen-indicator" title="Seen by participant">
-                        <Eye size={12} />
-                        <span>Seen</span>
+              {d?.messages.map((m) => {
+                const mine = m.sender_id === d.userId;
+                const seen = Boolean(m.seen_by_peer);
+                return (
+                  <article
+                    key={m.id}
+                    className={mine ? "ka-chat-bubble ka-chat-own" : "ka-chat-bubble"}
+                  >
+                    <header className="kc-msg-meta">
+                      <span>
+                        {mine ? "You" : participantLabel} ·{" "}
+                        {new Date(m.created_at).toLocaleString("en-IN")}
                       </span>
-                    ) : null}
-                  </small>
-                  {m.body}
-                  {(() => {
-                    const items = mediaItemsFromMessage(m);
-                    if (!items.length) return null;
-                    return (
-                      <span className={items.length > 1 ? "kc-chat-media-grid" : undefined}>
-                        {items.map((item, idx) => (
-                          <button
-                            key={`${m.id}-media-${idx}`}
-                            type="button"
-                            className="kc-chat-image-btn"
-                            onClick={() =>
-                              setPreview({
-                                url: item.url,
-                                kind: item.mime.startsWith("video/") ? "video" : "image",
-                              })
-                            }
-                            aria-label={
-                              item.mime.startsWith("video/")
-                                ? "Open video preview"
-                                : "Open image preview"
-                            }
-                          >
-                            {item.mime.startsWith("video/") ? (
-                              <video className="kc-chat-media" src={item.url} muted playsInline />
-                            ) : (
-                              <img src={item.url} alt="Shared in chat" className="kc-chat-media" />
-                            )}
-                          </button>
-                        ))}
-                      </span>
-                    );
-                  })()}
-                </p>
-              ))}
-              {!d?.messages.length && <p>No messages yet.</p>}
+                      {mine ? (
+                        <span
+                          className={seen ? "kc-ticks is-seen" : "kc-ticks"}
+                          title={seen ? "Seen" : "Sent"}
+                          aria-label={seen ? "Seen" : "Sent"}
+                        >
+                          {seen ? (
+                            <CheckCheck size={15} strokeWidth={2.25} aria-hidden />
+                          ) : (
+                            <Check size={15} strokeWidth={2.25} aria-hidden />
+                          )}
+                        </span>
+                      ) : null}
+                    </header>
+                    {m.body ? <p className="kc-msg-body">{m.body}</p> : null}
+                    {(() => {
+                      const items = mediaItemsFromMessage(m);
+                      if (!items.length) return null;
+                      return (
+                        <div className={items.length > 1 ? "kc-chat-media-grid" : undefined}>
+                          {items.map((item, idx) => (
+                            <button
+                              key={`${m.id}-media-${idx}`}
+                              type="button"
+                              className="kc-chat-image-btn"
+                              onClick={() =>
+                                setPreview({
+                                  url: item.url,
+                                  kind: item.mime.startsWith("video/") ? "video" : "image",
+                                })
+                              }
+                              aria-label={
+                                item.mime.startsWith("video/")
+                                  ? "Open video preview"
+                                  : "Open image preview"
+                              }
+                            >
+                              {item.mime.startsWith("video/") ? (
+                                <video className="kc-chat-media" src={item.url} muted playsInline />
+                              ) : (
+                                <img src={item.url} alt="Shared in chat" className="kc-chat-media" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </article>
+                );
+              })}
+              {!d?.messages.length && <p className="kc-chat-empty">No messages yet.</p>}
               <div className="ka-chat-typing-slot" aria-live="polite">
                 {peerTyping ? (
                   <div className="kl-typing-indicator" aria-label="Participant is typing">

@@ -982,8 +982,11 @@ input:focus {
   width: min(100%, 300px);
   aspect-ratio: 3/4;
   overflow: hidden;
-  border: 1px solid var(--artist-border);
+  border: 1.5px solid #c8902a;
+  border-radius: 10px;
   background: var(--artist-ink);
+  box-shadow: 0 10px 22px rgba(42, 29, 24, 0.16);
+  margin-inline: auto;
 }
 
 .kartist-profile-photo,
@@ -999,6 +1002,20 @@ input:focus {
   object-fit: cover;
 }
 
+@media (max-width: 700px) {
+  .kartist-profile-media {
+    width: min(100%, 260px);
+    border-radius: 8px;
+  }
+}
+
+.kartist-reels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
 .kartist-reel {
   display: flex;
   flex-direction: column;
@@ -1009,10 +1026,32 @@ input:focus {
 .kartist-reel-video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 9 / 16;
+  max-height: min(420px, 62vh);
   object-fit: cover;
   background: var(--artist-ink, #1a120e);
-  border: 1px solid var(--artist-border, #d1c7b7);
+  border: 1.5px solid #c8902a;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgba(42, 29, 24, 0.14);
+}
+
+@media (max-width: 700px) {
+  .kartist-reels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kartist-reel-video {
+    max-height: min(360px, 58vh);
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .kartist-reels {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 }
 
 
@@ -3357,6 +3396,43 @@ video.kartist-art {
   width: 100%;
   border-radius: 4px;
   padding: 38px clamp(24px, 5vw, 56px) 46px !important;
+  overflow-x: hidden;
+}
+
+.kbook-card .kbook-lead-line,
+.kbook-card p.kbook-lead-line {
+  color: #2a1d18 !important;
+  opacity: 1 !important;
+}
+
+/* Keep date strip + Choose Date inside the invitation frame */
+.kbook-card .kdiary-dates-row,
+.kbook-card .kbook-dates-row {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.kbook-card .kdiary-dates {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px !important;
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+
+.kbook-card .kdiary-cal {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.kbook-card .kdiary-cal-btn {
+  max-width: 100%;
 }
 
 /* Hide decorative edge lines completely to prevent slicing through text or creating cramped zero-padding look */
@@ -3677,10 +3753,439 @@ video.kartist-art {
   }
 }
 
-/* smaller art-form carousel on phones */
+/* Art forms → finder: keep CTA inside stage, then a calm section break */
+#artforms {
+  padding-bottom: 36px !important;
+}
+
+#artforms .kartforms-stage,
+#artforms [style*="height: 360px"],
+#artforms [style*="height: 480px"] {
+  height: clamp(340px, 48vw, 400px) !important;
+  margin-top: 16px !important;
+  margin-bottom: 8px !important;
+  overflow: visible;
+}
+
+#finder {
+  padding-top: 48px !important;
+  border-top: 1px solid rgba(42, 29, 24, 0.14);
+}
+
+/* smaller art-form carousel on phones — still tall enough for the CTA */
 @media(max-width:700px) {
+  #artforms {
+    padding-bottom: 28px !important;
+  }
+
   #artforms>* {
-    zoom: .72
+    zoom: .82;
+  }
+
+  #artforms .kartforms-stage,
+  #artforms [style*="height: 360px"],
+  #artforms [style*="height: 480px"] {
+    height: 360px !important;
+    margin-bottom: 12px !important;
+  }
+
+  #finder {
+    padding-top: 36px !important;
+  }
+}
+
+/* Artist profile — The diary */
+.kdiary {
+  gap: 12px !important;
+}
+
+.kdiary-hint {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.kdiary-dates-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.kdiary-dates {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px !important;
+  scrollbar-width: thin;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+  scroll-snap-type: x proximity;
+}
+
+.kdiary-date {
+  scroll-snap-align: start;
+}
+
+/* Vintage Choose Date calendar beside the 14-day strip */
+.kdiary-cal {
+  position: relative;
+  flex: none;
+  align-self: center;
+}
+
+.kdiary-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(168, 119, 47, 0.65);
+  background: linear-gradient(180deg, #edd08a, #c4a05a 55%, #a8772f);
+  color: #2a1d18;
+  font: 600 12px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 3px 8px rgba(60, 35, 15, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+.kdiary-cal-btn:hover {
+  filter: brightness(1.03);
+}
+
+.kdiary-cal-chevron {
+  transition: transform 0.18s ease;
+}
+
+.kdiary-cal-btn[aria-expanded="true"] .kdiary-cal-chevron {
+  transform: rotate(180deg);
+}
+
+.kdiary-cal-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px 14px 12px;
+  border-radius: 12px;
+  border: 4px double #8b7355;
+  background:
+    linear-gradient(180deg, rgba(253, 246, 230, 0.98), rgba(241, 226, 198, 0.95));
+  box-shadow:
+    inset 0 0 0 1px rgba(253, 246, 230, 0.7),
+    0 16px 36px rgba(60, 35, 15, 0.22);
+  color: #2a1d18;
+}
+
+.kdiary-cal-head {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kdiary-cal-head strong {
+  text-align: center;
+  font: 600 18px/1.2 Newsreader, Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+.kdiary-cal-nav {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 29, 24, 0.35);
+  background: rgba(253, 246, 230, 0.9);
+  color: #2a1d18;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kdiary-cal-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.kdiary-cal-dows,
+.kdiary-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.kdiary-cal-dows {
+  margin-bottom: 6px;
+}
+
+.kdiary-cal-dows span {
+  text-align: center;
+  font: 600 10px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(42, 29, 24, 0.55);
+  padding: 4px 0;
+}
+
+.kdiary-cal-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  min-height: 40px;
+  padding: 4px 2px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #2a1d18;
+  cursor: pointer;
+  font: 500 14px/1 Newsreader, Georgia, serif;
+}
+
+.kdiary-cal-cell.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kdiary-cal-cell.is-closed,
+.kdiary-cal-cell:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.kdiary-cal-cell.is-selected {
+  background: #2a1d18;
+  color: #f6ead2;
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.25);
+}
+
+.kdiary-cal-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 29, 24, 0.45);
+  background: transparent;
+}
+
+.kdiary-cal-cell.is-open .kdiary-cal-mark {
+  border-color: #3f6b45;
+  background: #5f8f5f;
+}
+
+.kdiary-cal-cell.is-selected .kdiary-cal-mark {
+  border-color: #f6ead2;
+  background: #c4a05a;
+}
+
+.kdiary-cal-cell.is-closed .kdiary-cal-mark,
+.kdiary-cal-cell.is-booked .kdiary-cal-mark {
+  background: transparent;
+}
+
+.kdiary-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(42, 29, 24, 0.12);
+  font: 500 11px/1.3 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: rgba(42, 29, 24, 0.7);
+}
+
+.kdiary-cal-legend .is-open {
+  color: #3f6b45;
+}
+
+.kdiary-cal-legend .is-closed {
+  color: rgba(42, 29, 24, 0.55);
+}
+
+.kdiary-title {
+  margin: 2px 0 0 !important;
+  color: #2a1d18;
+}
+
+.kdiary-slots {
+  width: 100%;
+}
+
+.kdiary-slot {
+  width: 100% !important;
+  justify-content: space-between !important;
+  padding-inline: 14px !important;
+}
+
+.kdiary-slot-status {
+  flex: 0 0 auto;
+  opacity: 0.75;
+}
+
+@media (max-width: 700px) {
+  .kbook-card .kdiary-dates-row,
+  .kbook-card .kbook-dates-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .kbook-card .kdiary-cal {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .kbook-card .kdiary-cal-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .kbook-card .kdiary-cal-panel {
+    left: 50%;
+    right: auto;
+    width: min(300px, calc(100% - 8px));
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 560px) {
+  .kdiary {
+    gap: 10px !important;
+  }
+
+  .kdiary-hint {
+    font-size: 13px;
+  }
+
+  .kdiary-dates-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .kdiary-cal {
+    align-self: stretch;
+  }
+
+  .kdiary-cal-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .kdiary-cal-panel {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 10px;
+    width: min(280px, calc(100vw - 28px));
+    max-height: min(58vh, 340px);
+    padding: 10px 10px 8px;
+    overflow: auto;
+    z-index: 80;
+    transform: translateX(-50%);
+    border-width: 3px;
+  }
+
+  .kdiary-cal-head {
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+
+  .kdiary-cal-head strong {
+    font-size: 15px;
+  }
+
+  .kdiary-cal-nav {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .kdiary-cal-dows {
+    margin-bottom: 4px;
+    gap: 2px;
+  }
+
+  .kdiary-cal-dows span {
+    font-size: 9px;
+    padding: 2px 0;
+  }
+
+  .kdiary-cal-grid {
+    gap: 2px;
+  }
+
+  .kdiary-cal-cell {
+    min-height: 32px;
+    padding: 2px 1px 4px;
+    font-size: 12px;
+  }
+
+  .kdiary-cal-mark {
+    width: 5px;
+    height: 5px;
+  }
+
+  .kdiary-cal-legend {
+    margin-top: 8px;
+    padding-top: 8px;
+    gap: 8px 10px;
+    font-size: 10px;
+  }
+
+  .kbook-card .kdiary-cal-panel {
+    left: 50%;
+    right: auto;
+    width: min(280px, calc(100vw - 28px));
+  }
+
+  .kdiary-date {
+    width: 52px !important;
+    min-height: 72px !important;
+    padding: 7px 0 6px !important;
+  }
+
+  .kdiary-date span[style*="font-size: 32px"] {
+    font-size: 26px !important;
+  }
+
+  .kdiary-title {
+    font-size: clamp(20px, 5.5vw, 26px) !important;
+  }
+
+  .kdiary-slots {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .kdiary-slot {
+    font-size: 15px !important;
+    min-height: 42px !important;
+    padding: 8px 10px !important;
+  }
+
+  .kdiary-slot-status {
+    font-size: 9px !important;
+    margin-left: 4px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .kdiary-slots {
+    grid-template-columns: 1fr !important;
   }
 }
 

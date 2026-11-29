@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { api, unwrapData } from "@/lib/api";
 
@@ -9,6 +9,12 @@ type Day = {
   day: string;
   isActive: boolean;
 };
+
+function dayTitle(day: string) {
+  const raw = String(day || "").trim();
+  if (!raw) return "";
+  return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+}
 
 export function ArtistAvailability() {
   const [days, setDays] = useState<Day[]>([]);
@@ -39,7 +45,6 @@ export function ArtistAvailability() {
   }, []);
 
   const toggle = async (day: Day, isActive: boolean) => {
-    // Optimistic toggle: update UI immediately without reloading or flickering the table
     const prevDays = days;
     setDays((current) =>
       current.map((d) => (d.weekday === day.weekday ? { ...d, isActive } : d)),
@@ -55,12 +60,10 @@ export function ArtistAvailability() {
       });
 
       if (res.error) {
-        // Revert on error
         setDays(prevDays);
         setErr(res.error.message || "Failed to update availability.");
       }
     } catch (e) {
-      // Revert on error
       setDays(prevDays);
       setErr(e instanceof Error ? e.message : "Failed to update availability.");
     } finally {
@@ -70,13 +73,24 @@ export function ArtistAvailability() {
 
   return (
     <section className="ka-availability">
-      <div className="ka-section-title">
-        <CalendarDays size={26} />
-        <h2>Weekly availability</h2>
+      <header className="ka-avail-head">
+        <span className="ka-avail-head-icon" aria-hidden>
+          <CalendarDays size={22} strokeWidth={1.75} />
+        </span>
+        <div className="ka-avail-head-copy">
+          <h2>Weekly Availability</h2>
+          <p className="ka-avail-lede">
+            Recurring weekly schedule — days marked open are bookable by customers across all future dates.
+          </p>
+        </div>
+      </header>
+
+      <div className="ka-avail-rule" aria-hidden>
+        <i />
+        <span>✦</span>
+        <i />
       </div>
-      <p className="kl-note">
-        Recurring weekly schedule — days marked open are bookable by customers across all future dates.
-      </p>
+
       {err && <p className="kl-error">{err}</p>}
 
       {loading ? (
@@ -85,43 +99,66 @@ export function ArtistAvailability() {
         <p className="kl-note">No availability schedule found. Please refresh the page.</p>
       ) : (
         <div className="ka-availability-table-wrap">
-        <table className="ka-availability-table">
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              <th scope="col">Status</th>
-              <th scope="col">Availability</th>
-            </tr>
-          </thead>
-          <tbody>
-            {days.map((d) => (
-              <tr
-                key={d.weekday}
-                className={d.isActive ? "ka-weekday-open" : "ka-weekday-closed"}
-              >
-                <td>
-                  <strong>{d.day}</strong>
-                </td>
-                <td>
-                  <span className={d.isActive ? "ka-avail-pill open" : "ka-avail-pill closed"}>
-                    {d.isActive ? "Open" : "Booked"}
+          <table className="ka-availability-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="ka-avail-th-mark" aria-hidden>
+                    ❧
                   </span>
-                </td>
-                <td>
-                  <div className="ka-availability-switch">
-                    <Switch
-                      checked={d.isActive}
-                      disabled={busyDay === d.weekday}
-                      aria-label={`${d.day} ${d.isActive ? "open" : "booked"}`}
-                      onCheckedChange={(checked) => void toggle(d, checked)}
-                    />
-                  </div>
-                </td>
+                  Day
+                </th>
+                <th scope="col">Status</th>
+                <th scope="col">
+                  Availability
+                  <span className="ka-avail-th-mark" aria-hidden>
+                    ❧
+                  </span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {days.map((d) => {
+                const busy = busyDay === d.weekday;
+                const title = dayTitle(d.day);
+                return (
+                  <tr
+                    key={d.weekday}
+                    className={d.isActive ? "ka-weekday-open" : "ka-weekday-closed"}
+                  >
+                    <td>
+                      <strong className="ka-avail-day-name">{title}</strong>
+                    </td>
+                    <td className="ka-avail-status-cell">
+                      <button
+                        type="button"
+                        className={`ka-avail-pill ${d.isActive ? "open" : "closed"}`}
+                        disabled={busy}
+                        aria-pressed={d.isActive}
+                        aria-label={`Mark ${title} ${d.isActive ? "booked" : "open"}`}
+                        onClick={() => void toggle(d, !d.isActive)}
+                      >
+                        <i className="ka-avail-pill-dot" aria-hidden />
+                        <span>{d.isActive ? "Open" : "Booked"}</span>
+                        <ChevronDown size={14} strokeWidth={2} aria-hidden />
+                      </button>
+                    </td>
+                    <td>
+                      <div className="ka-availability-switch">
+                        <Switch
+                          checked={d.isActive}
+                          disabled={busy}
+                          aria-label={`${title} ${d.isActive ? "open" : "booked"}`}
+                          onCheckedChange={(checked) => void toggle(d, checked)}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
