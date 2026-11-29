@@ -4451,12 +4451,64 @@
                             "a": { "value": "{{ hasBookedNotice }}", "hint-placeholder-val": "{{ false }}" },
                             "c": [
                               {
-                                "t": "p",
+                                "t": "div",
                                 "a": {
-                                  "style": "margin: 0; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9C3A22"
+                                  "class": "kbooked-notice"
                                 },
                                 "c": [
-                                  "ALREADY BOOKED: {{ bookedDatesSummary }}"
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kbooked-head"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kbooked-title"
+                                        },
+                                        "c": [
+                                          "❦ ALREADY BOOKED"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kbooked-count"
+                                        },
+                                        "c": [
+                                          "{{ bookedDatesCount }}"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kbooked-chips"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "sc-for",
+                                        "a": {
+                                          "list": "{{ bookedDateItems }}",
+                                          "as": "bd",
+                                          "hint-placeholder-count": "3"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kbooked-chip"
+                                            },
+                                            "c": [
+                                              "{{ bd.label }}"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
                                 ]
                               }
                             ]
@@ -5378,9 +5430,9 @@
                         "c": [
                           "We request the pleasure of ",
                           {
-                            "t": "em",
+                            "t": "span",
                             "a": {
-                              "style": "font-family: 'Instrument Serif', serif; font-size: 26px"
+                              "style": "font-weight: 600; color: #7C2B17; border-bottom: 1px solid rgba(176, 141, 87, 0.55); padding-bottom: 1px"
                             },
                             "c": [
                               "{{ sel.name }}"
@@ -5500,21 +5552,6 @@
                                   }
                                 ]
                               }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "sc-if",
-                        "a": { "value": "{{ hasBookedNotice }}", "hint-placeholder-val": "{{ false }}" },
-                        "c": [
-                          {
-                            "t": "p",
-                            "a": {
-                              "style": "margin: -8px 0 0; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #E8B7A6"
-                            },
-                            "c": [
-                              "ALREADY BOOKED: {{ bookedDatesSummary }}"
                             ]
                           }
                         ]

@@ -95,6 +95,7 @@ export class KalzoLogic extends DCLogic {
       maxRate: 20000,
       payBusy: false,
       payErr: "",
+      payRetry: false,
       fromFavorites: false,
     };
     this.tx = null;
@@ -111,11 +112,13 @@ export class KalzoLogic extends DCLogic {
           rated: false,
           payBusy: false,
           payErr: "",
+          payRetry: false,
         }),
       );
       window.addEventListener("kalzo:book-failed", (e) =>
         this.setState({
           payBusy: false,
+          payRetry: Boolean(e.detail && e.detail.canRetry !== false),
           payErr:
             (e.detail && e.detail.reason) ||
             "Booking failed. Please try again.",
@@ -3025,11 +3028,17 @@ export class KalzoLogic extends DCLogic {
       };
     });
     // Booking date picker keeps calendar dates (separate from the finder THIS WEEK strip).
-    var bookedDatesList = dates
+    var bookedDateItems = dates
       .map(function (d, i) {
-        return isDateBooked(a, i) ? DOW[d.d] + " " + d.num + " " + MONTHS[d.m] : "";
+        if (!isDateBooked(a, i)) return null;
+        return {
+          label: DOW[d.d] + " · " + d.num + " " + MON[i],
+        };
       })
       .filter(Boolean);
+    var bookedDatesList = bookedDateItems.map(function (x) {
+      return x.label;
+    });
     var firstOpenDayIdx = -1;
     for (var fi = 0; fi < dates.length; fi++) {
       if (freeOn(a, fi)) {
@@ -3716,7 +3725,9 @@ export class KalzoLogic extends DCLogic {
       slotD: slotList(false),
       bDayOff: bOff,
       bDayLong: dayLong(s.bDay),
-      hasBookedNotice: bookedDatesList.length > 0,
+      hasBookedNotice: bookedDateItems.length > 0,
+      bookedDatesCount: bookedDateItems.length + (bookedDateItems.length === 1 ? " DATE" : " DATES"),
+      bookedDateItems: bookedDateItems,
       bookedDatesSummary: bookedDatesList.join(" · "),
       pickedText: picked,
       selIsFav: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited),
@@ -3792,7 +3803,9 @@ export class KalzoLogic extends DCLogic {
         ? "SAMPLE ONLY · BOOKING DISABLED"
         : s.payBusy
           ? "OPENING PAYMENT…"
-          : "PAY " + rupees(totalAmt) + " · SEAL INVITATION",
+          : s.payRetry
+            ? "RETRY PAYMENT · " + rupees(totalAmt)
+            : "PAY " + rupees(totalAmt) + " · SEAL INVITATION",
       payErr: s.payErr,
       hasPayErr: !!s.payErr,
       isFromFavorites: isFromFav,
@@ -3972,7 +3985,7 @@ export class KalzoLogic extends DCLogic {
           self.setState({ payErr: "This is a sample profile and cannot be booked." });
           return;
         }
-        self.setState({ screen: "pay", payErr: "" });
+        self.setState({ screen: "pay", payErr: "", payRetry: false });
       },
       // Pay screen → create booking + Razorpay Checkout + verify.
       pay: function () {
