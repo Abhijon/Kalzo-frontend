@@ -13,6 +13,10 @@ export type BookRequest = {
   guests: string;
   note: string;
   expected_total: number;
+  /** Artist earnings (performance + travel + stay), before Kalzo fee. */
+  artist_amount?: number;
+  /** Kalzo service fee charged to the customer. */
+  platform_fee?: number;
 };
 
 type PendingVerifyPayload = {
@@ -305,13 +309,20 @@ export function startDirectBooking() {
         return;
       }
 
-      const amountInr = Math.round(Number(d.expected_total) || 0);
-      if (amountInr < 1) {
+      const patronTotal = Math.round(Number(d.expected_total) || 0);
+      const artistAmount = Math.round(
+        Number(d.artist_amount ?? Math.max(0, patronTotal - Number(d.platform_fee || 0))) || 0,
+      );
+      const platformFee = Math.round(
+        Number(d.platform_fee ?? Math.max(0, patronTotal - artistAmount)) || 0,
+      );
+      if (artistAmount < 1) {
         emit("kalzo:book-failed", { reason: "Booking amount must be at least ₹1." });
         return;
       }
+      const chargeInr = artistAmount + platformFee;
 
-      const fp = bookingFingerprint(d, amountInr);
+      const fp = bookingFingerprint(d, chargeInr);
       let bookingId: string | undefined;
       let forceNewOrder = false;
 
@@ -325,7 +336,9 @@ export function startDirectBooking() {
           address: d.address,
           guests: d.guests || undefined,
           note: d.note || undefined,
-          amountInr,
+          artistAmountInr: artistAmount,
+          amountInr: artistAmount,
+          platformFeeInr: platformFee,
         });
 
         if (createRes.error) {
@@ -347,7 +360,7 @@ export function startDirectBooking() {
 
       const result = await payForBooking({
         bookingId,
-        amountInr,
+        amountInr: chargeInr,
         artistName: d.artist_name,
         description: `Kalzo booking · ${d.event_date}`,
         forceNewOrder,

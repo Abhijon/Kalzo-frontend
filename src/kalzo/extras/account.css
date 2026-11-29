@@ -721,6 +721,140 @@
   gap: 12px
 }
 
+.ka-earn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px
+}
+
+.ka-earn-card {
+  padding: 18px 18px 14px;
+  border: 1px solid var(--artist-border);
+  border-radius: 14px;
+  background: var(--artist-wash);
+  display: grid;
+  gap: 14px
+}
+
+.ka-earn-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start
+}
+
+.ka-earn-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--artist-muted)
+}
+
+.ka-earn-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--artist-ink)
+}
+
+.ka-earn-total {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--artist-ink);
+  line-height: 1.1
+}
+
+.ka-earn-credited {
+  text-align: right;
+  min-width: 110px
+}
+
+.ka-earn-credited small {
+  display: block;
+  color: var(--artist-muted);
+  font-size: 12px
+}
+
+.ka-earn-credited strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  color: var(--artist-ink)
+}
+
+.ka-earn-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(42, 29, 24, .08);
+  overflow: hidden
+}
+
+.ka-earn-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b08d57, #e7a042)
+}
+
+.ka-earn-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px
+}
+
+.ka-earn-pill {
+  border: 1px solid var(--artist-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, .45);
+  display: grid;
+  gap: 2px
+}
+
+.ka-earn-pill.on {
+  border-color: #b08d57;
+  background: rgba(231, 160, 66, .12)
+}
+
+.ka-earn-pill span {
+  font-size: 12px;
+  color: var(--artist-muted)
+}
+
+.ka-earn-pill b {
+  font-size: 18px;
+  color: var(--artist-ink)
+}
+
+.ka-earn-pill small {
+  font-size: 11px;
+  color: var(--artist-muted)
+}
+
+.ka-earn-ref {
+  margin: 0;
+  font-size: 12px;
+  color: var(--artist-muted)
+}
+
+@media (max-width: 640px) {
+  .ka-earn-top {
+    flex-direction: column
+  }
+
+  .ka-earn-credited {
+    text-align: left
+  }
+
+  .ka-earn-split {
+    grid-template-columns: 1fr
+  }
+}
+
 .ka-notes li {
   padding: 14px 16px;
   border: 1px solid var(--artist-border);

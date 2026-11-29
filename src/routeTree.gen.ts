@@ -32,6 +32,7 @@ import { Route as ArtistLocationRouteImport } from './routes/artist.location'
 import { Route as ArtistNotificationsRouteImport } from './routes/artist.notifications'
 import { Route as ArtistProfileRouteImport } from './routes/artist.profile'
 import { Route as ArtistWalletRouteImport } from './routes/artist.wallet'
+import { Route as ArtistWalletRequestsRouteImport } from './routes/artist.wallet-requests'
 import { Route as BookingsBookingIdRouteImport } from './routes/bookings.$bookingId'
 import { Route as ConversationsConversationIdRouteImport } from './routes/conversations.$conversationId'
 import { Route as SupportThreadIdRouteImport } from './routes/support_.$threadId'
@@ -155,6 +156,11 @@ const ArtistWalletRoute = ArtistWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => ArtistRoute,
 } as any)
+const ArtistWalletRequestsRoute = ArtistWalletRequestsRouteImport.update({
+  id: '/wallet-requests',
+  path: '/wallet-requests',
+  getParentRoute: () => ArtistRoute,
+} as any)
 const BookingsBookingIdRoute = BookingsBookingIdRouteImport.update({
   id: '/bookings/$bookingId',
   path: '/bookings/$bookingId',
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/artist/notifications': typeof ArtistNotificationsRoute
   '/artist/profile': typeof ArtistProfileRoute
   '/artist/wallet': typeof ArtistWalletRoute
+  '/artist/wallet-requests': typeof ArtistWalletRequestsRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
   '/support/$threadId': typeof SupportThreadIdRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/artist/notifications': typeof ArtistNotificationsRoute
   '/artist/profile': typeof ArtistProfileRoute
   '/artist/wallet': typeof ArtistWalletRoute
+  '/artist/wallet-requests': typeof ArtistWalletRequestsRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
   '/support/$threadId': typeof SupportThreadIdRoute
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/artist/notifications': typeof ArtistNotificationsRoute
   '/artist/profile': typeof ArtistProfileRoute
   '/artist/wallet': typeof ArtistWalletRoute
+  '/artist/wallet-requests': typeof ArtistWalletRequestsRoute
   '/bookings/$bookingId': typeof BookingsBookingIdRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
   '/support_/$threadId': typeof SupportThreadIdRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/artist/notifications'
     | '/artist/profile'
     | '/artist/wallet'
+    | '/artist/wallet-requests'
     | '/bookings/$bookingId'
     | '/conversations/$conversationId'
     | '/support/$threadId'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/artist/notifications'
     | '/artist/profile'
     | '/artist/wallet'
+    | '/artist/wallet-requests'
     | '/bookings/$bookingId'
     | '/conversations/$conversationId'
     | '/support/$threadId'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/artist/notifications'
     | '/artist/profile'
     | '/artist/wallet'
+    | '/artist/wallet-requests'
     | '/bookings/$bookingId'
     | '/conversations/$conversationId'
     | '/support_/$threadId'
@@ -572,6 +584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistWalletRouteImport
       parentRoute: typeof ArtistRoute
     }
+    '/artist/wallet-requests': {
+      id: '/artist/wallet-requests'
+      path: '/wallet-requests'
+      fullPath: '/artist/wallet-requests'
+      preLoaderRoute: typeof ArtistWalletRequestsRouteImport
+      parentRoute: typeof ArtistRoute
+    }
     '/bookings/$bookingId': {
       id: '/bookings/$bookingId'
       path: '/bookings/$bookingId'
@@ -644,6 +663,7 @@ interface ArtistRouteChildren {
   ArtistNotificationsRoute: typeof ArtistNotificationsRoute
   ArtistProfileRoute: typeof ArtistProfileRoute
   ArtistWalletRoute: typeof ArtistWalletRoute
+  ArtistWalletRequestsRoute: typeof ArtistWalletRequestsRoute
   ArtistIndexRoute: typeof ArtistIndexRoute
   ArtistKycCallbackRoute: typeof ArtistKycCallbackRoute
 }
@@ -656,6 +676,7 @@ const ArtistRouteChildren: ArtistRouteChildren = {
   ArtistNotificationsRoute: ArtistNotificationsRoute,
   ArtistProfileRoute: ArtistProfileRoute,
   ArtistWalletRoute: ArtistWalletRoute,
+  ArtistWalletRequestsRoute: ArtistWalletRequestsRoute,
   ArtistIndexRoute: ArtistIndexRoute,
   ArtistKycCallbackRoute: ArtistKycCallbackRoute,
 }
