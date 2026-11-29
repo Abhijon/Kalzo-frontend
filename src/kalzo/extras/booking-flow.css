@@ -197,23 +197,151 @@
 }
 
 .kb-unavailable-banner {
-  margin: 0 0 14px;
-  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
   border-radius: 10px;
   border: 1.5px solid rgba(156, 58, 34, 0.45);
-  background: linear-gradient(180deg, #fff0e8, #f6dcc8);
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(227, 194, 122, 0.18), transparent 60%),
+    linear-gradient(180deg, #fff3eb 0%, #f6ddcb 100%);
   color: #5a2418;
+  box-shadow: 0 3px 14px rgba(156, 58, 34, 0.08);
 }
 
+.kb-unavailable-banner-seal {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #b8432a, #7d2615 70%, #57160a);
+  border: 1.5px solid #e3c27a;
+  box-shadow:
+    0 2px 6px rgba(90, 25, 15, 0.3),
+    inset 0 1px 1px rgba(255, 230, 180, 0.4);
+  color: #f7efdc;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.kb-unavailable-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-unavailable-banner-content strong,
 .kb-unavailable-banner strong {
   display: block;
-  margin-bottom: 6px;
-  font: 650 1.05rem/1.25 Newsreader, Georgia, serif;
+  margin-bottom: 4px;
+  font: 650 1.12rem/1.25 Newsreader, Georgia, serif;
+  color: #4a1c12;
 }
 
+.kb-unavailable-banner-content p,
 .kb-unavailable-banner p {
   margin: 0;
   font: 400 14px/1.45 Newsreader, Georgia, serif;
+  color: #633327;
+}
+
+.kb-unavailable-banner-content p strong,
+.kb-unavailable-banner p strong {
+  color: #2a100a;
+  font-weight: 700;
+}
+
+/* Vintage Unavailable Card on Patron Booking Invitation Scroll */
+.ki-invite-unavailable-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(156, 58, 34, 0.45);
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(227, 194, 122, 0.16), transparent 60%),
+    linear-gradient(180deg, #fff3eb 0%, #f6ddcb 100%);
+  box-shadow: 0 3px 10px rgba(156, 58, 34, 0.08);
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ki-invite-unavailable-card:hover {
+  transform: translateY(-1px);
+  border-color: #9c3a22;
+  box-shadow: 0 5px 14px rgba(156, 58, 34, 0.15);
+}
+
+.ki-invite-unavailable-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ki-invite-unavailable-seal {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #b8432a, #7d2615 70%);
+  border: 1px solid #e3c27a;
+  color: #f7efdc;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ki-invite-unavailable-head strong {
+  margin: 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: #4a1c12;
+  letter-spacing: 0.01em;
+}
+
+.ki-invite-unavailable-lead {
+  margin: 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #633327;
+}
+
+.ki-invite-unavailable-lead strong {
+  color: #2a100a;
+  font-weight: 700;
+}
+
+.ki-invite-unavailable-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #9c3a22;
+}
+
+.ki-invite-unavailable-card:hover .ki-invite-unavailable-cta {
+  color: #7d2615;
+  text-decoration: underline;
 }
 
 .kb-refund-seal {
@@ -249,6 +377,7 @@
 }
 
 .kb-status-artist_unavailable,
+.kb-status-rejected,
 .kb-status-cancelled {
   background: #f3e2d4 !important;
   color: #6a2e1c !important;

@@ -276,17 +276,22 @@ export function BookingDetailView({
       (b.status === "artist_unavailable" || b.status === "rejected") &&
       (b.refundStatus ?? "none") === "none" ? (
         <div className="kb-unavailable-banner" role="status">
-          <strong>
-            {b.status === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
-          </strong>
-          <p>
-            Your payment of{" "}
+          <div className="kb-unavailable-banner-seal" aria-hidden="true">
+            <span>K</span>
+          </div>
+          <div className="kb-unavailable-banner-content">
             <strong>
-              ₹{Number(b.totalPaidInr || b.amountInr || 0).toLocaleString("en-IN")}
-            </strong>{" "}
-            is 100% secure with Kalzo. Pick another available artist below, or cancel for an
-            instant full refund.
-          </p>
+              {b.status === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
+            </strong>
+            <p>
+              Your payment of{" "}
+              <strong>
+                ₹{Number(b.totalPaidInr || b.amountInr || 0).toLocaleString("en-IN")}
+              </strong>{" "}
+              is 100% secure with Kalzo. Pick another available artist below, or cancel for an
+              instant full refund.
+            </p>
+          </div>
         </div>
       ) : null}
 

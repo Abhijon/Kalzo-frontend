@@ -392,9 +392,20 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                               <Link
                                 to="/bookings/$bookingId"
                                 params={{ bookingId: x.id }}
-                                className="kl-code-alert kl-code-alert--unavailable"
+                                className="ki-invite-unavailable-card"
                               >
-                                Artist unavailable · tap to pick another artist or get refund
+                                <div className="ki-invite-unavailable-head">
+                                  <span className="ki-invite-unavailable-seal" aria-hidden="true">K</span>
+                                  <strong>
+                                    {x.workflow_stage === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
+                                  </strong>
+                                </div>
+                                <p className="ki-invite-unavailable-lead">
+                                  Your payment of <strong>₹{Number(x.amount_inr || 0).toLocaleString("en-IN")}</strong> is 100% secure with Kalzo. Pick another available artist or get an instant full refund.
+                                </p>
+                                <span className="ki-invite-unavailable-cta">
+                                  Tap to pick artist or claim refund →
+                                </span>
                               </Link>
                             )}
                           </div>
