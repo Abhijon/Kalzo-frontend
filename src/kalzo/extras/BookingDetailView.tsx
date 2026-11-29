@@ -248,9 +248,11 @@ export function BookingDetailView({
   const artistEarnings = Number(b.amountInr || 0);
   const fee = Number(b.platformFeeInr || 0);
   const patronTotal =
-    Number(b.totalPaidInr || 0) > 0
-      ? Number(b.totalPaidInr)
-      : Number(b.customerPaysInr || artistEarnings + fee);
+    b.refundStatus === "refunded"
+      ? 0
+      : Number(b.totalPaidInr || 0) > 0
+        ? Number(b.totalPaidInr)
+        : Number(b.customerPaysInr || artistEarnings + fee);
   const amountLabel =
     audience === "patron"
       ? `₹${patronTotal.toLocaleString("en-IN")}`
@@ -299,8 +301,8 @@ export function BookingDetailView({
       {audience === "patron" &&
       paid &&
       (b.status === "artist_unavailable" || b.status === "rejected") &&
-      (b.refundStatus ?? "none") === "none" ? (
-        <div className="kb-unavailable-banner" role="status">
+      b.refundStatus !== "refunded" &&
+      b.status !== "cancelled" ? (
         <div className="kb-unavailable-banner" role="status">
           <div className="kb-unavailable-banner-seal" aria-hidden="true">
             <span>K</span>
@@ -315,19 +317,43 @@ export function BookingDetailView({
               is 100% secure with Kalzo. Pick another available artist below, or cancel for an
               instant full refund.
             </p>
+            {b.refundStatus === "partial_refunded" && Number(b.refundAmountInr || 0) > 0 ? (
+              <p style={{ margin: "4px 0 0", fontSize: "13px", opacity: 0.9, fontStyle: "italic" }}>
+                Prior price difference of ₹{Number(b.refundAmountInr).toLocaleString("en-IN")} was already returned to your payment method via Razorpay.
+              </p>
+            ) : null}
           </div>
         </div>
+      ) : null}
+
+      {audience === "patron" && b.refundStatus === "refunded" ? (
+        <div className="kb-refund-seal" role="status">
+          <strong>Booking cancelled · refunded</strong>
+          <p>
+            Total refunded:{" "}
+            <strong>
+              ₹{Number(b.refundAmountInr || 0).toLocaleString("en-IN")}
+            </strong>
+            {b.refundRazorpayId ? (
+              <>
+                {" "}
+                · Ref: <code>{b.refundRazorpayId}</code>
+              </>
+            ) : null}
+          </p>
+          <p className="kb-refund-seal-note">
+            Razorpay has dispatched the full refund. Banks typically credit within 5–7 working days.
+          </p>
         </div>
       ) : null}
 
       {audience === "patron" &&
-      (b.refundStatus === "refunded" || b.refundStatus === "partial_refunded") ? (
+      b.refundStatus === "partial_refunded" &&
+      b.status !== "artist_unavailable" &&
+      b.status !== "rejected" &&
+      b.status !== "cancelled" ? (
         <div className="kb-refund-seal" role="status">
-          <strong>
-            {b.refundStatus === "refunded"
-              ? "Booking cancelled · refunded"
-              : "Difference refunded · booking transferred"}
-          </strong>
+          <strong>Difference refunded · booking transferred</strong>
           <p>
             Refund amount:{" "}
             <strong>

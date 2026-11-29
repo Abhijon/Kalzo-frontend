@@ -61,6 +61,7 @@ export function SuggestedArtistsGrid({
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedTarget, setSelectedTarget] = useState<AlternativeArtist | null>(null);
   const [refundBusy, setRefundBusy] = useState(false);
   const [confirmRefundOpen, setConfirmRefundOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -373,7 +374,7 @@ export function SuggestedArtistsGrid({
                     type="button"
                     className="ksag-select"
                     disabled={Boolean(busyId)}
-                    onClick={() => void selectArtist(a)}
+                    onClick={() => setSelectedTarget(a)}
                   >
                     {busyId === a.artistProfileId ? "Transferring…" : "Select artist"}
                   </button>
@@ -421,6 +422,51 @@ export function SuggestedArtistsGrid({
             </p>
           </div>
         </div>
+
+        <VintageNotice
+          open={Boolean(selectedTarget)}
+          onOpenChange={(open) => !open && setSelectedTarget(null)}
+          kicker="House of Kalzo · Reassignment"
+          tone={selectedTarget?.priceTag === "refund_difference" ? "success" : "info"}
+          title={`Reassign to ${selectedTarget?.stageName || "this artist"}?`}
+          description={
+            <div style={{ display: "grid", gap: "8px" }}>
+              <p style={{ margin: 0 }}>
+                Transfer your booking invitation to <strong>{selectedTarget?.stageName}</strong> ({selectedTarget?.discipline || "Artist"} · {selectedTarget?.baseCity || "Pan-India"}).
+              </p>
+              {selectedTarget?.priceTag === "refund_difference" ? (
+                <p style={{ margin: 0, color: "#2d6a4f", fontWeight: 600 }}>
+                  ✦ A price difference of ₹{Math.abs(selectedTarget.priceDiffInr).toLocaleString("en-IN")} will be refunded immediately via Razorpay to your original payment method.
+                </p>
+              ) : selectedTarget?.priceTag === "pay_difference" ? (
+                <p style={{ margin: 0, color: "#8a5828", fontWeight: 600 }}>
+                  ✦ A secure Razorpay checkout will open to complete the price difference of ₹{selectedTarget.priceDiffInr.toLocaleString("en-IN")}.
+                </p>
+              ) : (
+                <p style={{ margin: 0, color: "#6b5246", fontStyle: "italic" }}>
+                  ✦ Equal fee structure. No extra payment or refund is needed.
+                </p>
+              )}
+            </div>
+          }
+          confirmLabel={
+            busyId
+              ? "Transferring…"
+              : selectedTarget?.priceTag === "pay_difference"
+                ? `Pay difference · ₹${selectedTarget.priceDiffInr.toLocaleString("en-IN")}`
+                : selectedTarget?.priceTag === "refund_difference"
+                  ? `Transfer & claim ₹${Math.abs(selectedTarget.priceDiffInr).toLocaleString("en-IN")} refund`
+                  : "Confirm & transfer invitation"
+          }
+          cancelLabel="Keep browsing"
+          onConfirm={() => {
+            if (selectedTarget) {
+              const target = selectedTarget;
+              setSelectedTarget(null);
+              void selectArtist(target);
+            }
+          }}
+        />
 
         <VintageNotice
           open={confirmRefundOpen}

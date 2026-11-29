@@ -61,10 +61,14 @@ function Room() {
   const needsReview =
     b.paymentStatus === "paid" && b.status === "completed" && !b.review;
 
+  const remainingPaid = Number(b.totalPaidInr ?? b.amountInr ?? 0);
+
   const needsSelfServe =
     b.paymentStatus === "paid" &&
     (b.status === "artist_unavailable" || b.status === "rejected") &&
-    (b.refundStatus ?? "none") === "none";
+    b.refundStatus !== "refunded" &&
+    b.status !== "cancelled" &&
+    remainingPaid > 0;
 
   const onRetryPayment = async () => {
     if (payBusy) return;
@@ -132,7 +136,7 @@ function Room() {
         ) : needsSelfServe ? (
           <SuggestedArtistsGrid
             bookingId={b.id}
-            totalPaidInr={b.totalPaidInr || chargeInr}
+            totalPaidInr={remainingPaid || chargeInr}
             reassignmentCount={b.reassignmentCount ?? 0}
             onChanged={() => void reload()}
           />

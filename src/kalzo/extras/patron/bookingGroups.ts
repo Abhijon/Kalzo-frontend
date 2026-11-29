@@ -44,6 +44,11 @@ export function normalizePatronBooking(raw: any) {
       display_status_label = "review pending";
     }
   }
+  const totalPaidInr = Number(raw?.totalPaidInr ?? raw?.total_paid_inr ?? 0);
+  const rawAmount = Number(raw?.amountInr ?? raw?.amount_inr ?? 0);
+  const refundStatus = String(raw?.refundStatus ?? raw?.refund_status ?? "none");
+  const effectiveAmount = refundStatus === "refunded" ? 0 : totalPaidInr > 0 ? totalPaidInr : rawAmount;
+
   return {
     id: String(raw?.id ?? ""),
     artist_name:
@@ -56,7 +61,10 @@ export function normalizePatronBooking(raw: any) {
     event_date: String(raw?.eventDate ?? raw?.event_date ?? "").slice(0, 10),
     slot: String(raw?.slot ?? raw?.day ?? ""),
     address: String(raw?.address ?? ""),
-    amount_inr: Number(raw?.amountInr ?? raw?.amount_inr ?? 0),
+    amount_inr: effectiveAmount,
+    total_paid_inr: totalPaidInr,
+    refund_status: refundStatus,
+    refund_amount_inr: Number(raw?.refundAmountInr ?? raw?.refund_amount_inr ?? 0),
     workflow_stage,
     payment_status: paymentStatus,
     review_rating: review ? reviewRating : null,

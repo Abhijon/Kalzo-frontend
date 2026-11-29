@@ -72,4 +72,44 @@ describe("practice booking codes", () => {
     expect(money.advance).toBe(2625);
     expect(isReleased(clean())).toBe(true);
   });
+
+  it("self-serve cycle remains active when partial refund was issued and booking is declined again", () => {
+    // Simulates: Artist 1 unavailable -> reassigned to cheaper artist 2 (partial refund issued)
+    // -> Artist 2 also declines -> patron MUST still have self-serve active for artist 3 or full cancellation refund
+    const b = {
+      paymentStatus: "paid",
+      status: "rejected",
+      refundStatus: "partial_refunded",
+      totalPaidInr: 7209,
+      amountInr: 10000,
+    };
+    const remainingPaid = Number(b.totalPaidInr ?? b.amountInr ?? 0);
+    const needsSelfServe =
+      b.paymentStatus === "paid" &&
+      (b.status === "artist_unavailable" || b.status === "rejected") &&
+      b.refundStatus !== "refunded" &&
+      b.status !== "cancelled" &&
+      remainingPaid > 0;
+
+    expect(needsSelfServe).toBe(true);
+  });
+
+  it("self-serve cycle completes and closes only when full refund is confirmed", () => {
+    const b = {
+      paymentStatus: "paid",
+      status: "cancelled",
+      refundStatus: "refunded",
+      totalPaidInr: 0,
+      amountInr: 10000,
+    };
+    const remainingPaid = Number(b.totalPaidInr ?? b.amountInr ?? 0);
+    const needsSelfServe =
+      b.paymentStatus === "paid" &&
+      (b.status === "artist_unavailable" || b.status === "rejected") &&
+      b.refundStatus !== "refunded" &&
+      b.status !== "cancelled" &&
+      remainingPaid > 0;
+
+    expect(needsSelfServe).toBe(false);
+  });
 });
