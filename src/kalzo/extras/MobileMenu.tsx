@@ -67,9 +67,18 @@ export function MobileMenu() {
             {LINKS.map((l) => (
               <a
                 key={l.href}
-                href={l.href}
+                href={`/${l.href}`}
                 className="kmenu-link"
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  setOpen(false);
+                  if (typeof window !== "undefined") {
+                    const hasArtist = new URLSearchParams(window.location.search).has("artist");
+                    if (window.location.pathname !== "/" || hasArtist) {
+                      e.preventDefault();
+                      window.location.href = `/${l.href}`;
+                    }
+                  }
+                }}
               >
                 <span>{l.label}</span>
               </a>

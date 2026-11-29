@@ -49,11 +49,19 @@ async function enrichVerifiedArtist(a: Record<string, any>) {
       : [];
 
   let weekAvailability: WeekDay[] = [];
+  let bookedDates: string[] = Array.isArray(a.bookedDates)
+    ? a.bookedDates
+    : Array.isArray(a.booked_dates)
+      ? a.booked_dates
+      : [];
   try {
     const availRes = await api.availability.forArtist(a.id);
     if (!availRes.error && availRes.data) {
-      const data = unwrapData(availRes.data) as { days?: WeekDay[] };
+      const data = unwrapData(availRes.data) as { days?: WeekDay[]; bookedDates?: string[] };
       weekAvailability = Array.isArray(data?.days) ? data.days : [];
+      if (Array.isArray(data?.bookedDates)) {
+        bookedDates = data.bookedDates;
+      }
     }
   } catch {
     weekAvailability = [];
@@ -67,6 +75,7 @@ async function enrichVerifiedArtist(a: Record<string, any>) {
     faceVideoUrl,
     reelUrls,
     weekAvailability,
+    bookedDates,
   };
 }
 

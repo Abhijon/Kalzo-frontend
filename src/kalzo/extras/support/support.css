@@ -155,6 +155,8 @@
   color: var(--artist-muted);
 }
 .ks-direct {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 16px;
   align-items: center;
@@ -165,11 +167,14 @@
   font-size: 13px;
 }
 .ks-direct a {
-  display: flex;
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
   gap: 7px;
   color: var(--walkthrough-ink);
   cursor: pointer;
+  pointer-events: auto;
 }
 .ks-thread {
   grid-template-columns: 205px minmax(0, 1fr);

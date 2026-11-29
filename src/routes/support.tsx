@@ -55,113 +55,122 @@ function Issues() {
     [busy, setBusy] = useState(false);
 
   const handleEmailClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const isMobile =
+    const isRealMobile =
       typeof navigator !== "undefined" &&
-      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-    if (isMobile) {
-      e.preventDefault();
-      window.location.href = `mailto:${KALZO_CONTACT.email.toLowerCase()}`;
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") &&
+        !/Win32|Win64|MacIntel/i.test(navigator.platform || "");
+      if (isRealMobile) {
+        e.preventDefault();
+        window.location.href = `mailto:${KALZO_CONTACT.email.toLowerCase()}`;
+      }
+    };
+
+    useEffect(() => {
+      read()
+        .then((d) => setThreads(Array.isArray(d?.threads) ? d.threads : []))
+        .catch(() => setThreads([]));
+    }, [read]);
+    async function start(category: (typeof SUPPORT_CATEGORIES)[number]) {
+      setBusy(true);
+      setErr("");
+      try {
+        const t = await create({ data: { category } });
+        if (t?.id) {
+          await nav({ to: "/support/$threadId", params: { threadId: t.id } });
+          return;
+        }
+      } catch {
+        // Fallback cleanly to WhatsApp / direct help desk if thread storage is unavailable
+      } finally {
+        setBusy(false);
+      }
+      if (typeof window !== "undefined") {
+        const text = encodeURIComponent(`Hello Kalzo Help Desk, I need assistance with: ${category}`);
+        window.open(`${KALZO_CONTACT.whatsapp}?text=${text}`, "_blank", "noopener,noreferrer");
+      }
     }
-  };
-  useEffect(() => {
-    read()
-      .then((d) => setThreads(d.threads))
-      .catch((e) => setErr(e.message));
-  }, [read]);
-  async function start(category: (typeof SUPPORT_CATEGORIES)[number]) {
-    setBusy(true);
-    setErr("");
-    try {
-      const t = await create({ data: { category } });
-      await nav({ to: "/support/$threadId", params: { threadId: t.id } });
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not open support.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <div className="ks">
-      {err && (
-        <p role="alert" className="kl-error">
-          {err}
-        </p>
-      )}
-      <header className="ks-banner">
-        <div>
-          <span className="ks-overline">THE KALZO HELP DESK</span>
-          <h2>We're here for your mehfil.</h2>
-          <p>Bookings, payments, your profile — let's talk.</p>
-        </div>
-        <div className="ks-seal" aria-label="Kalzo support">
-          K
-        </div>
-      </header>
-      <div className="ks-heading">
-        <h2>What brings you here?</h2>
-      </div>
-      <div className="ks-grid">
-        {SUPPORT_CATEGORIES.map((c, i) => {
-          const Icon = icons[i] ?? Headset;
-          return (
-            <Button
-              variant="outline"
-              className="ks-category"
-              key={c}
-              disabled={busy}
-              onClick={() => void start(c)}
-            >
-              <Icon />
-              <span>{c}</span>
-              <ArrowRight />
-            </Button>
-          );
-        })}
-      </div>
-      <div className="ks-heading">
-        <h2>Your conversations</h2>
-        <span>{threads.length} saved issues</span>
-      </div>
-      <div className="ks-history">
-        {!threads.length && (
-          <p className="ks-start">
-            <MessageSquare size={20} />
-            No conversations yet.
+    return (
+      <div className="ks">
+        {err && (
+          <p role="alert" className="kl-error">
+            {err}
           </p>
         )}
-        {threads.map((t) => (
-          <Link key={t.id} to="/support/$threadId" params={{ threadId: t.id }}>
-            <Clock size={18} />
-            <div>
-              <strong>{t.title}</strong>
-              <small>
-                {t.status} · {new Date(t.created_at).toLocaleDateString("en-IN")}
-              </small>
-            </div>
-            <ArrowRight size={16} />
-          </Link>
-        ))}
+        <header className="ks-banner">
+          <div>
+            <span className="ks-overline">THE KALZO HELP DESK</span>
+            <h2>We're here for your mehfil.</h2>
+            <p>Bookings, payments, your profile — let's talk.</p>
+          </div>
+          <div className="ks-seal" aria-label="Kalzo support">
+            K
+          </div>
+        </header>
+        <div className="ks-heading">
+          <h2>What brings you here?</h2>
+        </div>
+        <div className="ks-grid">
+          {SUPPORT_CATEGORIES.map((c, i) => {
+            const Icon = icons[i] ?? Headset;
+            return (
+              <Button
+                variant="outline"
+                className="ks-category"
+                key={c}
+                disabled={busy}
+                onClick={() => void start(c)}
+              >
+                <Icon />
+                <span>{c}</span>
+                <ArrowRight />
+              </Button>
+            );
+          })}
+        </div>
+        <div className="ks-heading">
+          <h2>Your conversations</h2>
+          <span>{threads.length} saved issues</span>
+        </div>
+        <div className="ks-history">
+          {!threads.length && (
+            <p className="ks-start">
+              <MessageSquare size={20} />
+              No conversations yet.
+            </p>
+          )}
+          {threads.map((t) => (
+            <Link key={t.id} to="/support/$threadId" params={{ threadId: t.id }}>
+              <Clock size={18} />
+              <div>
+                <strong>{t.title}</strong>
+                <small>
+                  {t.status} · {new Date(t.created_at).toLocaleDateString("en-IN")}
+                </small>
+              </div>
+              <ArrowRight size={16} />
+            </Link>
+          ))}
+        </div>
+        <footer className="ks-direct">
+          <a href={KALZO_CONTACT.whatsapp} target="_blank" rel="noreferrer">
+            <MessageSquare size={16} />
+            WhatsApp Kalzo
+          </a>
+          <a href={`tel:${KALZO_CONTACT.phone}`}>
+            <Phone size={16} />
+            {KALZO_CONTACT.displayPhone}
+          </a>
+          <a
+            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${KALZO_CONTACT.email.toLowerCase()}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={handleEmailClick}
+            title={`Email ${KALZO_CONTACT.email.toLowerCase()}`}
+          >
+            <Mail size={16} />
+            {KALZO_CONTACT.email.toLowerCase()}
+          </a>
+        </footer>
       </div>
-      <footer className="ks-direct">
-        <a href={KALZO_CONTACT.whatsapp} target="_blank" rel="noreferrer">
-          <MessageSquare size={16} />
-          WhatsApp Kalzo
-        </a>
-        <a href={`tel:${KALZO_CONTACT.phone}`}>
-          <Phone size={16} />
-          {KALZO_CONTACT.displayPhone}
-        </a>
-        <a
-          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${KALZO_CONTACT.email.toLowerCase()}`}
-          target="_blank"
-          rel="noreferrer"
-          onClick={handleEmailClick}
-          title="Open in Gmail"
-        >
-          <Mail size={16} />
-          {KALZO_CONTACT.email.toLowerCase()}
-        </a>
-      </footer>
-    </div>
-  );
-}
+    );
+  }

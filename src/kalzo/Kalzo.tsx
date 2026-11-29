@@ -354,6 +354,11 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
       ) {
         ref.current.setState({ screen: "home", fromFavorites: false });
       }
+      if (!aid && window.location.hash === "#finder") {
+        setTimeout(() => {
+          document.getElementById("finder")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
     };
     syncFromUrl();
     window.addEventListener("popstate", syncFromUrl);
@@ -390,6 +395,13 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
         const weekAvailability = Array.isArray((availData as { days?: unknown[] } | null)?.days)
           ? (availData as { days: unknown[] }).days
           : [];
+        const bookedDates = Array.isArray((availData as { bookedDates?: unknown[] } | null)?.bookedDates)
+          ? (availData as { bookedDates: string[] }).bookedDates
+          : Array.isArray((detail as { bookedDates?: unknown[] }).bookedDates)
+            ? (detail as { bookedDates: string[] }).bookedDates
+            : Array.isArray((detail as { booked_dates?: unknown[] }).booked_dates)
+              ? (detail as { booked_dates: string[] }).booked_dates
+              : [];
         const reviewsPayload = !reviewsRes.error ? unwrapData(reviewsRes.data) : null;
         const reviewRows = Array.isArray((reviewsPayload as { reviews?: unknown[] } | null)?.reviews)
           ? (reviewsPayload as { reviews: any[] }).reviews
@@ -448,6 +460,7 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
           reelUrls: Array.isArray(detail.reel_urls) ? detail.reel_urls : [],
           primary_reel: detail.primary_reel ?? 0,
           weekAvailability,
+          bookedDates,
           rating: avgRating,
           reviews: reviewCount,
           avg_rating: avgRating,

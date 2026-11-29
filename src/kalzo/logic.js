@@ -966,8 +966,32 @@ export class KalzoLogic extends DCLogic {
         travels: detail.preferred_cities || p.preferred_cities || [],
         preferredStates: detail.preferred_states || p.preferred_states || [],
         rate: Number(detail.rate_inr != null ? detail.rate_inr : p.rate_inr) || 0,
-        rating: 0,
-        reviews: 0,
+        rating:
+          Number(
+            detail.avg_rating != null
+              ? detail.avg_rating
+              : detail.rating != null
+                ? detail.rating
+                : p.avg_rating != null
+                  ? p.avg_rating
+                  : p.rating,
+          ) || 0,
+        reviews:
+          Number(
+            detail.review_count != null
+              ? detail.review_count
+              : detail.reviews != null
+                ? detail.reviews
+                : p.review_count != null
+                  ? p.review_count
+                  : p.reviews,
+          ) || 0,
+        reviewList: Array.isArray(detail.reviewList)
+          ? detail.reviewList
+          : Array.isArray(p.reviewList)
+            ? p.reviewList
+            : [],
+        ratingBreakdown: detail.ratingBreakdown || p.ratingBreakdown || null,
         seed: i + 100,
         slots: REAL_SLOTS,
         pricing: detail.pricing || p.pricing || {
@@ -991,6 +1015,15 @@ export class KalzoLogic extends DCLogic {
         availability: detail.availability || p.availability || [],
         weekAvailability:
           detail.weekAvailability || p.weekAvailability || detail.availability || p.availability || [],
+        bookedDates: Array.isArray(detail.bookedDates)
+          ? detail.bookedDates
+          : Array.isArray(detail.booked_dates)
+            ? detail.booked_dates
+            : Array.isArray(p.bookedDates)
+              ? p.bookedDates
+              : Array.isArray(p.booked_dates)
+                ? p.booked_dates
+                : [],
         currentCity: detail.current_city || p.current_city || "",
         currentState: detail.current_state || p.current_state || "",
         travelSetting: detail.travel_setting || p.travel_setting || "including",
@@ -1005,8 +1038,14 @@ export class KalzoLogic extends DCLogic {
       if (p.length < 3) return 0;
       return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
     }
+    function isDateBooked(a, d) {
+      if (a.sample || !dates || !dates[d]) return false;
+      var booked = a.bookedDates || [];
+      return booked.indexOf(dates[d].iso) >= 0;
+    }
     function dayOff(a, d) {
       if (a.sample) return false;
+      if (isDateBooked(a, d)) return true;
       var week = a.weekAvailability || [];
       if (week.length) {
         var wd = weekdayFromIso(dates[d].iso);
@@ -1052,8 +1091,8 @@ export class KalzoLogic extends DCLogic {
       if (a.sample) return true;
       var week = a.weekAvailability || [];
       if (week.length) {
-        return week.some(function (v) {
-          return !!v.isActive;
+        return dates.some(function (_, di) {
+          return !dayOff(a, di);
         });
       }
       // No schedule loaded — don't hide the card.
@@ -2773,17 +2812,37 @@ export class KalzoLogic extends DCLogic {
       "Courteous",
     ],
       tf = [0.82, 0.71, 0.76, 0.62, 0.55, 0.6];
-    var top3 = TAGS.map(function (t, i) {
-      return {
-        label: t,
-        count: Math.max(
-          1,
-          Math.round(a.reviews * tf[i] * (0.75 + ((a.seed >>> (i * 2)) % 5) / 10)),
-        ),
-      };
-    }).sort(function (x, y) {
-      return y.count - x.count;
-    });
+    var realTagMap = {};
+    if (Array.isArray(a.reviewList) && a.reviewList.length) {
+      a.reviewList.forEach(function (rv) {
+        (rv.tags || []).forEach(function (tg) {
+          var key = String(tg || "").trim();
+          if (key) realTagMap[key] = (realTagMap[key] || 0) + 1;
+        });
+      });
+    }
+    var realTagKeys = Object.keys(realTagMap);
+    var top3 = realTagKeys.length
+      ? realTagKeys
+          .map(function (k) {
+            return { label: k, count: realTagMap[k] };
+          })
+          .sort(function (x, y) {
+            return y.count - x.count;
+          })
+      : a.reviews > 0
+        ? TAGS.map(function (t, i) {
+            return {
+              label: t,
+              count: Math.max(
+                1,
+                Math.round(a.reviews * tf[i] * (0.75 + ((a.seed >>> (i * 2)) % 5) / 10)),
+              ),
+            };
+          }).sort(function (x, y) {
+            return y.count - x.count;
+          })
+        : [];
     var who = [
       ["ANKIT S.", "BIRTHDAY", "2 WEEKS AGO"],
       ["POOJA M.", "SANGEET", "LAST MONTH"],
@@ -2883,14 +2942,33 @@ export class KalzoLogic extends DCLogic {
         return t.label;
       }),
       tagCounts: top3,
-      dist: shares.map(function (p, i) {
+      dist: [5, 4, 3, 2, 1].map(function (star) {
+        var bd = a.ratingBreakdown || null;
+        var count = 0;
+        if (bd && bd[String(star)] != null) {
+          count = Number(bd[String(star)]) || 0;
+        } else if (Array.isArray(a.reviewList) && a.reviewList.length) {
+          count = a.reviewList.filter(function (rv) {
+            var st =
+              rv.rating != null
+                ? Number(rv.rating)
+                : (String(rv.stars || "").match(/★/g) || []).length;
+            return Math.round(st) === star;
+          }).length;
+        }
+        var totalRev = Number(a.reviews) || 0;
+        var pct = totalRev > 0 ? Math.round((count / totalRev) * 100) : 0;
         return {
-          n: 5 - i,
-          count: Math.round(a.reviews * p),
-          bar: "height: 100%; width: " + Math.round(p * 100) + "%; background: " + INK,
+          n: star,
+          count: count,
+          countParen: "(" + count + ")",
+          bar:
+            "height: 100%; width: " +
+            pct +
+            "%; background: linear-gradient(90deg, #C9963C 0%, #9C3A22 100%); border-radius: 999px; transition: width .35s ease;",
         };
       }),
-      reviewList: [],
+      reviewList: Array.isArray(a.reviewList) ? a.reviewList : [],
       demos: reelList.map(function (url, i) {
         return {
           video: url,
@@ -2940,37 +3018,83 @@ export class KalzoLogic extends DCLogic {
         style:
           "background: none; border: none; border-bottom: 2px solid " +
           (on ? INK : "transparent") +
-          "; margin-bottom: -1px; padding: 8px 2px; min-height: 48px; font-family: Newsreader, serif; font-size: 30px; font-style: " +
+          "; margin-bottom: -1px; padding: 8px 2px; min-height: 44px; font-family: Newsreader, serif; font-size: clamp(19px, 5vw, 30px); white-space: nowrap; flex-shrink: 0; font-style: " +
           (on ? "italic" : "normal") +
           "; color: " +
           (on ? INK : MUTE),
       };
     });
     // Booking date picker keeps calendar dates (separate from the finder THIS WEEK strip).
+    var bookedDatesList = dates
+      .map(function (d, i) {
+        return isDateBooked(a, i) ? DOW[d.d] + " " + d.num + " " + MONTHS[d.m] : "";
+      })
+      .filter(Boolean);
+    var firstOpenDayIdx = -1;
+    for (var fi = 0; fi < dates.length; fi++) {
+      if (freeOn(a, fi)) {
+        firstOpenDayIdx = fi;
+        break;
+      }
+    }
     function dateList(dark) {
       return dates.map(function (d, i) {
-        var on = s.bDay === i,
+        var booked = isDateBooked(a, i),
           free = freeOn(a, i),
+          disabled = !free,
+          on = !disabled && s.bDay === i,
           fg = dark ? CREAM : INK,
           bgOn = dark ? CREAM : INK,
           fgOn = dark ? INK : CREAM;
-        return {
-          dow: i === 0 ? "TODAY" : DOW[d.d],
-          num: d.num,
-          on: on,
-          aria: dayLong(i) + (free ? ", open hours" : ", diary full"),
-          pick: function () {
-            self.setState({ bDay: i, slot: null });
-          },
-          style:
-            "flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0 10px; border-radius: 32px 32px 4px 4px; border: 1px solid " +
+        var cardStyle =
+          "flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 0 9px; border-radius: 32px 32px 6px 6px; ";
+        if (booked) {
+          cardStyle +=
+            "border: 1px dashed " +
+            (dark ? "rgba(232, 155, 130, 0.6)" : "rgba(156, 58, 34, 0.55)") +
+            "; background: " +
+            (dark ? "rgba(156, 58, 34, 0.18)" : "rgba(156, 58, 34, 0.06)") +
+            "; color: " +
+            (dark ? "#E8B7A6" : "#8A3E2A") +
+            "; opacity: .78; cursor: not-allowed;";
+        } else if (disabled) {
+          cardStyle +=
+            "border: 1px dashed " +
+            (dark ? "rgba(247, 239, 220, 0.3)" : "rgba(42, 29, 24, 0.3)") +
+            "; background: transparent; color: " +
+            fg +
+            "; opacity: .45; cursor: not-allowed;";
+        } else {
+          cardStyle +=
+            "border: 1px solid " +
             fg +
             "; background: " +
             (on ? bgOn : "transparent") +
             "; color: " +
             (on ? fgOn : fg) +
-            ";" +
-            (free || on ? "" : " opacity: .5;"),
+            "; cursor: pointer;";
+        }
+        return {
+          dow: i === 0 ? "TODAY" : DOW[d.d],
+          num: d.num,
+          on: on,
+          disabled: disabled,
+          isFree: free,
+          hasStatusTag: !free,
+          statusTag: booked ? "BOOKED" : free ? "" : "OFF",
+          tagStyle:
+            "font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 0.08em; line-height: 1; padding: 2px 4px; border-radius: 4px; " +
+            (booked
+              ? dark
+                ? "color: #F2B5A2; background: rgba(156, 58, 34, 0.35);"
+                : "color: #9C3A22; background: rgba(156, 58, 34, 0.1);"
+              : "color: inherit; opacity: .8;"),
+          aria: dayLong(i) + (booked ? ", booked" : free ? ", open hours" : ", off day"),
+          pick: function () {
+            if (disabled) return;
+            self.setState({ bDay: i, slot: null });
+          },
+          style: cardStyle,
           dotStyle:
             "width: 6px; height: 6px; border-radius: 999px; border: 1px solid " +
             (on ? fgOn : fg) +
@@ -3592,6 +3716,8 @@ export class KalzoLogic extends DCLogic {
       slotD: slotList(false),
       bDayOff: bOff,
       bDayLong: dayLong(s.bDay),
+      hasBookedNotice: bookedDatesList.length > 0,
+      bookedDatesSummary: bookedDatesList.join(" · "),
       pickedText: picked,
       selIsFav: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited),
       selFavLabel: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
@@ -3754,7 +3880,40 @@ export class KalzoLogic extends DCLogic {
           }
           return;
         }
-        self.goHome();
+        if (typeof window !== "undefined") {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.delete("artist");
+            u.searchParams.delete("from");
+            u.searchParams.delete("book");
+            window.history.pushState({}, "", u.toString());
+          } catch (e) { }
+        }
+        self.setState({ screen: "home", onlySaved: false, fromFavorites: false });
+      },
+      goToFinder: function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (typeof window !== "undefined") {
+          if (window.location.pathname !== "/") {
+            window.location.href = "/#finder";
+            return;
+          }
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.delete("artist");
+            u.searchParams.delete("from");
+            u.searchParams.delete("book");
+            u.hash = "finder";
+            window.history.pushState({}, "", u.toString());
+          } catch (e) { }
+        }
+        self.setState({ screen: "home", onlySaved: false, fromFavorites: false });
+        if (typeof window !== "undefined") {
+          setTimeout(function () {
+            var el = document.getElementById("finder");
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        }
       },
       goHome: function () {
         if (typeof window !== "undefined") {
@@ -3772,7 +3931,11 @@ export class KalzoLogic extends DCLogic {
         self.setState({ tab: "avail" });
       },
       goBook: function () {
-        self.setState({ screen: "book" });
+        if (dayOff(a, s.bDay) && firstOpenDayIdx >= 0) {
+          self.setState({ screen: "book", bDay: firstOpenDayIdx, slot: null });
+        } else {
+          self.setState({ screen: "book" });
+        }
       },
       flowBack: function () {
         if (s.screen === "book") {
