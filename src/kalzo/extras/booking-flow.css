@@ -196,6 +196,65 @@
   border-radius: 6px;
 }
 
+.kb-unavailable-banner {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(156, 58, 34, 0.45);
+  background: linear-gradient(180deg, #fff0e8, #f6dcc8);
+  color: #5a2418;
+}
+
+.kb-unavailable-banner strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 650 1.05rem/1.25 Newsreader, Georgia, serif;
+}
+
+.kb-unavailable-banner p {
+  margin: 0;
+  font: 400 14px/1.45 Newsreader, Georgia, serif;
+}
+
+.kb-refund-seal {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(60, 120, 60, 0.4);
+  background: linear-gradient(180deg, #f0f7eb, #e2efd8);
+  color: #1f4a24;
+}
+
+.kb-refund-seal strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 650 1.05rem/1.25 Newsreader, Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kb-refund-seal p {
+  margin: 0 0 4px;
+  font: 400 14px/1.45 Newsreader, Georgia, serif;
+}
+
+.kb-refund-seal code {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.kb-refund-seal-note {
+  font-style: italic !important;
+  color: #3d6a42 !important;
+}
+
+.kb-status-artist_unavailable,
+.kb-status-cancelled {
+  background: #f3e2d4 !important;
+  color: #6a2e1c !important;
+  border-color: rgba(156, 58, 34, 0.35) !important;
+}
+
 @media (max-width: 900px) {
   .kb-flow {
     grid-template-columns: repeat(3, minmax(0, 1fr));

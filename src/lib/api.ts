@@ -737,15 +737,57 @@ export const api = {
         method: "POST",
         body: { code },
       }),
+    /** Patron — replacement artists after artist_unavailable / rejected */
+    alternatives: (id: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/alternatives`),
+    /** Patron — reassign (auto partial refund when cheaper) */
+    reassign: (id: string, targetArtistProfileId: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/reassign`, {
+        method: "POST",
+        body: { targetArtistProfileId },
+      }),
+    /** Patron — Razorpay order for price difference */
+    reassignPayDifference: (id: string, targetArtistProfileId: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/reassign/pay-difference`, {
+        method: "POST",
+        body: { targetArtistProfileId },
+      }),
+    /** Patron — verify difference payment signature */
+    reassignVerifyDifference: (
+      id: string,
+      data: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      },
+    ) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/reassign/verify-difference`, {
+        method: "POST",
+        body: {
+          razorpayOrderId: data.razorpay_order_id,
+          razorpayPaymentId: data.razorpay_payment_id,
+          razorpaySignature: data.razorpay_signature,
+        },
+      }),
+    /** Patron — instant full Razorpay refund */
+    instantRefund: (id: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(id)}/instant-refund`, {
+        method: "POST",
+        body: {},
+      }),
   },
 
   payments: {
     /** Create/reuse Razorpay order — POST /bookings/:id/payment/order */
-    createOrder: (bookingId: string, idempotencyKey: string) =>
+    createOrder: (
+      bookingId: string,
+      idempotencyKey: string,
+      opts?: { forceNew?: boolean },
+    ) =>
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/order`, {
         method: "POST",
         headers: { "Idempotency-Key": idempotencyKey },
-        body: {},
+        body: opts?.forceNew ? { forceNew: true } : {},
       }),
     /** Verify Checkout signature — POST /bookings/:id/payment/verify */
     verifyPayment: (
@@ -759,6 +801,12 @@ export const api = {
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/verify`, {
         method: "POST",
         body: data,
+      }),
+    /** Mark cancelled/failed attempt — POST /bookings/:id/payment/fail */
+    failPayment: (bookingId: string, razorpayOrderId?: string) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/payment/fail`, {
+        method: "POST",
+        body: razorpayOrderId ? { razorpay_order_id: razorpayOrderId } : {},
       }),
     /** GET /bookings/:id/payment */
     getStatus: (bookingId: string) =>

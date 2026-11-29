@@ -363,7 +363,7 @@ function BookingCard({
         </div>
       )}
       {s === "declined" && (
-        <p>You rejected this invitation. The patron's refund is under review.</p>
+        <p>You rejected this invitation. The patron can pick another artist or take an instant Razorpay refund.</p>
       )}
       {s === "cancellation_requested" && (
         <p>

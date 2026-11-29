@@ -9,7 +9,8 @@ const ON_STAGE = new Set([
   "in_progress",
   "job_started",
 ]);
-const DONE = new Set(["completed", "cancelled", "rejected", "declined", "expired"]);
+const DONE = new Set(["completed", "cancelled", "declined", "expired"]);
+const NEEDS_ACTION = new Set(["rejected", "artist_unavailable"]);
 
 /** Normalize API booking rows (camelCase or snake_case) for the patron ledger. */
 export function normalizePatronBooking(raw: any) {
@@ -25,6 +26,15 @@ export function normalizePatronBooking(raw: any) {
     paymentStatus === "paid"
       ? workflow_stage.replaceAll("_", " ")
       : "payment pending";
+  if (paymentStatus === "paid" && workflow_stage === "artist_unavailable") {
+    display_status_label = "artist unavailable · choose again";
+  }
+  if (paymentStatus === "paid" && workflow_stage === "rejected") {
+    display_status_label = "declined · choose again or refund";
+  }
+  if (paymentStatus === "paid" && workflow_stage === "cancelled") {
+    display_status_label = "cancelled · refunded";
+  }
   if (paymentStatus === "paid" && workflow_stage === "completed") {
     if (review) {
       display_status = "completed";
@@ -70,8 +80,8 @@ export function bookingGroup(
   const stage = String(b.workflow_stage ?? b.status ?? "");
   const date = String(b.event_date ?? b.eventDate ?? "").slice(0, 10);
   if (DONE.has(stage)) return "past";
-  // Pending invitations show under Current so patrons see them immediately.
-  if (stage === "pending") return "current";
+  // Self-serve / pending invitations stay Current until resolved.
+  if (stage === "pending" || NEEDS_ACTION.has(stage)) return "current";
   if (ON_STAGE.has(stage) || (date && date === today)) return "current";
   if (date && date < today) return "past";
   return "upcoming";

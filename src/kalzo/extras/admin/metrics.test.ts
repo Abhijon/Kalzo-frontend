@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { awaitingVerification, dailyCounts, inLastDays, paidRevenue, needsRefundReview } from "./metrics";
 const now = new Date("2026-11-13T10:00:00Z");
 describe("admin metrics", () => {
-  it("keeps approved refunds in the queue until actual processing completes", () => {
-    expect(["none", "review_required", "approved_pending_processing", "refunded"].filter(refund_status => needsRefundReview({ refund_status }))).toEqual(["review_required", "approved_pending_processing"]);
+  it("flags failed automated refunds and legacy review queue for attention", () => {
+    expect(
+      ["none", "failed", "review_required", "approved_pending_processing", "refunded", "partial_refunded"]
+        .filter((refund_status) => needsRefundReview({ refund_status })),
+    ).toEqual(["failed", "review_required", "approved_pending_processing"]);
   });
   it("buckets rows by day, oldest first", () => {
     const r = dailyCounts(

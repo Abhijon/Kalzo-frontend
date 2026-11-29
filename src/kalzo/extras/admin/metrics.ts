@@ -27,6 +27,13 @@ export function awaitingVerification<
 export function paidRevenue(b: { status: string; amount_inr: number }[]) {
   return b.filter((x) => x.status === "paid").reduce((s, x) => s + x.amount_inr, 0);
 }
+/** Automated Razorpay refunds needing attention (failed) or ledger interest. */
 export function needsRefundReview(b: { refund_status: string }) {
-  return ["review_required", "approved_pending_processing"].includes(b.refund_status);
+  return ["failed", "review_required", "approved_pending_processing"].includes(
+    String(b.refund_status || ""),
+  );
+}
+
+export function isAutomatedRefund(b: { refund_status: string }) {
+  return ["partial_refunded", "refunded", "failed"].includes(String(b.refund_status || ""));
 }
