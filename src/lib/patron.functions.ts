@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { offPlatformContact, isFutureMeeting } from "@/kalzo/extras/conversations/rules";
+import { isFutureMeeting } from "@/kalzo/extras/conversations/rules";
 import { z } from "zod";
 import { completionReviewSchema } from "@/kalzo/extras/patron/reviewRules";
 export const patronData = createServerFn({ method: "GET" })
@@ -37,35 +37,28 @@ export const savePatron = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+/** @deprecated Prefer api.conversations.open — kept for any leftover callers */
 export const openArtistChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((v: unknown) => z.object({ artist: z.string().uuid() }).parse(v))
   .handler(async () => {
-    return { id: "c1010000-0000-4000-8000-000000000001" };
+    throw new Error("Use api.conversations.open from the client.");
   });
+/** @deprecated Prefer api.conversations.messages */
 export const conversationData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
-  .handler(async ({ data, context }) => {
-    return {
-      conversation: {
-        id: data.id,
-        artist_name: "Artist",
-        participant_name: "Patron",
-        status: "active",
-      },
-      messages: [],
-      meetings: [],
-      userId: context.userId,
-    };
+  .handler(async () => {
+    throw new Error("Use api.conversations.messages from the client.");
   });
+/** @deprecated Prefer api.conversations.send */
 export const sendArtistMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((v: unknown) =>
     z.object({ id: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(v),
   )
   .handler(async () => {
-    return { ok: true };
+    throw new Error("Use api.conversations.send from the client.");
   });
 export const scheduleMeeting = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
