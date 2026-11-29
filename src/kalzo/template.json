@@ -690,7 +690,7 @@
             "t": "section",
             "a": {
               "id": "artforms",
-              "style": "padding: 36px 0 60px; overflow: hidden"
+              "style": "padding: 28px 0 36px; overflow: visible"
             },
             "c": [
               {
@@ -798,7 +798,8 @@
                 "a": {
                   "sc-camel-on-touch-start": "{{ tStart }}",
                   "sc-camel-on-touch-end": "{{ tEnd }}",
-                  "style": "position: relative; height: 480px; margin-top: 26px"
+                  "class": "kartforms-stage",
+                  "style": "position: relative; height: 380px; margin-top: 18px; margin-bottom: 8px"
                 },
                 "c": [
                   {
@@ -961,7 +962,7 @@
             "t": "section",
             "a": {
               "id": "finder",
-              "style": "max-width: 1320px; margin: 0 auto; padding: 30px 24px 80px; display: flex; flex-direction: column; gap: 26px"
+              "style": "max-width: 1320px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-direction: column; gap: 22px"
             },
             "c": [
               {
@@ -4292,7 +4293,8 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px"
+                          "class": "kartist-reels",
+                          "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px"
                         },
                         "c": [
                           {
@@ -4358,12 +4360,14 @@
                       {
                         "t": "div",
                         "a": {
-                          "style": "display: flex; flex-direction: column; gap: 18px"
+                          "class": "kdiary",
+                          "style": "display: flex; flex-direction: column; gap: 14px"
                         },
                         "c": [
                           {
                             "t": "span",
                             "a": {
+                              "class": "kdiary-hint",
                               "style": "font-style: italic; color: #6B5246"
                             },
                             "c": [
@@ -4373,7 +4377,8 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px"
+                              "class": "kdiary-dates",
+                              "style": "display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch"
                             },
                             "c": [
                               {
@@ -4387,6 +4392,7 @@
                                   {
                                     "t": "button",
                                     "a": {
+                                      "class": "kdiary-date",
                                       "sc-camel-on-click": "{{ d.pick }}",
                                       "disabled": "{{ d.disabled }}",
                                       "aria-label": "{{ d.aria }}",
@@ -4516,7 +4522,8 @@
                           {
                             "t": "strong",
                             "a": {
-                              "style": "font-family: Newsreader, serif; font-weight: 400; font-size: 34px"
+                              "class": "kdiary-title",
+                              "style": "font-family: Newsreader, serif; font-weight: 400; font-size: clamp(22px, 5vw, 30px); line-height: 1.2"
                             },
                             "c": [
                               "{{ bDayLong }}"
@@ -4533,7 +4540,7 @@
                                 "t": "div",
                                 "a": {
                                   "class": "kbook-diary-notice",
-                                  "style": "margin: 8px 0 12px"
+                                  "style": "margin: 4px 0 8px"
                                 },
                                 "c": [
                                   {
@@ -4612,7 +4619,8 @@
                           {
                             "t": "div",
                             "a": {
-                              "style": "display: flex; flex-wrap: wrap; gap: 10px"
+                              "class": "kdiary-slots",
+                              "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px"
                             },
                             "c": [
                               {
@@ -4626,6 +4634,7 @@
                                   {
                                     "t": "button",
                                     "a": {
+                                      "class": "kdiary-slot",
                                       "sc-camel-on-click": "{{ s.pick }}",
                                       "aria-label": "{{ s.aria }}",
                                       "aria-pressed": "{{ s.on }}",
@@ -4636,6 +4645,7 @@
                                       {
                                         "t": "span",
                                         "a": {
+                                          "class": "kdiary-slot-status",
                                           "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-left: 6px"
                                         },
                                         "c": [

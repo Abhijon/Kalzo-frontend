@@ -3065,7 +3065,7 @@ export class KalzoLogic extends DCLogic {
           bgOn = dark ? CREAM : INK,
           fgOn = dark ? INK : CREAM;
         var cardStyle =
-          "flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 0 9px; border-radius: 32px 32px 6px 6px; ";
+          "flex: none; width: 58px; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 0 7px; border-radius: 28px 28px 6px 6px; ";
         if (booked) {
           cardStyle +=
             "border: 1px dashed " +
@@ -3138,15 +3138,15 @@ export class KalzoLogic extends DCLogic {
               if (free) self.setState({ slot: t });
             },
             style:
-              "border-radius: 999px; border: 1px solid " +
+              "width: 100%; box-sizing: border-box; border-radius: 999px; border: 1px solid " +
               fg +
-              "; padding: 10px 18px; min-height: 46px; font-family: Newsreader, serif; font-size: 22px; background: " +
+              "; padding: 10px 12px; min-height: 44px; font-family: Newsreader, serif; font-size: 17px; line-height: 1.1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: " +
               (on ? AMBER : "transparent") +
               "; color: " +
               (on ? INK : fg) +
               ";" +
               (on ? " border-color: " + AMBER + ";" : "") +
-              (free ? "" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
+              (free ? " cursor: pointer;" : " opacity: .45; text-decoration: line-through; cursor: not-allowed;"),
           };
         });
     }

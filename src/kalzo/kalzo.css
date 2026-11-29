@@ -982,8 +982,11 @@ input:focus {
   width: min(100%, 300px);
   aspect-ratio: 3/4;
   overflow: hidden;
-  border: 1px solid var(--artist-border);
+  border: 1.5px solid #c8902a;
+  border-radius: 10px;
   background: var(--artist-ink);
+  box-shadow: 0 10px 22px rgba(42, 29, 24, 0.16);
+  margin-inline: auto;
 }
 
 .kartist-profile-photo,
@@ -999,6 +1002,20 @@ input:focus {
   object-fit: cover;
 }
 
+@media (max-width: 700px) {
+  .kartist-profile-media {
+    width: min(100%, 260px);
+    border-radius: 8px;
+  }
+}
+
+.kartist-reels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
 .kartist-reel {
   display: flex;
   flex-direction: column;
@@ -1009,10 +1026,32 @@ input:focus {
 .kartist-reel-video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 9 / 16;
+  max-height: min(420px, 62vh);
   object-fit: cover;
   background: var(--artist-ink, #1a120e);
-  border: 1px solid var(--artist-border, #d1c7b7);
+  border: 1.5px solid #c8902a;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgba(42, 29, 24, 0.14);
+}
+
+@media (max-width: 700px) {
+  .kartist-reels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kartist-reel-video {
+    max-height: min(360px, 58vh);
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .kartist-reels {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 }
 
 
@@ -3677,10 +3716,135 @@ video.kartist-art {
   }
 }
 
-/* smaller art-form carousel on phones */
+/* Art forms → finder: keep CTA inside stage, then a calm section break */
+#artforms {
+  padding-bottom: 36px !important;
+}
+
+#artforms .kartforms-stage,
+#artforms [style*="height: 360px"],
+#artforms [style*="height: 480px"] {
+  height: clamp(340px, 48vw, 400px) !important;
+  margin-top: 16px !important;
+  margin-bottom: 8px !important;
+  overflow: visible;
+}
+
+#finder {
+  padding-top: 48px !important;
+  border-top: 1px solid rgba(42, 29, 24, 0.14);
+}
+
+/* smaller art-form carousel on phones — still tall enough for the CTA */
 @media(max-width:700px) {
+  #artforms {
+    padding-bottom: 28px !important;
+  }
+
   #artforms>* {
-    zoom: .72
+    zoom: .82;
+  }
+
+  #artforms .kartforms-stage,
+  #artforms [style*="height: 360px"],
+  #artforms [style*="height: 480px"] {
+    height: 360px !important;
+    margin-bottom: 12px !important;
+  }
+
+  #finder {
+    padding-top: 36px !important;
+  }
+}
+
+/* Artist profile — The diary */
+.kdiary {
+  gap: 12px !important;
+}
+
+.kdiary-hint {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.kdiary-dates {
+  gap: 8px !important;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+
+.kdiary-date {
+  scroll-snap-align: start;
+}
+
+.kdiary-dates {
+  scroll-snap-type: x proximity;
+}
+
+.kdiary-title {
+  margin: 2px 0 0 !important;
+  color: #2a1d18;
+}
+
+.kdiary-slots {
+  width: 100%;
+}
+
+.kdiary-slot {
+  width: 100% !important;
+  justify-content: space-between !important;
+  padding-inline: 14px !important;
+}
+
+.kdiary-slot-status {
+  flex: 0 0 auto;
+  opacity: 0.75;
+}
+
+@media (max-width: 560px) {
+  .kdiary {
+    gap: 10px !important;
+  }
+
+  .kdiary-hint {
+    font-size: 13px;
+  }
+
+  .kdiary-date {
+    width: 52px !important;
+    min-height: 72px !important;
+    padding: 7px 0 6px !important;
+  }
+
+  .kdiary-date span[style*="font-size: 32px"] {
+    font-size: 26px !important;
+  }
+
+  .kdiary-title {
+    font-size: clamp(20px, 5.5vw, 26px) !important;
+  }
+
+  .kdiary-slots {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .kdiary-slot {
+    font-size: 15px !important;
+    min-height: 42px !important;
+    padding: 8px 10px !important;
+  }
+
+  .kdiary-slot-status {
+    font-size: 9px !important;
+    margin-left: 4px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .kdiary-slots {
+    grid-template-columns: 1fr !important;
   }
 }
 
