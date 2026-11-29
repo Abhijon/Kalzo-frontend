@@ -106,7 +106,9 @@ export function AdminDashboard() {
     [isAdmin, setIsAdmin] = useState<boolean | null>(() => {
       if (typeof window === "undefined") return null;
       const user = getStoredUser();
-      return (user?.role as string | undefined)?.toUpperCase() === "ADMIN";
+      const role = (user?.role as string | undefined)?.toUpperCase();
+      // Matches backend adminOrArtist — temporary artist access for testing.
+      return role === "ADMIN" || role === "ARTIST";
     }),
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
@@ -149,13 +151,13 @@ export function AdminDashboard() {
       const user = data?.user;
       setSigned(!!user);
       const role = (user?.role as string | undefined)?.toUpperCase();
-      setIsAdmin(role === "ADMIN");
+      setIsAdmin(role === "ADMIN" || role === "ARTIST");
     });
     const { data } = api.auth.onAuthStateChange((_e, s) => {
       const user = s?.user;
       setSigned(!!user);
       const role = (user?.role as string | undefined)?.toUpperCase();
-      setIsAdmin(role === "ADMIN");
+      setIsAdmin(role === "ADMIN" || role === "ARTIST");
     });
     return () => data.subscription.unsubscribe();
   }, []);
