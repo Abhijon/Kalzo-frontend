@@ -400,44 +400,31 @@ function BookingCard({
   );
 }
 function PaymentBreakdown({ booking: b }: { booking: B }) {
+  const advance = Math.round(Number(b.amount_inr || 0) * 0.25);
+  const remaining = Number(b.amount_inr || 0) - advance;
   return (
     <div className="ka-payment-breakdown">
       <h3>
         <Wallet size={21} />
-        Your payment breakdown
+        Your earnings
       </h3>
       <dl>
         <div>
-          <dt>Booking amount</dt>
+          <dt>Booking earnings</dt>
           <dd>{inr(b.amount_inr)}</dd>
         </div>
         <div>
-          <dt>Performance subtotal</dt>
-          <dd>
-            {b.performance_subtotal_inr === null
-              ? "Awaiting confirmed breakdown"
-              : inr(b.performance_subtotal_inr)}
-          </dd>
+          <dt>Advance on accept (25%)</dt>
+          <dd>{inr(advance)}</dd>
         </div>
         <div>
-          <dt>Kalzo artist service charge</dt>
-          <dd>
-            {b.artist_fee_inr === null
-              ? "Awaiting confirmed breakdown"
-              : `− ${inr(b.artist_fee_inr)}`}
-          </dd>
-        </div>
-        <div>
-          <dt>Net artist earnings</dt>
-          <dd>
-            {b.artist_net_inr === null ? "Awaiting confirmed breakdown" : inr(b.artist_net_inr)}
-          </dd>
+          <dt>After show (75%)</dt>
+          <dd>{inr(remaining)}</dd>
         </div>
       </dl>
       <p>
-        Settlement status:{" "}
-        {b.payout_status === "released" ? "Released to bank" : "Pending bank settlement"}. Bank
-        transfers are not active yet; no settlement is shown as successful before it is confirmed.
+        This is what you earn for the booking. Withdraw from Wallet requests after amounts credit
+        to your wallet.
       </p>
     </div>
   );

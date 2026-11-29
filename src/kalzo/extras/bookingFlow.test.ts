@@ -67,8 +67,8 @@ describe("practice booking codes", () => {
 
   it("the released amount is the fee-cut figure from the shared formula", () => {
     const money = bookingMoney(10500, 3500);
-    expect(money.fee).toBe(199);
-    expect(money.net).toBe(10301);
+    expect(money.fee).toBe(500);
+    expect(money.net).toBe(10500);
     expect(money.advance).toBe(2625);
     expect(isReleased(clean())).toBe(true);
   });

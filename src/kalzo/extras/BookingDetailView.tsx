@@ -29,6 +29,8 @@ export type BookingDto = {
   guests: string | null;
   note: string | null;
   amountInr: number;
+  platformFeeInr?: number;
+  customerPaysInr?: number;
   totalPaidInr?: number;
   status: string;
   paymentStatus: string;
@@ -66,7 +68,21 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
     guests: raw.guests ?? null,
     note: raw.note ?? null,
     amountInr: Number(raw.amountInr ?? raw.amount_inr ?? 0),
-    totalPaidInr: Number(raw.totalPaidInr ?? raw.total_paid_inr ?? raw.amountInr ?? raw.amount_inr ?? 0),
+    platformFeeInr: Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0),
+    customerPaysInr: Number(
+      raw.customerPaysInr ??
+        raw.customer_pays_inr ??
+        (Number(raw.amountInr ?? raw.amount_inr ?? 0) +
+          Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0)),
+    ),
+    totalPaidInr: Number(
+      raw.totalPaidInr ??
+        raw.total_paid_inr ??
+        raw.customerPaysInr ??
+        raw.customer_pays_inr ??
+        (Number(raw.amountInr ?? raw.amount_inr ?? 0) +
+          Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0)),
+    ),
     status: String(raw.status ?? "pending"),
     paymentStatus: String(raw.paymentStatus ?? raw.payment_status ?? "unpaid").toLowerCase(),
     reassignmentCount: Number(raw.reassignmentCount ?? raw.reassignment_count ?? 0),
@@ -229,7 +245,16 @@ export function BookingDetailView({
   const customerEmail = b.customer?.email || "";
   const photo = audience === "patron" ? b.artist?.photoUrl || "" : "";
   const occasion = b.note?.replace(/^Occasion:\s*/i, "").trim() || "";
-  const amount = `₹${Number(b.amountInr || 0).toLocaleString("en-IN")}`;
+  const artistEarnings = Number(b.amountInr || 0);
+  const fee = Number(b.platformFeeInr || 0);
+  const patronTotal =
+    Number(b.totalPaidInr || 0) > 0
+      ? Number(b.totalPaidInr)
+      : Number(b.customerPaysInr || artistEarnings + fee);
+  const amountLabel =
+    audience === "patron"
+      ? `₹${patronTotal.toLocaleString("en-IN")}`
+      : `₹${artistEarnings.toLocaleString("en-IN")}`;
   // Patrons have no profile photo — artist review header is text-only.
   const showPhoto = audience === "patron";
 
@@ -276,6 +301,7 @@ export function BookingDetailView({
       (b.status === "artist_unavailable" || b.status === "rejected") &&
       (b.refundStatus ?? "none") === "none" ? (
         <div className="kb-unavailable-banner" role="status">
+        <div className="kb-unavailable-banner" role="status">
           <div className="kb-unavailable-banner-seal" aria-hidden="true">
             <span>K</span>
           </div>
@@ -285,13 +311,12 @@ export function BookingDetailView({
             </strong>
             <p>
               Your payment of{" "}
-              <strong>
-                ₹{Number(b.totalPaidInr || b.amountInr || 0).toLocaleString("en-IN")}
-              </strong>{" "}
+              <strong>₹{patronTotal.toLocaleString("en-IN")}</strong>{" "}
               is 100% secure with Kalzo. Pick another available artist below, or cancel for an
               instant full refund.
             </p>
           </div>
+        </div>
         </div>
       ) : null}
 
@@ -377,10 +402,31 @@ export function BookingDetailView({
       </dl>
 
       <div className="kb-detail-fare">
-        <div className="kb-detail-fare-row">
-          <span className="kb-detail-fare-label">Booking amount</span>
-          <strong className="kb-detail-fare-amount">{amount}</strong>
-        </div>
+        {audience === "patron" ? (
+          <>
+            <div className="kb-detail-fare-row">
+              <span className="kb-detail-fare-label">Artist booking</span>
+              <strong>₹{artistEarnings.toLocaleString("en-IN")}</strong>
+            </div>
+            {fee > 0 ? (
+              <div className="kb-detail-fare-row">
+                <span className="kb-detail-fare-label">Kalzo service fee</span>
+                <strong>₹{fee.toLocaleString("en-IN")}</strong>
+              </div>
+            ) : null}
+            <div className="kb-detail-fare-row">
+              <span className="kb-detail-fare-label">
+                {paid ? "Total paid" : "You pay"}
+              </span>
+              <strong className="kb-detail-fare-amount">{amountLabel}</strong>
+            </div>
+          </>
+        ) : (
+          <div className="kb-detail-fare-row">
+            <span className="kb-detail-fare-label">Your earnings</span>
+            <strong className="kb-detail-fare-amount">{amountLabel}</strong>
+          </div>
+        )}
         <p className="kb-detail-fare-note">
           <Info size={15} aria-hidden />
           <span>
@@ -389,7 +435,7 @@ export function BookingDetailView({
                 ? "Held in Kalzo safe-keeping until the show is done. Instant Razorpay refund if the artist declines or the date is taken."
                 : "Payment pending — the artist will see this invitation only after you pay."
               : paid
-                ? "Payment received and held by Kalzo until the show is done."
+                ? "This is your booking amount. 25% credits to your wallet on accept; 75% after closing OTP."
                 : "No payment collected yet."}
           </span>
         </p>

@@ -295,90 +295,133 @@ export function SuggestedArtistsGrid({
           </p>
         ) : null}
 
-        {!loading && originalDiscipline && activeDiscipline === "same_art" && fallbackToAll && (
+        {!loading && originalDiscipline && activeDiscipline === "same_art" && fallbackToAll && items.length > 0 && (
           <div className="ksag-info-callout" role="status">
+            <Sparkles size={16} style={{ color: "#b08d57", flexShrink: 0, marginTop: 2 }} aria-hidden />
             <p>
               No other <strong>{originalDiscipline}</strong> artists are open on this date.
-              Showing all verified available artists for your event below. You can also explore any other category above.
+              Showing {items.length} verified available artist{items.length > 1 ? "s" : ""} in other disciplines for your event below. You can also explore any other category above.
             </p>
           </div>
         )}
 
         {!loading && items.length === 0 ? (
-        <div className="ksag-empty-box">
-          <p className="ksag-empty">No matching artists available for this date.</p>
-          <p className="ksag-empty-sub">You can cancel anytime below for an instant full refund.</p>
-        </div>
+          <div className="ksag-empty-plaque">
+            <div className="ksag-empty-seal" aria-hidden="true">
+              <span>❦</span>
+            </div>
+            <h4 className="ksag-empty-title">
+              {searchQuery
+                ? "No matching artists found"
+                : activeDiscipline !== "all" && activeDiscipline !== "same_art"
+                  ? `No ${activeDiscipline} available on this date`
+                  : "No alternative artists available on this date"}
+            </h4>
+            <p className="ksag-empty-lead">
+              {searchQuery
+                ? `No available artists match "${searchQuery}" for this event date. Try clearing your search query or choosing another craft category.`
+                : "All verified artists in our ledger are currently committed on this date. Your payment is 100% safeguarded by Kalzo."}
+            </p>
+            {searchQuery || (activeDiscipline !== "all" && totalCount > 0) ? (
+              <button
+                type="button"
+                className="ksag-empty-reset"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveDiscipline("all");
+                }}
+              >
+                Clear filters & show all categories
+              </button>
+            ) : null}
+          </div>
         ) : (
           <ul className="ksag-grid">
             {items.map((a) => {
               const badge = badgeFor(a);
               return (
-                  <li key={a.artistProfileId} className={`ksag-card ${a.isSameArt ? "ksag-card--preferred" : ""}`}>
-                    <div className="ksag-photo">
-                      {a.photoUrl ? (
-                        <img src={a.photoUrl} alt="" />
-                      ) : (
-                        <span>{(a.stageName || "K").slice(0, 1)}</span>
-                      )}
-                    </div>
-                    <div className="ksag-meta-row">
-                      <span className="ksag-craft">{a.discipline || "Artist"}</span>
-                      {a.isSameArt && (
-                        <span className="ksag-preferred-tag">
-                          <Sparkles size={11} aria-hidden /> Same craft
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="ksag-name">{a.stageName || "Kalzo artist"}</h4>
-                    <p className="ksag-city">{a.baseCity || "Pan-India"}</p>
-                    <p className="ksag-rate">
-                      <strong>₹{a.totalRateInr.toLocaleString("en-IN")}</strong>
-                      <small>
-                        {" "}
-                        (base ₹{a.rateInr.toLocaleString("en-IN")}
-                        {a.travelInr || a.stayInr
-                          ? ` + travel ₹${(a.travelInr + a.stayInr).toLocaleString("en-IN")}`
-                          : ""}
-                        + fee ₹{a.feeInr})
-                      </small>
-                    </p>
-                    <span className={badge.className}>{badge.label}</span>
-                    <button
-                      type="button"
-                      className="ksag-select"
-                      disabled={Boolean(busyId)}
-                      onClick={() => void selectArtist(a)}
-                    >
-                      {busyId === a.artistProfileId ? "Transferring…" : "Select artist"}
-                    </button>
-                  </li>
-                  );
-          })}
-                </ul>
-              )
-            }
+                <li key={a.artistProfileId} className={`ksag-card ${a.isSameArt ? "ksag-card--preferred" : ""}`}>
+                  <div className="ksag-photo">
+                    {a.photoUrl ? (
+                      <img src={a.photoUrl} alt="" />
+                    ) : (
+                      <span>{(a.stageName || "K").slice(0, 1)}</span>
+                    )}
+                  </div>
+                  <div className="ksag-meta-row">
+                    <span className="ksag-craft">{a.discipline || "Artist"}</span>
+                    {a.isSameArt && (
+                      <span className="ksag-preferred-tag">
+                        <Sparkles size={11} aria-hidden /> Same craft
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="ksag-name">{a.stageName || "Kalzo artist"}</h4>
+                  <p className="ksag-city">{a.baseCity || "Pan-India"}</p>
+                  <p className="ksag-rate">
+                    <strong>₹{a.totalRateInr.toLocaleString("en-IN")}</strong>
+                    <small>
+                      {" "}
+                      (base ₹{a.rateInr.toLocaleString("en-IN")}
+                      {a.travelInr || a.stayInr
+                        ? ` + travel ₹${(a.travelInr + a.stayInr).toLocaleString("en-IN")}`
+                        : ""}
+                      + fee ₹{a.feeInr})
+                    </small>
+                  </p>
+                  <span className={badge.className}>{badge.label}</span>
+                  <button
+                    type="button"
+                    className="ksag-select"
+                    disabled={Boolean(busyId)}
+                    onClick={() => void selectArtist(a)}
+                  >
+                    {busyId === a.artistProfileId ? "Transferring…" : "Select artist"}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-      {/* Instant Full Refund Section */ }
-              < div className = "ksag-refund-box" >
-        <div className="ksag-refund-divider">
-          <span>or request your money back</span>
+        {/* Instant Full Refund Section */}
+        <div className="ksag-refund-section">
+          <div className="ksag-refund-divider">
+            <span className="ksag-refund-divider-ornament">❦</span>
+            <span>Safe-keeping guarantee & refund</span>
+            <span className="ksag-refund-divider-ornament">❦</span>
+          </div>
+
+          <div className="ksag-refund-plaque">
+            <div className="ksag-refund-plaque-head">
+              <span className="ksag-refund-wax" aria-hidden="true">K</span>
+              <div className="ksag-refund-plaque-text">
+                <h4 className="ksag-refund-title">Instant Full Refund Guarantee</h4>
+                <p className="ksag-refund-sub">
+                  Your payment of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> is 100% secured. If you prefer not to reassign to another artist, you can cancel right now for an immediate refund.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="kl-btn kl-btn-wax ksag-refund-btn"
+              disabled={refundBusy}
+              onClick={() => void fullRefund()}
+            >
+              <span className="kl-btn-wax-k" aria-hidden="true">K</span>
+              <span>
+                {refundBusy
+                  ? "PROCESSING INSTANT REFUND…"
+                  : `CANCEL & INSTANT FULL REFUND · ₹${totalPaidInr.toLocaleString("en-IN")}`}
+              </span>
+            </button>
+
+            <p className="ksag-refund-micro">
+              Refunds are dispatched immediately via Razorpay directly to your original payment method. Banks credit within 5–7 business days.
+            </p>
+          </div>
         </div>
-        <button
-          type="button"
-          className="ksag-refund"
-          disabled={refundBusy}
-          onClick={() => void fullRefund()}
-        >
-          {refundBusy
-            ? "Processing instant refund…"
-            : `Cancel & instant full refund · ₹${totalPaidInr.toLocaleString("en-IN")}`}
-        </button>
-        <p className="ksag-refund-note">
-          Funds return directly to your original payment method via Razorpay. Banks typically credit
-          within 5–7 working days.
-        </p>
-      </div>
     </section>
     );
   }

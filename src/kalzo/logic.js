@@ -4171,6 +4171,8 @@ export class KalzoLogic extends DCLogic {
                 .filter(Boolean)
                 .join(" · "),
               expected_total: totalAmt,
+              artist_amount: subtotal,
+              platform_fee: fee,
             },
           }),
         );

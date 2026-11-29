@@ -1,10 +1,13 @@
 export const ADVANCE_SHARE = 0.25;
 export const REJECT_WARNING =
   "If you reject, keep in mind: continuous rejections may lower your profile's visibility to patrons.";
-export const ACCEPT_MESSAGE = (amount: number) =>
-  `Congratulations! Your 25% advance of ₹${advanceFor(amount).toLocaleString("en-IN")} will reach your wallet within the next 48 hours.`;
+export const ACCEPT_MESSAGE = (amount: number) => {
+  const total = Math.max(0, Math.floor(Number(amount) || 0));
+  const advance = advanceFor(total);
+  return `Congratulations! 25% of your ₹${total.toLocaleString("en-IN")} booking earnings — ₹${advance.toLocaleString("en-IN")} — is credited to your wallet. The remaining 75% (₹${balanceFor(total).toLocaleString("en-IN")}) credits after closing OTP.`;
+};
 export const COMPLETE_MESSAGE =
-  "Congratulations, you had an amazing performance today! Your payment will be released in the next 48 to 72 hours.";
+  "Congratulations, you had an amazing performance today! Your remaining 75% is credited to your Kalzo wallet.";
 export function advanceFor(amount: number) {
   return Math.round(amount * ADVANCE_SHARE);
 }

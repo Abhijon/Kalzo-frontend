@@ -29,7 +29,7 @@ import {
   adminData,
   adminSupportHistory,
 } from "@/lib/kalzo.functions";
-import { api, artistFrom, artistListFrom, getAuthToken, getStoredUser } from "@/lib/api";
+import { api, artistFrom, artistListFrom, getAuthToken, getStoredUser, unwrapData } from "@/lib/api";
 import { PatronGate } from "../PatronGate";
 import { canPublishArtist } from "../launchRules";
 import { awaitingVerification, dailyCounts, inLastDays, paidRevenue, needsRefundReview } from "./metrics";
@@ -40,6 +40,11 @@ import { VintageFilterSelect } from "../VintageFilterSelect";
 import logoImg from "@/assets/kalzo-logo.png";
 import ledger from "@/assets/admin-ledger.png";
 import paper from "@/assets/vintage-panel-paper.png.asset.json";
+
+function unwrapAdmin(payload: unknown): any {
+  return unwrapData(payload);
+}
+
 type Data = Awaited<ReturnType<typeof adminData>>;
 type Artist = Data["artists"][number];
 type Tab =
@@ -50,13 +55,17 @@ type Tab =
   | "Bookings"
   | "Inquiries"
   | "Support"
-  | "Visits";
+  | "Visits"
+  | "Wallet earnings"
+  | "Wallet requests";
 const nav = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Artists", icon: Palette },
   { name: "Verification", icon: ScanFace },
   { name: "Patrons", icon: Users },
   { name: "Bookings", icon: CalendarDays },
+  { name: "Wallet earnings", icon: IndianRupee },
+  { name: "Wallet requests", icon: IndianRupee },
   { name: "Inquiries", icon: MessageSquare },
   { name: "Support", icon: Headset },
   { name: "Visits", icon: Eye },
@@ -127,6 +136,72 @@ export function AdminDashboard() {
   const [bookingId, setBookingId] = useState<string | null>(null);
   const booking = data?.bookings.find(b => b.id === bookingId);
   const [urls, setUrls] = useState<Record<string, string>>({});
+  const [walletStats, setWalletStats] = useState<{
+    totalArtistEarningsInr: number;
+    totalPlatformFeeInr: number;
+    pendingWithdrawals: { count: number; amountInr: number };
+    approvedWithdrawals: { count: number; amountInr: number };
+    paidWithdrawals: { count: number; amountInr: number };
+  } | null>(null);
+  const [walletEarnings, setWalletEarnings] = useState<
+    Array<{
+      id: string;
+      bookingId: string;
+      artistName: string | null;
+      customerName: string;
+      eventDate: string;
+      bookingAmountInr: number;
+      platformFeeInr: number;
+      advanceInr: number;
+      balanceInr: number;
+      creditedInr: number;
+      paymentStatus: string;
+      createdAt: string;
+    }>
+  >([]);
+  const [walletRequests, setWalletRequests] = useState<
+    Array<{
+      id: string;
+      artistName: string | null;
+      artistEmail: string | null;
+      amountInr: number;
+      status: string;
+      adminRemark: string | null;
+      createdAt: string;
+      bank: {
+        holder: string | null;
+        bankName: string | null;
+        accountNumber: string | null;
+        ifsc: string | null;
+      } | null;
+    }>
+  >([]);
+  const loadWallet = useCallback(async (statusFilter?: string) => {
+    const [statsRes, earnRes, reqRes] = await Promise.all([
+      api.admin.walletStats(),
+      api.admin.walletEarnings({ page: 1, limit: 100 }),
+      api.admin.walletWithdrawals({
+        page: 1,
+        limit: 100,
+        status:
+          statusFilter && statusFilter !== "all"
+            ? (statusFilter as "pending" | "approved" | "rejected" | "paid")
+            : undefined,
+      }),
+    ]);
+    if (!statsRes.error) {
+      const s = unwrapAdmin(statsRes.data);
+      setWalletStats(s?.stats ?? null);
+    }
+    if (!earnRes.error) {
+      const e = unwrapAdmin(earnRes.data);
+      setWalletEarnings(Array.isArray(e?.earnings) ? e.earnings : []);
+    }
+    if (!reqRes.error) {
+      const r = unwrapAdmin(reqRes.data);
+      setWalletRequests(Array.isArray(r?.requests) ? r.requests : []);
+    }
+  }, []);
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
@@ -140,12 +215,13 @@ export function AdminDashboard() {
       } else {
         setData({ ...base, artists: artistListFrom(artistsRes.data) as Data["artists"] });
       }
+      await loadWallet();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load the dashboard.");
     } finally {
       setBusy(false);
     }
-  }, [read]);
+  }, [read, loadWallet]);
   useEffect(() => {
     api.auth.getUser().then(({ data }) => {
       const user = data?.user;
@@ -240,6 +316,34 @@ export function AdminDashboard() {
   };
   const match = (...s: (string | null)[]) =>
     s.join(" ").toLowerCase().includes(search.toLowerCase());
+  async function updateWithdraw(
+    id: string,
+    status: "approved" | "rejected" | "paid",
+  ) {
+    setBusy(true);
+    setError("");
+    try {
+      let remark: string | undefined;
+      if (status === "rejected") {
+        remark = window.prompt("Rejection reason (required):")?.trim() ?? "";
+        if (!remark) {
+          setError("A rejection reason is required.");
+          return;
+        }
+      }
+      const res = await api.admin.updateWalletWithdrawal(id, {
+        status,
+        adminRemark: remark,
+      });
+      if (res.error) throw new Error(res.error.message);
+      await loadWallet(filter);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update withdrawal.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function decision(a: Artist, action: "verified" | "rejected") {
     setBusy(true);
     setError("");
@@ -422,7 +526,11 @@ export function AdminDashboard() {
                     ? "Verification desk"
                     : tab === "Visits"
                       ? "Visitor insights"
-                      : tab}
+                      : tab === "Wallet earnings"
+                        ? "Booking earnings"
+                        : tab === "Wallet requests"
+                          ? "Artist wallet requests"
+                          : tab}
               </h1>
               <p>
                 {tab === "Overview"
@@ -439,7 +547,11 @@ export function AdminDashboard() {
                             ? "The people behind the performances."
                             : tab === "Bookings"
                               ? "Current requests, payments and performance progress."
-                              : "Published-site visits and page views."}
+                              : tab === "Wallet earnings"
+                                ? "One row per booking — advance and remaining shares together."
+                                : tab === "Wallet requests"
+                                  ? "Approve, reject, or mark artist withdrawal requests as paid."
+                                  : "Published-site visits and page views."}
               </p>
             </div>
             <div className="kd-tools">
@@ -876,6 +988,246 @@ export function AdminDashboard() {
                     title="Live visitor feed not connected"
                     text="No visit totals or growth figures are estimated here."
                   />
+                </section>
+              )}
+              {tab === "Wallet earnings" && (
+                <section className="kd-section">
+                  <div className="kd-section-head">
+                    <h2>Booking earnings</h2>
+                    <IndianRupee size={24} />
+                  </div>
+                  {walletStats && (
+                    <div className="kd-metrics">
+                      {[
+                        {
+                          label: "Artist earnings credited",
+                          value: money(walletStats.totalArtistEarningsInr),
+                          note: "25% + 75% to wallets",
+                          icon: IndianRupee,
+                        },
+                        {
+                          label: "Platform fees collected",
+                          value: money(walletStats.totalPlatformFeeInr),
+                          note: "Kalzo service fee",
+                          icon: IndianRupee,
+                        },
+                        {
+                          label: "Pending withdrawals",
+                          value: money(walletStats.pendingWithdrawals.amountInr),
+                          note: `${walletStats.pendingWithdrawals.count} requests`,
+                          icon: Clock,
+                        },
+                      ].map((m) => (
+                        <div key={m.label} className="kd-metric">
+                          <m.icon size={18} />
+                          <small>{m.label}</small>
+                          <strong>{m.value}</strong>
+                          <span>{m.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {walletEarnings.length === 0 ? (
+                    <Empty
+                      title="No wallet earnings yet"
+                      text="Earnings appear when artists accept paid bookings and complete shows."
+                    />
+                  ) : (
+                    <div className="kd-table-wrap">
+                      <table className="kd-table">
+                        <thead>
+                          <tr>
+                            <th>Booking</th>
+                            <th>Artist</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Advance 25%</th>
+                            <th>Remaining 75%</th>
+                            <th>Fee</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {walletEarnings
+                            .filter((e) =>
+                              match(
+                                e.bookingId,
+                                e.artistName,
+                                e.customerName,
+                                e.eventDate,
+                              ),
+                            )
+                            .map((e) => (
+                              <tr key={e.id}>
+                                <td>
+                                  <code>{e.bookingId.slice(0, 8)}</code>
+                                </td>
+                                <td>{e.artistName || "—"}</td>
+                                <td>{e.customerName || "—"}</td>
+                                <td>{e.eventDate}</td>
+                                <td>{money(e.bookingAmountInr)}</td>
+                                <td>{money(e.advanceInr)}</td>
+                                <td>{money(e.balanceInr)}</td>
+                                <td>{money(e.platformFeeInr)}</td>
+                                <td>
+                                  <Status value={e.paymentStatus} />
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
+              {tab === "Wallet requests" && (
+                <section className="kd-section">
+                  <div className="kd-section-head">
+                    <h2>Withdrawal requests</h2>
+                    <IndianRupee size={24} />
+                  </div>
+                  {walletStats && (
+                    <div className="kd-metrics">
+                      {[
+                        {
+                          label: "Pending",
+                          value: money(walletStats.pendingWithdrawals.amountInr),
+                          note: `${walletStats.pendingWithdrawals.count} open`,
+                        },
+                        {
+                          label: "Approved",
+                          value: money(walletStats.approvedWithdrawals.amountInr),
+                          note: `${walletStats.approvedWithdrawals.count} ready to pay`,
+                        },
+                        {
+                          label: "Paid",
+                          value: money(walletStats.paidWithdrawals.amountInr),
+                          note: `${walletStats.paidWithdrawals.count} settled`,
+                        },
+                      ].map((m) => (
+                        <div key={m.label} className="kd-metric">
+                          <IndianRupee size={18} />
+                          <small>{m.label}</small>
+                          <strong>{m.value}</strong>
+                          <span>{m.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="kd-tools" style={{ marginBottom: 12 }}>
+                    <VintageFilterSelect
+                      variant="field"
+                      aria-label="Filter withdrawal status"
+                      value={filter}
+                      onChange={(e) => {
+                        const v = e.target.value || "all";
+                        setFilter(v);
+                        void loadWallet(v);
+                      }}
+                      options={[
+                        { value: "all", label: "All statuses" },
+                        { value: "pending", label: "Pending" },
+                        { value: "approved", label: "Approved" },
+                        { value: "rejected", label: "Rejected" },
+                        { value: "paid", label: "Paid" },
+                      ]}
+                    />
+                  </div>
+                  {walletRequests.length === 0 ? (
+                    <Empty
+                      title="No withdrawal requests"
+                      text="Artist withdrawal requests will show here for manual payout."
+                    />
+                  ) : (
+                    <div className="kd-table-wrap">
+                      <table className="kd-table">
+                        <thead>
+                          <tr>
+                            <th>Artist</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Requested</th>
+                            <th>Bank</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {walletRequests
+                            .filter((r) =>
+                              match(r.artistName, r.artistEmail, r.status, String(r.amountInr)),
+                            )
+                            .map((r) => (
+                              <tr key={r.id}>
+                                <td>
+                                  <div>{r.artistName || "—"}</div>
+                                  <small>{r.artistEmail || ""}</small>
+                                  {r.adminRemark ? (
+                                    <p>
+                                      <small>Remark: {r.adminRemark}</small>
+                                    </p>
+                                  ) : null}
+                                </td>
+                                <td>{money(r.amountInr)}</td>
+                                <td>
+                                  <Status value={r.status} />
+                                </td>
+                                <td>{date(r.createdAt)}</td>
+                                <td>
+                                  {r.bank?.accountNumber ? (
+                                    <small>
+                                      {r.bank.holder || "—"} · {r.bank.bankName || "—"}
+                                      <br />
+                                      ••••{String(r.bank.accountNumber).slice(-4)} ·{" "}
+                                      {r.bank.ifsc || ""}
+                                    </small>
+                                  ) : (
+                                    "—"
+                                  )}
+                                </td>
+                                <td>
+                                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                                    {r.status === "pending" && (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          disabled={busy}
+                                          onClick={() =>
+                                            void updateWithdraw(r.id, "approved")
+                                          }
+                                        >
+                                          Approve
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          disabled={busy}
+                                          onClick={() =>
+                                            void updateWithdraw(r.id, "rejected")
+                                          }
+                                        >
+                                          Reject
+                                        </Button>
+                                      </>
+                                    )}
+                                    {(r.status === "pending" || r.status === "approved") && (
+                                      <Button
+                                        size="sm"
+                                        disabled={busy}
+                                        onClick={() => void updateWithdraw(r.id, "paid")}
+                                      >
+                                        Mark paid
+                                      </Button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </section>
               )}
             </div>

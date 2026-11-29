@@ -2,36 +2,62 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import api, { artistFrom } from "@/lib/api";
 
+type BankForm = {
+  holder: string;
+  number: string;
+  ifsc: string;
+  bank: string;
+};
+
+const empty: BankForm = { holder: "", number: "", ifsc: "", bank: "" };
+
+function sameBank(a: BankForm, b: BankForm) {
+  return (
+    a.holder.trim() === b.holder.trim() &&
+    a.number.trim() === b.number.trim() &&
+    a.ifsc.trim().toUpperCase() === b.ifsc.trim().toUpperCase() &&
+    a.bank.trim() === b.bank.trim()
+  );
+}
+
 export function PayoutForm({ onSaved }: { onSaved?: (saved: boolean) => void }) {
-  const [saved, setSaved] = useState<{ holder_name: string; account_last4: string; ifsc: string; bank_name: string } | null>(null);
-  const [f, setF] = useState({ holder: "", number: "", ifsc: "", bank: "" }),
-    [msg, setMsg] = useState(""),
-    [busy, setBusy] = useState(false);
+  const [f, setF] = useState<BankForm>(empty);
+  const [baseline, setBaseline] = useState<BankForm>(empty);
+  const [hasSaved, setHasSaved] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = async () => {
+    setLoading(true);
     try {
       const res = await api.artists.getProfile();
-      if (res.data) {
-        const a = artistFrom(res.data);
-        if (a?.bank_account_number) {
-          const digits = String(a.bank_account_number).replace(/\D/g, "");
-          const last4 = digits.length >= 4 ? digits.slice(-4) : digits;
-          const info = {
-            holder_name: a.bank_account_holder || "",
-            account_last4: last4,
-            ifsc: a.bank_ifsc || "",
-            bank_name: a.bank_name || "",
-          };
-          setSaved(info);
-          onSaved?.(true);
-          return;
-        }
+      if (res.error) {
+        setHasSaved(false);
+        onSaved?.(false);
+        return;
       }
-      setSaved(null);
-      onSaved?.(false);
+      const a = artistFrom(res.data);
+      if (!a) {
+        setHasSaved(false);
+        onSaved?.(false);
+        return;
+      }
+      const holder = String(a.bank_account_holder || "").trim();
+      const number = String(a.bank_account_number || "").replace(/\D/g, "");
+      const ifsc = String(a.bank_ifsc || "").trim().toUpperCase();
+      const bank = String(a.bank_name || "").trim();
+      const next = { holder, number, ifsc, bank };
+      const saved = Boolean(holder && number && ifsc && bank);
+      setF(next);
+      setBaseline(next);
+      setHasSaved(saved);
+      onSaved?.(saved);
     } catch {
-      setSaved(null);
+      setHasSaved(false);
       onSaved?.(false);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -53,31 +79,74 @@ export function PayoutForm({ onSaved }: { onSaved?: (saved: boolean) => void }) 
         setMsg(res.error.message || "Could not save bank details.");
         return;
       }
-      setF({ holder: "", number: "", ifsc: "", bank: "" });
-      setMsg("Bank details saved.");
+      setMsg(hasSaved ? "Bank details updated." : "Bank details saved.");
       await load();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message.replace(/^\[.*?\]\s*/, "") : "Could not save.");
+      setMsg(
+        e instanceof Error ? e.message.replace(/^\[.*?\]\s*/, "") : "Could not save.",
+      );
     } finally {
       setBusy(false);
     }
   }
+
+  const ready = Boolean(f.holder.trim() && f.number.trim() && f.ifsc.trim() && f.bank.trim());
+  const dirty = !sameBank(f, baseline);
+  const canSubmit = ready && (!hasSaved || dirty);
+
+  if (loading) return <p className="kl-note">Loading bank details…</p>;
+
   return (
     <>
-      {saved && (
+      {/* {hasSaved && (
         <p>
-          Saved: <strong>{saved.holder_name}</strong> · {saved.bank_name || "Bank"} · account ending {saved.account_last4} · {saved.ifsc}
+          Saved: <strong>{f.holder}</strong> · {f.bank || "Bank"} · account ending{" "}
+          {f.number.slice(-4) || "————"} · {f.ifsc}
         </p>
-      )}
+      )} */}
       <div className="kl-form">
-        <label>Account holder name *<input required value={f.holder} maxLength={100} onChange={(e) => setF({ ...f, holder: e.target.value })} /></label>
-        <label>Bank name *<input required value={f.bank} maxLength={100} onChange={(e) => setF({ ...f, bank: e.target.value })} /></label>
-        <label>Account number *<input required inputMode="numeric" autoComplete="off" value={f.number} maxLength={18} onChange={(e) => setF({ ...f, number: e.target.value.replace(/\D/g, "") })} /></label>
-        <label>IFSC code *<input required value={f.ifsc} maxLength={11} onChange={(e) => setF({ ...f, ifsc: e.target.value.toUpperCase() })} /></label>
+        <label>
+          Account holder name *
+          <input
+            required
+            value={f.holder}
+            maxLength={100}
+            onChange={(e) => setF({ ...f, holder: e.target.value })}
+          />
+        </label>
+        <label>
+          Bank name *
+          <input
+            required
+            value={f.bank}
+            maxLength={100}
+            onChange={(e) => setF({ ...f, bank: e.target.value })}
+          />
+        </label>
+        <label>
+          Account number *
+          <input
+            required
+            inputMode="numeric"
+            autoComplete="off"
+            value={f.number}
+            maxLength={18}
+            onChange={(e) => setF({ ...f, number: e.target.value.replace(/\D/g, "") })}
+          />
+        </label>
+        <label>
+          IFSC code *
+          <input
+            required
+            value={f.ifsc}
+            maxLength={11}
+            onChange={(e) => setF({ ...f, ifsc: e.target.value.toUpperCase() })}
+          />
+        </label>
       </div>
       <div className="kl-actions">
-        <Button variant="outline" disabled={busy || !f.holder || !f.number || !f.ifsc || !f.bank} onClick={() => void submit()}>
-          {saved ? "Update bank details" : "Save bank details"}
+        <Button variant="outline" disabled={busy || !canSubmit} onClick={() => void submit()}>
+          {hasSaved ? "Update bank details" : "Save bank details"}
         </Button>
       </div>
       {msg && <p role="status">{msg}</p>}
