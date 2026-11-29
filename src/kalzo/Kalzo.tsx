@@ -67,7 +67,12 @@ function styleObj(s: string) {
     o[
       k.startsWith("--")
         ? k
-        : camel(k.replace(/^-webkit-/, "Webkit-").replace(/^Webkit-/, "webkit-"))
+        : camel(
+            k
+              .replace(/^-webkit-/, "Webkit-")
+              .replace(/^-moz-/, "Moz-")
+              .replace(/^-ms-/, "ms-"),
+          )
     ] = p.slice(i + 1).trim();
   }
   return o;

@@ -1,181 +1,155 @@
-/* Favourites — hanging portrait plaques (mockup layout) */
+/* Favourites — thick gilt picture-frame plaques */
 
 .ksalon {
-  --ks-ink: #2a1d18;
-  --ks-muted: #6b5246;
-  --ks-brass: #b8862e;
-  --ks-brass-deep: #7a5520;
-  --ks-cream: #faf3e4;
-  --ks-paper: #f3e6cf;
-  --ks-gold: #d4a84b;
-  --ks-heart: #a8322a;
+  --ks-paper: #f7ecd0;
+  --ks-paper-2: #f1e0b8;
+  --ks-gold: #c8902a;
+  --ks-gold-dark: #8a5a12;
+  --ks-gold-light: #f0c35a;
+  --ks-ink: #3a2410;
+  --ks-muted: #6b4a22;
+  --ks-heart: #d92b2b;
+  --ks-serif: Newsreader, "Playfair Display", Georgia, serif;
+  --ks-mono: "DM Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --ks-frame: clamp(7px, 1.6vw, 10px);
   width: 100%;
-  max-width: 1080px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 2px 0 48px;
+  padding: 4px clamp(4px, 2vw, 12px) 56px;
   color: var(--ks-ink);
+  font-family: var(--ks-serif);
+  box-sizing: border-box;
+}
+
+.ksalon *,
+.ksalon *::before,
+.ksalon *::after {
+  box-sizing: border-box;
 }
 
 .ksalon-head {
   text-align: center;
-  margin: 0 auto 26px;
-  padding: 0 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  margin: 0 auto 36px;
+  padding: 0 4px;
 }
 
-.ksalon-back {
-  font: 500 11px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.14em;
+.ksalon-kicker {
+  margin: 0 0 8px;
+  font: 500 11px/1.3 var(--ks-mono);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  text-decoration: none;
-  color: var(--ks-brass-deep);
+  color: var(--ks-gold);
 }
 
-.ksalon-back:hover {
+.ksalon-title {
+  margin: 0 0 8px;
+  font: 700 clamp(1.55rem, 4.5vw, 2.25rem) / 1.1 var(--ks-serif);
   color: var(--ks-ink);
 }
 
-.ksalon-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1.5px solid var(--ks-brass);
-  background: linear-gradient(180deg, #fff8ec, #ead7b8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 rgba(122, 85, 32, 0.18);
-  font: 650 11px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ks-brass-deep);
+.ksalon-sub {
+  margin: 0;
+  font: 500 0.85rem / 1.4 var(--ks-mono);
+  letter-spacing: 0.04em;
+  color: var(--ks-muted);
 }
 
-.ksalon-count svg {
-  color: var(--ks-heart);
-}
-
-/* —— Wall grid —— */
+/* —— Grid —— */
 
 .ksalon-wall {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 18px 0 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px 22px;
+  gap: clamp(28px, 3.5vw, 36px) clamp(16px, 2.2vw, 24px);
   align-items: stretch;
 }
 
-.ksalon-plaque {
+/* —— Card: outer shell + thick gold moulding —— */
+
+.ksalon-card {
   position: relative;
   margin: 0;
-  padding-top: 14px;
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: visible;
 }
 
-.ksalon-nail {
+.ksalon-knob {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 13px;
-  height: 13px;
-  margin-left: -6.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #f5e6b8, #c9892a 48%, #6a4818 82%);
-  box-shadow:
-    0 2px 5px rgba(42, 29, 24, 0.4),
-    inset 0 1px 1px rgba(255, 240, 200, 0.55);
   z-index: 4;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff1c4 0%, var(--ks-gold-light) 28%, var(--ks-gold) 58%, var(--ks-gold-dark) 100%);
+  box-shadow:
+    0 2px 5px rgba(60, 30, 0, 0.4),
+    inset 0 1px 1px rgba(255, 248, 220, 0.7);
 }
 
-.ksalon-nail::after {
+.ksalon-knob::after {
   content: "";
   position: absolute;
-  top: 11px;
+  top: 13px;
   left: 50%;
   width: 1.5px;
-  height: 16px;
+  height: 10px;
   margin-left: -0.75px;
-  background: linear-gradient(180deg, rgba(122, 85, 32, 0.6), rgba(122, 85, 32, 0.12));
+  background: linear-gradient(180deg, rgba(138, 90, 18, 0.55), transparent);
 }
 
-.ksalon-tip {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translate(-50%, -100%);
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(168, 119, 47, 0.45);
-  background: #fffaf0;
-  box-shadow: 0 8px 20px rgba(42, 29, 24, 0.18);
-  white-space: nowrap;
-}
-
-.ksalon-tip-remove {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: none;
-  background: transparent;
-  color: var(--ks-heart);
-  font: 600 11px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  padding: 4px 6px;
-}
-
-.ksalon-tip-keep {
-  border: 1px solid rgba(168, 119, 47, 0.4);
-  background: linear-gradient(180deg, #fff8ec, #ead7b8);
-  color: var(--ks-ink);
-  font: 600 10px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-radius: 5px;
-  padding: 6px 8px;
-  cursor: pointer;
-}
+/* Thick metallic gold frame (picture moulding) */
 
 .ksalon-frame {
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 9px;
-  border-radius: 14px;
-  background: linear-gradient(
-    145deg,
-    #e2c078 0%,
-    #c9a04e 22%,
-    #a8772f 48%,
-    #7a5520 78%,
-    #d4b06a 100%
-  );
+  padding: var(--ks-frame);
+  border-radius: 16px;
+  overflow: visible;
+  background:
+    linear-gradient(145deg, #f3d98a 0%, #e0b84e 18%, #c8902a 42%, #8a5a12 72%, #d4a84b 88%, #f0c35a 100%);
   box-shadow:
-    0 16px 32px rgba(42, 29, 24, 0.18),
-    0 2px 0 rgba(255, 236, 180, 0.25),
-    inset 0 1px 0 rgba(255, 244, 210, 0.45),
-    inset 0 -3px 6px rgba(60, 30, 10, 0.35);
+    0 1px 0 rgba(255, 236, 180, 0.55),
+    0 14px 28px rgba(60, 30, 0, 0.22),
+    0 4px 8px rgba(60, 30, 0, 0.12),
+    inset 0 1px 0 rgba(255, 248, 210, 0.55),
+    inset 0 -2px 4px rgba(60, 30, 0, 0.28);
 }
+
+/* Dark outer stroke + thin highlight ring */
 
 .ksalon-frame::before {
   content: "";
   position: absolute;
-  inset: 5px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 236, 180, 0.32);
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  z-index: 1;
+  box-shadow:
+    0 0 0 1.5px #5a3a14,
+    inset 0 0 0 1px rgba(255, 236, 180, 0.35);
 }
+
+.ksalon-frame::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ks-frame) - 1px);
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(90, 58, 20, 0.35),
+    inset 0 0 0 1px rgba(255, 244, 210, 0.25);
+}
+
+/* Parchment interior */
 
 .ksalon-mat {
   position: relative;
@@ -183,363 +157,418 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 28px 18px 18px;
+  min-height: 340px;
+  padding: clamp(22px, 3vw, 28px) clamp(14px, 2.5vw, 22px) clamp(18px, 2.5vw, 24px);
   text-align: center;
-  border-radius: 8px;
-  border: 1.5px solid rgba(90, 60, 28, 0.35);
+  border-radius: 9px;
+  overflow: visible;
   background:
-    radial-gradient(ellipse at 50% 8%, rgba(255, 252, 242, 0.95), transparent 55%),
-    radial-gradient(ellipse at 85% 95%, rgba(168, 119, 47, 0.08), transparent 45%),
-    linear-gradient(180deg, #faf4e6 0%, #f3e6cf 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.6);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.95), transparent 55%),
+    linear-gradient(180deg, var(--ks-paper) 0%, var(--ks-paper-2) 100%);
+  border: 1px solid rgba(200, 144, 42, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.65);
 }
 
-.ksalon-corner {
+.ksalon-mat::before {
+  content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
+  inset: 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(200, 144, 42, 0.35);
   pointer-events: none;
-  z-index: 1;
   opacity: 0.75;
 }
 
-.ksalon-corner::before,
-.ksalon-corner::after {
-  content: "";
+/* Corner filigree */
+
+.ksalon-orn {
   position: absolute;
-  background: var(--ks-brass);
+  width: clamp(28px, 8vw, 38px);
+  height: clamp(28px, 8vw, 38px);
+  color: var(--ks-gold);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
 }
 
-.ksalon-corner::before {
-  width: 11px;
-  height: 1.5px;
-}
-
-.ksalon-corner::after {
-  width: 1.5px;
-  height: 11px;
-}
-
-.ksalon-corner--tl {
+.ksalon-orn--tl {
   top: 8px;
   left: 8px;
 }
-.ksalon-corner--tl::before,
-.ksalon-corner--tl::after {
-  top: 0;
-  left: 0;
-}
-
-.ksalon-corner--tr {
+.ksalon-orn--tr {
   top: 8px;
   right: 8px;
+  transform: scaleX(-1);
 }
-.ksalon-corner--tr::before {
-  top: 0;
-  right: 0;
-}
-.ksalon-corner--tr::after {
-  top: 0;
-  right: 0;
-}
-
-.ksalon-corner--bl {
+.ksalon-orn--bl {
   bottom: 8px;
   left: 8px;
+  transform: scaleY(-1);
 }
-.ksalon-corner--bl::before {
-  bottom: 0;
-  left: 0;
-}
-.ksalon-corner--bl::after {
-  bottom: 0;
-  left: 0;
-}
-
-.ksalon-corner--br {
+.ksalon-orn--br {
   bottom: 8px;
   right: 8px;
+  transform: scale(-1, -1);
 }
-.ksalon-corner--br::before {
-  bottom: 0;
-  right: 0;
-}
-.ksalon-corner--br::after {
-  bottom: 0;
-  right: 0;
-}
+
+/* Heart */
 
 .ksalon-heart {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1.5px solid rgba(168, 119, 47, 0.55);
-  background: linear-gradient(180deg, #fffaf0, #f0e4c8);
+  border: 2px solid var(--ks-gold);
+  background: #fff4dc;
   color: var(--ks-heart);
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(42, 29, 24, 0.12);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: visible;
+  transition: transform 0.15s ease;
+  box-shadow: 0 2px 6px rgba(60, 30, 0, 0.15);
 }
 
 .ksalon-heart:hover {
-  border-color: var(--ks-heart);
-  transform: scale(1.04);
+  transform: scale(1.08);
 }
 
-.ksalon-cameo {
-  width: 118px;
-  height: 118px;
+.ksalon-heart:focus-visible {
+  outline: 3px solid var(--ks-gold-dark);
+  outline-offset: 3px;
+}
+
+.ksalon-tip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  background: #fff8e8;
+  border: 1px solid #c99532;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--ks-ink);
+  box-shadow: 0 4px 12px rgba(60, 30, 0, 0.14);
+  opacity: 0;
+  transform: translateY(calc(-100% - 8px));
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 5;
+}
+
+.ksalon-tip-text {
+  font-family: var(--ks-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: #2a1a0c;
+}
+
+.ksalon-heart:hover .ksalon-tip,
+.ksalon-heart:focus-visible .ksalon-tip {
+  opacity: 1;
+}
+
+/* Cameo */
+
+.ksalon-avatar {
+  width: clamp(92px, 22vw, 108px);
+  height: clamp(92px, 22vw, 108px);
   border-radius: 50%;
-  overflow: hidden;
-  border: 3px solid var(--ks-brass);
-  box-shadow:
-    0 0 0 3px rgba(255, 248, 230, 0.9),
-    0 0 0 5px rgba(168, 119, 47, 0.35),
-    0 8px 18px rgba(42, 29, 24, 0.22);
-  background: #ead7b8;
-  display: grid;
-  place-items: center;
-  margin: 6px 0 4px;
+  padding: 4px;
+  margin-top: 4px;
   flex: 0 0 auto;
+  background: conic-gradient(
+    var(--ks-gold-light),
+    var(--ks-gold-dark),
+    var(--ks-gold-light),
+    var(--ks-gold),
+    var(--ks-gold-light)
+  );
+  box-shadow: 0 4px 10px rgba(60, 30, 0, 0.3);
+  overflow: hidden;
 }
 
-.ksalon-cameo img {
+.ksalon-avatar img,
+.ksalon-avatar-fallback {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  border-radius: 50%;
   display: block;
+  object-fit: cover;
 }
 
-.ksalon-cameo span {
-  font: 600 40px/1 Newsreader, Georgia, serif;
-  color: var(--ks-brass-deep);
+.ksalon-avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #7a3b12, #2a1206);
+  font: 700 2.1rem / 1 var(--ks-serif);
+  color: var(--ks-paper);
 }
 
-.ksalon-craft {
-  margin: 0;
+.ksalon-cat {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  margin: 16px 0 8px;
   width: 100%;
   max-width: 220px;
-}
-
-.ksalon-craft-rule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(168, 119, 47, 0.55), transparent);
-}
-
-.ksalon-craft-label {
-  flex: 0 0 auto;
-  font: 650 10px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.18em;
+  font: 500 0.65rem / 1 var(--ks-mono);
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--ks-brass);
+  color: var(--ks-muted);
+}
+
+.ksalon-cat::before,
+.ksalon-cat::after {
+  content: "";
+  flex: 1;
+  max-width: 28px;
+  height: 1px;
+  background: var(--ks-gold);
 }
 
 .ksalon-name {
-  margin: 2px 0 0;
+  margin: 0 0 8px;
   max-width: 100%;
-  font: 650 clamp(22px, 3.2vw, 26px) / 1.15 Newsreader, Georgia, serif;
+  font: 700 clamp(1.35rem, 3.2vw, 1.65rem) / 1.15 var(--ks-serif);
   color: var(--ks-ink);
   overflow-wrap: anywhere;
 }
 
-.ksalon-place {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: 400 14px/1.3 Newsreader, Georgia, serif;
-  color: var(--ks-muted);
-}
-
-.ksalon-rate {
-  margin: 2px 0 10px;
-  font: 650 20px/1.2 Newsreader, Georgia, serif;
-  color: var(--ks-ink);
-}
-
-.ksalon-rate span {
-  font: 500 11px/1 "DM Mono", ui-monospace, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ks-muted);
-  margin-left: 2px;
-}
-
-.ksalon-open {
-  display: inline-flex;
+.ksalon-city {
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: 0 14px;
-  border-radius: 6px;
-  border: 1.5px solid var(--ks-brass-deep);
-  background: linear-gradient(180deg, #f0d078 0%, #d4a84b 42%, #b8862e 100%);
+  gap: 5px;
+  margin: 0 0 8px;
+  font: 400 0.92rem / 1.3 var(--ks-serif);
   color: var(--ks-ink);
+}
+
+.ksalon-city svg {
+  color: var(--ks-gold-dark);
+  flex: 0 0 auto;
+}
+
+.ksalon-price {
+  margin: 0 0 auto;
+  font: 500 0.88rem / 1.4 var(--ks-mono);
+  color: var(--ks-ink);
+}
+
+.ksalon-price b {
+  font-size: 1.12rem;
+  font-weight: 700;
+  font-family: var(--ks-serif);
+}
+
+.ksalon-price small {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ks-muted);
+}
+
+.ksalon-btn {
+  margin-top: 18px;
+  width: 100%;
+  max-width: 210px;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--ks-gold-dark);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f2c75f, #c8902a 55%, #b27a18);
+  color: #3a2000;
+  cursor: pointer;
   text-decoration: none;
-  font: 700 11px/1 "DM Mono", ui-monospace, monospace;
+  text-align: center;
+  font: 600 0.78rem / 1 var(--ks-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 210, 0.65),
-    0 2px 0 var(--ks-brass-deep),
-    0 6px 12px rgba(122, 85, 32, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 4px rgba(60, 30, 0, 0.28);
+  transition: filter 0.15s ease;
 }
 
-.ksalon-open:hover {
-  filter: brightness(1.04);
+.ksalon-btn:hover {
+  filter: brightness(1.06);
 }
 
-.ksalon-open--full {
-  width: 100%;
-  margin-top: auto;
+.ksalon-btn:focus-visible {
+  outline: 3px solid var(--ks-gold-dark);
+  outline-offset: 3px;
 }
 
-/* —— Empty / explore slot —— */
+/* Empty slot */
 
-.ksalon-plaque--slot .ksalon-frame--slot {
-  background: linear-gradient(145deg, #dcc48a 0%, #b8924a 30%, #8f6a2e 70%, #c9a85a 100%);
+.ksalon-card--empty .ksalon-mat {
+  justify-content: center;
+  gap: 8px;
 }
 
-.ksalon-mat--slot {
-  gap: 10px;
-  padding: 32px 20px 20px;
-  background:
-    radial-gradient(ellipse at 50% 20%, rgba(255, 252, 242, 0.9), transparent 60%),
-    repeating-linear-gradient(
-      -12deg,
-      transparent,
-      transparent 6px,
-      rgba(168, 119, 47, 0.03) 6px,
-      rgba(168, 119, 47, 0.03) 7px
-    ),
-    linear-gradient(180deg, #f7efdc 0%, #ebe0c8 100%);
-}
-
-.ksalon-slot-arch {
-  position: relative;
-  width: 92px;
-  height: 100px;
-  margin: 4px 0;
-  display: grid;
-  place-items: center;
-  color: var(--ks-brass);
-  border: 2px solid rgba(168, 119, 47, 0.55);
-  border-radius: 46px 46px 10px 10px;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(240, 208, 120, 0.28), transparent 70%),
-    linear-gradient(180deg, rgba(255, 248, 230, 0.55), transparent);
-  box-shadow: inset 0 0 0 4px rgba(255, 248, 230, 0.4);
-  overflow: hidden;
-}
-
-.ksalon-rays {
-  position: absolute;
-  inset: -20%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 12deg,
-    rgba(184, 134, 46, 0.12) 12deg 14deg
-  );
-  pointer-events: none;
-}
-
-.ksalon-slot-arch svg {
-  position: relative;
-  z-index: 1;
-}
-
-.ksalon-slot-title {
-  margin: 4px 0 0;
-  font: italic 600 21px/1.25 Newsreader, Georgia, serif;
-  color: var(--ks-ink);
-}
-
-.ksalon-slot-copy {
-  margin: 0 0 8px;
-  max-width: 16rem;
-  font: italic 400 14px/1.4 Newsreader, Georgia, serif;
-  color: var(--ks-muted);
-}
-
-.ksalon-empty-full {
-  max-width: 420px;
-  margin: 8px auto 0;
-  padding: 36px 22px;
-  text-align: center;
-  border-radius: 12px;
-  border: 1.5px dashed var(--ks-brass);
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 60%),
-    var(--ks-cream);
-  display: grid;
-  gap: 10px;
-  justify-items: center;
+.ksalon-waiting {
+  width: clamp(72px, 20vw, 92px);
+  height: auto;
+  color: var(--ks-gold);
+  margin: 8px 0 4px;
 }
 
 .ksalon-empty-title {
-  margin: 0;
-  font: 550 24px/1.2 Newsreader, Georgia, serif;
+  margin: 4px 0 0;
+  font: italic 700 clamp(1.25rem, 3vw, 1.55rem) / 1.2 var(--ks-serif);
+  color: var(--ks-ink);
+}
+
+.ksalon-rule {
+  display: block;
+  width: 100px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ks-gold);
 }
 
 .ksalon-empty-copy {
   margin: 0;
-  max-width: 22rem;
-  font: italic 400 15px/1.45 Newsreader, Georgia, serif;
+  max-width: 200px;
+  font: italic 400 0.88rem / 1.5 var(--ks-serif);
   color: var(--ks-muted);
 }
 
-@media (max-width: 900px) {
+.ksalon-card--empty .ksalon-btn {
+  margin-top: 10px;
+}
+
+/* Loading */
+
+.ksalon-loading {
+  position: relative;
+  max-width: 280px;
+  margin: 28px auto 0;
+  padding: 48px 24px 32px;
+  text-align: center;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, #f3d98a 0%, #c8902a 45%, #8a5a12 80%, #d4a84b 100%);
+  box-shadow: 0 0 0 1.5px #5a3a14, 0 10px 24px rgba(60, 30, 0, 0.2);
+  font: italic 400 1.05rem / 1.4 var(--ks-serif);
+  color: var(--ks-muted);
+}
+
+.ksalon-loading p {
+  margin: 0;
+  padding: 24px 16px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--ks-paper), var(--ks-paper-2));
+}
+
+.ksalon-loading .ksalon-knob {
+  top: -6px;
+}
+
+/* Toast */
+
+.ksalon-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 80;
+  background: var(--ks-ink);
+  color: var(--ks-paper);
+  font: 500 0.85rem / 1.3 var(--ks-mono);
+  padding: 10px 16px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  max-width: min(90vw, 360px);
+  text-align: center;
+}
+
+.ksalon-toast.is-on {
+  opacity: 1;
+}
+
+/* —— Breakpoints —— */
+
+@media (max-width: 960px) {
   .ksalon-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 18px;
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 640px) {
+  .ksalon {
+    --ks-frame: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
   .ksalon-wall {
     grid-template-columns: 1fr;
-    max-width: 360px;
+    max-width: 340px;
     margin-inline: auto;
-    gap: 28px;
-  }
-
-  .ksalon-cameo {
-    width: 108px;
-    height: 108px;
-  }
-
-  .ksalon-tip {
-    left: 8px;
-    right: 8px;
-    transform: translateY(-100%);
-    white-space: normal;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 420px) {
-  .ksalon-frame {
-    padding: 7px;
+    gap: 36px;
+    padding-top: 14px;
   }
 
   .ksalon-mat {
-    padding: 24px 14px 14px;
+    min-height: 320px;
+  }
+
+  .ksalon-heart {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .ksalon-tip {
+    max-width: min(220px, 70vw);
+    white-space: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .ksalon-wall {
+    max-width: 100%;
+  }
+
+  .ksalon-name {
+    font-size: 1.3rem;
+  }
+
+  .ksalon-orn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ksalon-btn {
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ksalon-open:hover,
+  .ksalon-heart,
+  .ksalon-btn,
+  .ksalon-tip,
+  .ksalon-toast {
+    transition: none !important;
+  }
+
   .ksalon-heart:hover {
-    filter: none;
     transform: none;
   }
 }

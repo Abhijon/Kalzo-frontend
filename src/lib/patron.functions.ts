@@ -18,7 +18,7 @@ export const patronData = createServerFn({ method: "GET" })
   });
 export const savePatron = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z
       .object({
         full_name: z.string().trim().min(2).max(100),
@@ -39,13 +39,13 @@ export const savePatron = createServerFn({ method: "POST" })
   });
 export const openArtistChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => z.object({ artist: z.string().uuid() }).parse(v))
+  .validator((v: unknown) => z.object({ artist: z.string().uuid() }).parse(v))
   .handler(async () => {
     return { id: "c1010000-0000-4000-8000-000000000001" };
   });
 export const conversationData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
+  .validator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     return {
       conversation: {
@@ -61,7 +61,7 @@ export const conversationData = createServerFn({ method: "GET" })
   });
 export const sendArtistMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z.object({ id: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(v),
   )
   .handler(async () => {
@@ -69,7 +69,7 @@ export const sendArtistMessage = createServerFn({ method: "POST" })
   });
 export const scheduleMeeting = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -94,7 +94,7 @@ export const scheduleMeeting = createServerFn({ method: "POST" })
   });
 export const decideMeeting = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => z.object({ id: z.string().uuid(), accept: z.boolean() }).parse(v))
+  .validator((v: unknown) => z.object({ id: z.string().uuid(), accept: z.boolean() }).parse(v))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("kalzo_decide_meeting", {
       p_meeting: data.id,
@@ -105,7 +105,7 @@ export const decideMeeting = createServerFn({ method: "POST" })
   });
 export const saveReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => completionReviewSchema.parse(v))
+  .validator((v: unknown) => completionReviewSchema.parse(v))
   .handler(async ({ data, context }) => {
     const { data: b, error: e } = await context.supabase
       .from("bookings")
@@ -128,7 +128,7 @@ export const saveReview = createServerFn({ method: "POST" })
   });
 export const favoriteArtist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z.object({ artist: z.string().uuid(), list: z.enum(["look", "book"]).nullable() }).parse(v),
   )
   .handler(async ({ data, context }) => {

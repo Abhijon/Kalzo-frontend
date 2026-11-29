@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MapPin, Trash2 } from "lucide-react";
 import { api, favoritesListFrom } from "@/lib/api";
 import "./favourite-salon.css";
 
@@ -46,8 +45,121 @@ export function setCachedFavorites(favs: Favourite[]): void {
   }
 }
 
-function formatCount(n: number) {
-  return String(n).padStart(2, "0");
+function CornerOrnament({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
+      <path
+        d="M3 37V10Q3 3 10 3H37"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8 32V14Q8 8 14 8H32"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 8Q16 4 20 5Q18 8 14 8Z"
+        fill="currentColor"
+        opacity="0.85"
+      />
+      <circle cx="14" cy="14" r="2.4" fill="currentColor" />
+      <circle cx="14" cy="14" r="1" fill="var(--ks-paper, #f7ecd0)" />
+    </svg>
+  );
+}
+
+function HeartIcon({ filled = false }: { filled?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+      <path
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={filled ? 0 : 1.75}
+        d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"
+      />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="13" height="13">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 7h16M9 7V5h6v2M8 7l1 12h6l1-12"
+      />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"
+      />
+      <circle cx="12" cy="10" r="2.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function WaitingMark() {
+  return (
+    <svg className="ksalon-waiting" viewBox="0 0 92 78" aria-hidden="true" fill="none">
+      <path
+        d="M18 74V34Q18 10 46 10Q74 10 74 34V74"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M46 28c-8-10-22-3-16 9 4 8 16 15 16 15s12-7 16-15c6-12-8-19-16-9z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M46 12v7M28 18l4 6M64 18l-4 6M18 32l6 3M74 32l-6 3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CardShell({
+  children,
+  empty = false,
+}: {
+  children: ReactNode;
+  empty?: boolean;
+}) {
+  return (
+    <li className={`ksalon-card${empty ? " ksalon-card--empty" : ""}`}>
+      <span className="ksalon-knob" aria-hidden="true" />
+      <div className="ksalon-frame">
+        <div className="ksalon-mat">
+          <CornerOrnament className="ksalon-orn ksalon-orn--tl" />
+          <CornerOrnament className="ksalon-orn ksalon-orn--tr" />
+          <CornerOrnament className="ksalon-orn ksalon-orn--bl" />
+          <CornerOrnament className="ksalon-orn ksalon-orn--br" />
+          {children}
+        </div>
+      </div>
+    </li>
+  );
 }
 
 export function FavouriteSalon({
@@ -66,7 +178,7 @@ export function FavouriteSalon({
     return !getCachedFavorites();
   });
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [removeFor, setRemoveFor] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialFavorites !== undefined) {
@@ -124,12 +236,18 @@ export function FavouriteSalon({
     return () => window.removeEventListener("kalzo:favorite-toggled", handleFavToggled);
   }, []);
 
-  const handleRemove = async (artistId: string) => {
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 2200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const handleRemove = async (artistId: string, name: string) => {
     try {
       const updated = items.filter((f) => f.artist_id !== artistId);
       setItems(updated);
       setCachedFavorites(updated);
-      setRemoveFor(null);
+      setToast(`${name} removed from favourites`);
       onRemove?.(artistId);
       if (typeof window !== "undefined") {
         try {
@@ -149,139 +267,99 @@ export function FavouriteSalon({
     }
   };
 
-  const countText =
-    items.length === 1
-      ? `${formatCount(1)} SAVED ARTIST`
-      : `${formatCount(items.length)} SAVED ARTISTS`;
+  const countLabel = loading
+    ? "Gathering your collection…"
+    : items.length
+      ? `${items.length} saved artist${items.length > 1 ? "s" : ""}`
+      : "No saved artists yet";
 
   return (
     <section className="ksalon">
       <header className="ksalon-head">
-        <Link to="/" className="ksalon-back">
-          ← Back to Kalzo
-        </Link>
-        <div className="ksalon-count" aria-live="polite">
-          <Heart size={12} aria-hidden="true" fill="currentColor" strokeWidth={1.5} />
-          <span>{loading ? "LOADING…" : countText}</span>
-        </div>
+        <p className="ksalon-kicker">Private collection</p>
+        <h1 className="ksalon-title">My Favourite Artists</h1>
+        <p className="ksalon-sub" aria-live="polite">
+          {countLabel}
+        </p>
       </header>
 
       {loading ? (
-        <div className="ksalon-empty-full" role="status">
-          <p className="ksalon-empty-title">Hanging your plaques…</p>
-          <p className="ksalon-empty-copy">Fetching artists from your private collection.</p>
+        <div className="ksalon-loading" role="status">
+          <span className="ksalon-knob" aria-hidden="true" />
+          <p>Hanging your plaques…</p>
         </div>
       ) : (
         <ul className="ksalon-wall">
-          {items.map((f) => (
-            <li key={f.artist_id} className="ksalon-plaque">
-              <span className="ksalon-nail" aria-hidden="true" />
+          {items.map((f) => {
+            const name = f.stage_name ?? "Kalzo artist";
+            return (
+              <CardShell key={f.artist_id}>
+                <button
+                  type="button"
+                  className="ksalon-heart"
+                  aria-label={`Remove ${name} from favourites`}
+                  onClick={() => void handleRemove(f.artist_id, name)}
+                >
+                  <HeartIcon filled />
+                  <span className="ksalon-tip">
+                    <TrashIcon />
+                    <span className="ksalon-tip-text">Remove from Favourites</span>
+                  </span>
+                </button>
 
-              {removeFor === f.artist_id ? (
-                <div className="ksalon-tip" role="dialog" aria-label="Remove favourite">
-                  <button
-                    type="button"
-                    className="ksalon-tip-remove"
-                    onClick={() => void handleRemove(f.artist_id)}
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                    Remove from Favourites
-                  </button>
-                  <button
-                    type="button"
-                    className="ksalon-tip-keep"
-                    onClick={() => setRemoveFor(null)}
-                  >
-                    Keep
-                  </button>
+                <div className="ksalon-avatar">
+                  {f.photo_url && !brokenImages[f.artist_id] ? (
+                    <img
+                      src={f.photo_url}
+                      alt=""
+                      onError={() =>
+                        setBrokenImages((prev) => ({ ...prev, [f.artist_id]: true }))
+                      }
+                    />
+                  ) : (
+                    <span className="ksalon-avatar-fallback">
+                      {name.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                 </div>
-              ) : null}
 
-              <div className="ksalon-frame">
-                <div className="ksalon-mat">
-                  <span className="ksalon-corner ksalon-corner--tl" aria-hidden="true" />
-                  <span className="ksalon-corner ksalon-corner--tr" aria-hidden="true" />
-                  <span className="ksalon-corner ksalon-corner--bl" aria-hidden="true" />
-                  <span className="ksalon-corner ksalon-corner--br" aria-hidden="true" />
+                <p className="ksalon-cat">{f.discipline || "Artist"}</p>
+                <h2 className="ksalon-name">{name}</h2>
+                <p className="ksalon-city">
+                  <PinIcon />
+                  {f.base_city || "Pan-India"}
+                </p>
+                <p className="ksalon-price">
+                  From <b>₹{Number(f.rate_inr || 0).toLocaleString("en-IN")}</b>{" "}
+                  <small>/HR</small>
+                </p>
 
-                  <button
-                    type="button"
-                    className="ksalon-heart"
-                    aria-label={`Remove ${f.stage_name ?? "artist"} from favourites`}
-                    onClick={() =>
-                      setRemoveFor((cur) => (cur === f.artist_id ? null : f.artist_id))
-                    }
-                  >
-                    <Heart size={14} aria-hidden="true" fill="currentColor" strokeWidth={1.5} />
-                  </button>
-
-                  <div className="ksalon-cameo">
-                    {f.photo_url && !brokenImages[f.artist_id] ? (
-                      <img
-                        src={f.photo_url}
-                        alt=""
-                        onError={() =>
-                          setBrokenImages((prev) => ({ ...prev, [f.artist_id]: true }))
-                        }
-                      />
-                    ) : (
-                      <span>{(f.stage_name || "K").slice(0, 1).toUpperCase()}</span>
-                    )}
-                  </div>
-
-                  <p className="ksalon-craft">
-                    <span className="ksalon-craft-rule" aria-hidden="true" />
-                    <span className="ksalon-craft-label">{f.discipline || "Artist"}</span>
-                    <span className="ksalon-craft-rule" aria-hidden="true" />
-                  </p>
-
-                  <h2 className="ksalon-name">{f.stage_name ?? "Kalzo artist"}</h2>
-
-                  <p className="ksalon-place">
-                    <MapPin size={12} aria-hidden="true" strokeWidth={2} />
-                    {f.base_city || "Pan-India"}
-                  </p>
-
-                  <p className="ksalon-rate">
-                    From ₹{Number(f.rate_inr || 0).toLocaleString("en-IN")}
-                    <span> /hr</span>
-                  </p>
-
-                  <Link
-                    to="/"
-                    search={{ artist: f.artist_id, from: "favorites" }}
-                    className="ksalon-open ksalon-open--full"
-                  >
-                    View artist
-                  </Link>
-                </div>
-              </div>
-            </li>
-          ))}
-
-          <li className="ksalon-plaque ksalon-plaque--slot">
-            <span className="ksalon-nail" aria-hidden="true" />
-            <div className="ksalon-frame ksalon-frame--slot">
-              <div className="ksalon-mat ksalon-mat--slot">
-                <span className="ksalon-corner ksalon-corner--tl" aria-hidden="true" />
-                <span className="ksalon-corner ksalon-corner--tr" aria-hidden="true" />
-                <span className="ksalon-corner ksalon-corner--bl" aria-hidden="true" />
-                <span className="ksalon-corner ksalon-corner--br" aria-hidden="true" />
-
-                <div className="ksalon-slot-arch" aria-hidden="true">
-                  <span className="ksalon-rays" />
-                  <Heart size={26} strokeWidth={1.5} />
-                </div>
-                <p className="ksalon-slot-title">Your collection is waiting</p>
-                <p className="ksalon-slot-copy">Discover artists to add to your collection.</p>
-                <Link to="/" className="ksalon-open ksalon-open--full">
-                  Explore artists
+                <Link
+                  to="/"
+                  search={{ artist: f.artist_id, from: "favorites" }}
+                  className="ksalon-btn"
+                >
+                  View Artist
                 </Link>
-              </div>
-            </div>
-          </li>
+              </CardShell>
+            );
+          })}
+
+          <CardShell empty>
+            <WaitingMark />
+            <h2 className="ksalon-empty-title">Your collection is waiting</h2>
+            <span className="ksalon-rule" aria-hidden="true" />
+            <p className="ksalon-empty-copy">Discover artists to add to your collection.</p>
+            <Link to="/" className="ksalon-btn">
+              Explore Artists
+            </Link>
+          </CardShell>
         </ul>
       )}
+
+      <div className={`ksalon-toast${toast ? " is-on" : ""}`} role="status" aria-live="polite">
+        {toast}
+      </div>
     </section>
   );
 }

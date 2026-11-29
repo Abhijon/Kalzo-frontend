@@ -77,7 +77,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
 
 export const savePayout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z
       .object({
         holder: z.string().trim().min(2).max(100),
@@ -97,7 +97,7 @@ export const savePayout = createServerFn({ method: "POST" })
 
 export const updateArtistLocation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z
       .object({
         city: z.string().trim().min(1).max(100),

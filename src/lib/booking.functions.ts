@@ -4,7 +4,7 @@ import { z } from "zod";
 import { patronCodeSchema } from "@/kalzo/extras/artist/flowRules";
 export const bookingDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
+  .validator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     try {
       const { data: b, error } = await context.supabase
@@ -55,7 +55,7 @@ export const bookingDetail = createServerFn({ method: "GET" })
   });
 export const bookingStep = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) =>
+  .validator((v: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -103,7 +103,7 @@ export const bookingStep = createServerFn({ method: "POST" })
   });
 export const requestArtistCancellation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
+  .validator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(async ({ data, context }) => {
     try {
       const { data: stage, error } = await context.supabase.rpc("kalzo_request_artist_cancellation", { p_booking: data.id });
