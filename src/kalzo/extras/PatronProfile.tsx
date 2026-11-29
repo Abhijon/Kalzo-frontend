@@ -388,6 +388,15 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                                   : "Show finished · tap to share your closing OTP"}
                               </Link>
                             )}
+                            {(x.workflow_stage === "artist_unavailable" || x.workflow_stage === "rejected") && (
+                              <Link
+                                to="/bookings/$bookingId"
+                                params={{ bookingId: x.id }}
+                                className="kl-code-alert kl-code-alert--unavailable"
+                              >
+                                Artist unavailable · tap to pick another artist or get refund
+                              </Link>
+                            )}
                           </div>
                           <Link
                             to="/bookings/$bookingId"
@@ -404,7 +413,11 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                                 ? "Rate now"
                                 : (x as { has_review?: boolean }).has_review
                                   ? "View review"
-                                  : "Open"}
+                                  : x.workflow_stage === "artist_unavailable" || x.workflow_stage === "rejected"
+                                    ? "Pick artist"
+                                    : statusKey === "payment_pending"
+                                      ? "Pay now"
+                                      : "Open"}
                             </span>
                           </Link>
                         </div>

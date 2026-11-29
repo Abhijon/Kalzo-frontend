@@ -1366,6 +1366,20 @@
   animation: kl-pulse 2.2s ease-in-out infinite
 }
 
+.kl-code-alert--unavailable {
+  background: #fff4ed !important;
+  color: #7a2412 !important;
+  border: 1.5px solid #9c3a22 !important;
+  box-shadow: 0 2px 8px rgba(156, 58, 34, 0.12) !important;
+  animation: kl-pulse-unavailable 2.4s ease-in-out infinite !important;
+}
+
+@keyframes kl-pulse-unavailable {
+  50% {
+    box-shadow: 0 0 0 5px rgba(156, 58, 34, 0.22);
+  }
+}
+
 @keyframes kl-pulse {
   50% {
     box-shadow: 0 0 0 5px rgba(185, 138, 74, .25)

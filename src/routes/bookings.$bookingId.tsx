@@ -89,29 +89,40 @@ function Room() {
       audience="patron"
       actions={
         needsPayment ? (
-          <div className="kb-detail-pay-box" style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start", padding: "14px 16px", border: "1px dashed rgba(176, 141, 87, 0.7)", borderRadius: "10px", background: "#FFFBF2" }}>
-            <p className="kl-note" style={{ margin: 0 }}>
-              {b.paymentStatus === "failed"
-                ? "Your previous payment attempt was cancelled or failed. You can retry with a fresh payment session."
-                : "Complete your payment to send this invitation to the artist."}
-            </p>
-            <button
-              type="button"
-              className="kl-btn"
-              disabled={payBusy}
-              onClick={() => void onRetryPayment()}
-            >
-              {payBusy
-                ? "OPENING PAYMENT…"
-                : b.paymentStatus === "failed"
-                  ? `RETRY PAYMENT · ₹${(b.amountInr ?? 0).toLocaleString("en-IN")}`
-                  : `PAY ₹${(b.amountInr ?? 0).toLocaleString("en-IN")} · SEAL INVITATION`}
-            </button>
-            {payErr ? (
-              <p role="alert" className="kl-error" style={{ margin: 0 }}>
-                {payErr}
+          <div className="kb-pay-action-card">
+            <div className="kb-pay-action-seal">
+              <span className="kb-pay-action-wax" aria-hidden="true">K</span>
+            </div>
+            <div className="kb-pay-action-body">
+              <h3 className="kb-pay-action-title">
+                {b.paymentStatus === "failed" ? "Payment Retry Required" : "Seal this Invitation"}
+              </h3>
+              <p className="kb-pay-action-lead">
+                {b.paymentStatus === "failed"
+                  ? "Your previous checkout session was cancelled or failed. Retry with a fresh, secure session to dispatch your invitation to the artist."
+                  : "Complete your payment to dispatch this invitation to the artist with 100% Kalzo safe-keeping protection."}
               </p>
-            ) : null}
+              <button
+                type="button"
+                className="kl-btn kl-btn-wax"
+                disabled={payBusy}
+                onClick={() => void onRetryPayment()}
+              >
+                <span className="kl-btn-wax-k" aria-hidden="true">K</span>
+                <span>
+                  {payBusy
+                    ? "OPENING CHECKOUT…"
+                    : b.paymentStatus === "failed"
+                      ? `RETRY PAYMENT · ₹${(b.amountInr ?? 0).toLocaleString("en-IN")}`
+                      : `PAY ₹${(b.amountInr ?? 0).toLocaleString("en-IN")} · SEAL INVITATION`}
+                </span>
+              </button>
+              {payErr ? (
+                <p role="alert" className="kl-error" style={{ margin: "8px 0 0" }}>
+                  {payErr}
+                </p>
+              ) : null}
+            </div>
           </div>
         ) : needsSelfServe ? (
           <SuggestedArtistsGrid
