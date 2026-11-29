@@ -53,47 +53,56 @@ export function SuggestedArtistsGrid({
   const [items, setItems] = useState<AlternativeArtist[]>([]);
   const [originalDiscipline, setOriginalDiscipline] = useState<string>("");
   const [sameArtCount, setSameArtCount] = useState<number>(0);
+  const [fallbackToAll, setFallbackToAll] = useState(false);
+  const [totalCount, setTotalCount] = useState<number>(0);
   const [availableDisciplines, setAvailableDisciplines] = useState<string[]>([]);
+  const [catalogDisciplines, setCatalogDisciplines] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refundBusy, setRefundBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-    // Filters state
-    const [searchQuery, setSearchQuery] = useState("");
-    const [activeDiscipline, setActiveDiscipline] = useState("all");
+  // Filters state — default to same_art as preferred
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeDiscipline, setActiveDiscipline] = useState("same_art");
 
-    const load = async (q?: string, disc?: string) => {
-      setLoading(true);
-      setErr("");
-      try {
-        const res = await api.bookings.alternatives(bookingId, {
-          q: q !== undefined ? q : searchQuery,
-          discipline: disc !== undefined ? disc : activeDiscipline,
-        });
-        if (res.error) {
-          setErr(res.error);
-          setItems([]);
-          return;
-        }
-        const data = unwrapData<{
-          alternatives?: AlternativeArtist[];
-          originalDiscipline?: string;
-          sameArtCount?: number;
-          availableDisciplines?: string[];
-        }>(res.data);
-
-        setItems(Array.isArray(data?.alternatives) ? data.alternatives : []);
-        if (data?.originalDiscipline) setOriginalDiscipline(data.originalDiscipline);
-        if (typeof data?.sameArtCount === "number") setSameArtCount(data.sameArtCount);
-        if (Array.isArray(data?.availableDisciplines)) setAvailableDisciplines(data.availableDisciplines);
-      } catch (e) {
-        setErr(e instanceof Error ? e.message : "Could not load alternatives");
-      } finally {
-        setLoading(false);
+  const load = async (q?: string, disc?: string) => {
+    setLoading(true);
+    setErr("");
+    try {
+      const res = await api.bookings.alternatives(bookingId, {
+        q: q !== undefined ? q : searchQuery,
+        discipline: disc !== undefined ? disc : activeDiscipline,
+      });
+      if (res.error) {
+        setErr(res.error);
+        setItems([]);
+        return;
       }
-    };
+      const data = unwrapData<{
+        alternatives?: AlternativeArtist[];
+        originalDiscipline?: string;
+        sameArtCount?: number;
+        fallbackToAll?: boolean;
+        totalCount?: number;
+        availableDisciplines?: string[];
+        catalogDisciplines?: string[];
+      }>(res.data);
+
+      setItems(Array.isArray(data?.alternatives) ? data.alternatives : []);
+      if (data?.originalDiscipline) setOriginalDiscipline(data.originalDiscipline);
+      if (typeof data?.sameArtCount === "number") setSameArtCount(data.sameArtCount);
+      if (typeof data?.fallbackToAll === "boolean") setFallbackToAll(data.fallbackToAll);
+      if (typeof data?.totalCount === "number") setTotalCount(data.totalCount);
+      if (Array.isArray(data?.availableDisciplines)) setAvailableDisciplines(data.availableDisciplines);
+      if (Array.isArray(data?.catalogDisciplines)) setCatalogDisciplines(data.catalogDisciplines);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not load alternatives");
+    } finally {
+      setLoading(false);
+    }
+  };
 
     useEffect(() => {
       void load();
@@ -240,39 +249,38 @@ export function SuggestedArtistsGrid({
             />
           </div>
 
-          {availableDisciplines.length > 0 && (
-            <div className="ksag-filter-pills" role="tablist" aria-label="Filter by art">
+          <div className="ksag-filter-pills" role="tablist" aria-label="Filter by art">
+            {originalDiscipline && (
               <button
                 type="button"
-                className={`ksag-pill ${activeDiscipline === "all" ? "ksag-pill--active" : ""}`}
-                onClick={() => setActiveDiscipline("all")}
+                className={`ksag-pill ${activeDiscipline === "same_art" ? "ksag-pill--active" : ""}`}
+                onClick={() => setActiveDiscipline("same_art")}
               >
-                All available
+                <Sparkles size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                Same craft ({originalDiscipline})
+                {sameArtCount > 0 ? ` · ${sameArtCount}` : ""}
               </button>
-              {originalDiscipline && (
+            )}
+            <button
+              type="button"
+              className={`ksag-pill ${activeDiscipline === "all" ? "ksag-pill--active" : ""}`}
+              onClick={() => setActiveDiscipline("all")}
+            >
+              All available {totalCount > 0 ? `(${totalCount})` : ""}
+            </button>
+            {(catalogDisciplines.length > 0 ? catalogDisciplines : availableDisciplines)
+              .filter((d) => d.toLowerCase() !== originalDiscipline.toLowerCase())
+              .map((d) => (
                 <button
+                  key={d}
                   type="button"
-                  className={`ksag-pill ${activeDiscipline === "same_art" ? "ksag-pill--active" : ""}`}
-                  onClick={() => setActiveDiscipline("same_art")}
+                  className={`ksag-pill ${activeDiscipline.toLowerCase() === d.toLowerCase() ? "ksag-pill--active" : ""}`}
+                  onClick={() => setActiveDiscipline(d)}
                 >
-                  <Sparkles size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
-                  Same craft ({originalDiscipline})
+                  {d}
                 </button>
-              )}
-              {availableDisciplines
-                .filter((d) => d.toLowerCase() !== originalDiscipline.toLowerCase())
-                .map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    className={`ksag-pill ${activeDiscipline.toLowerCase() === d.toLowerCase() ? "ksag-pill--active" : ""}`}
-                    onClick={() => setActiveDiscipline(d)}
-                  >
-                    {d}
-                  </button>
-                ))}
-            </div>
-          )}
+              ))}
+          </div>
         </div>
 
         {loading ? <p className="ksag-note">Finding available artists…</p> : null}
@@ -287,10 +295,11 @@ export function SuggestedArtistsGrid({
           </p>
         ) : null}
 
-        {!loading && originalDiscipline && sameArtCount === 0 && !searchQuery && activeDiscipline === "all" && (
-          <div className="ksag-info-callout">
+        {!loading && originalDiscipline && activeDiscipline === "same_art" && fallbackToAll && (
+          <div className="ksag-info-callout" role="status">
             <p>
-              No other <strong>{originalDiscipline}</strong> artists are open on this date. Here are other verified artists available for your event:
+              No other <strong>{originalDiscipline}</strong> artists are open on this date.
+              Showing all verified available artists for your event below. You can also explore any other category above.
             </p>
           </div>
         )}

@@ -392,8 +392,7 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                               <Link
                                 to="/bookings/$bookingId"
                                 params={{ bookingId: x.id }}
-                                className="kl-code-alert"
-                                style={{ borderColor: "#9c3a22", color: "#9c3a22", background: "#fff2ec" }}
+                                className="kl-code-alert kl-code-alert--unavailable"
                               >
                                 Artist unavailable · tap to pick another artist or get refund
                               </Link>

@@ -255,6 +255,134 @@
   border-color: rgba(156, 58, 34, 0.35) !important;
 }
 
+/* Vintage Payment Action Card (Seal this Invitation / Retry Payment) */
+.kb-pay-action-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 12px 0 18px;
+  padding: 18px 20px;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(227, 194, 122, 0.15), transparent 60%),
+    linear-gradient(180deg, #fffbf2 0%, #f7efdc 100%);
+  border: 2px double #b08d57;
+  outline: 1px solid rgba(176, 141, 87, 0.4);
+  outline-offset: -5px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(74, 52, 28, 0.08);
+}
+
+.kb-pay-action-seal {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kb-pay-action-wax {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #b8432a, #7d2615 70%, #57160a);
+  border: 2px solid #e3c27a;
+  box-shadow:
+    0 3px 8px rgba(90, 25, 15, 0.35),
+    inset 0 1px 2px rgba(255, 230, 180, 0.4);
+  color: #f7efdc;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.kb-pay-action-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-pay-action-title {
+  margin: 0 0 6px;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 20px;
+  font-weight: 650;
+  color: #2a1d18;
+  letter-spacing: 0.01em;
+}
+
+.kb-pay-action-lead {
+  margin: 0 0 14px;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #6b5246;
+}
+
+/* Vintage Wax Seal CTA Button */
+.kl-btn-wax {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 22px !important;
+  min-height: 46px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 215, 140, 0.25), transparent 70%),
+    linear-gradient(180deg, #aa3e26 0%, #832715 100%) !important;
+  border: 1.5px solid #d4af37 !important;
+  border-radius: 8px !important;
+  box-shadow:
+    0 4px 12px rgba(131, 39, 21, 0.3),
+    inset 0 1px 0 rgba(255, 235, 180, 0.35) !important;
+  color: #fffaf0 !important;
+  font-family: "DM Mono", ui-monospace, monospace !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  cursor: pointer;
+  transition: all 0.2s ease !important;
+}
+
+.kl-btn-wax:hover:not(:disabled) {
+  filter: brightness(1.08) !important;
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 6px 16px rgba(131, 39, 21, 0.4),
+    inset 0 1px 0 rgba(255, 235, 180, 0.5) !important;
+}
+
+.kl-btn-wax:disabled {
+  opacity: 0.65 !important;
+  cursor: wait !important;
+}
+
+.kl-btn-wax-k {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #5c180c;
+  border: 1px solid #e3c27a;
+  color: #e3c27a;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .kb-pay-action-card {
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+}
+
 @media (max-width: 900px) {
   .kb-flow {
     grid-template-columns: repeat(3, minmax(0, 1fr));

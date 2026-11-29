@@ -1,9 +1,14 @@
 .ksag {
-  margin-top: 18px;
-  padding: 18px 16px 16px;
-  border: 1.5px solid rgba(156, 58, 34, 0.35);
+  margin-top: 20px;
+  padding: 22px 20px 20px;
+  border: 2px double #b08d57;
+  outline: 1px solid rgba(176, 141, 87, 0.35);
+  outline-offset: -5px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #fff6ee, #f7e8d4);
+  background:
+    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(227, 194, 122, 0.14), transparent 60%),
+    linear-gradient(180deg, #fffbf2 0%, #f6eedd 100%);
+  box-shadow: 0 4px 20px rgba(74, 52, 28, 0.08);
 }
 
 .ksag-fatigue {
@@ -169,17 +174,27 @@
   align-items: center;
   text-align: center;
   gap: 6px;
-  padding: 14px 12px;
+  padding: 16px 14px;
   border-radius: 10px;
-  border: 1.5px solid #c8902a;
-  background: linear-gradient(180deg, #faf3e4, #f1e0b8);
+  border: 1.5px solid #c8a870;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(227, 194, 122, 0.16), transparent 65%),
+    linear-gradient(180deg, #fffdf8 0%, #f7efdc 100%);
   position: relative;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 10px rgba(90, 58, 20, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ksag-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(90, 58, 20, 0.12);
 }
 
 .ksag-card--preferred {
   border: 2px solid #9c3a22;
-  box-shadow: 0 3px 12px rgba(156, 58, 34, 0.12);
+  box-shadow:
+    0 4px 16px rgba(156, 58, 34, 0.16),
+    inset 0 1px 0 rgba(255, 235, 180, 0.3);
 }
 
 .ksag-photo {
@@ -292,21 +307,23 @@
 
 .ksag-select {
   width: 100%;
-  margin-top: 4px;
+  margin-top: 6px;
   min-height: 40px;
   border-radius: 6px;
   border: 1.5px solid #8a5a12;
   background: linear-gradient(180deg, #f2c75f, #c8902a 55%, #b27a18);
+  box-shadow: 0 2px 6px rgba(70, 45, 12, 0.22), inset 0 1px 0 rgba(255, 245, 200, 0.4);
   color: #3a2000;
   font: 600 11px/1 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .ksag-select:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .ksag-select:disabled {
@@ -344,18 +361,24 @@
   width: 100%;
   min-height: 48px;
   border-radius: 8px;
-  border: 1.5px solid #8a2a1a;
-  background: linear-gradient(180deg, #c45a3a, #9c3a22);
-  color: #fff8f0;
+  border: 1.5px solid #d4af37;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 215, 140, 0.25), transparent 70%),
+    linear-gradient(180deg, #aa3e26 0%, #832715 100%);
+  color: #fffaf0;
   font: 650 12px/1.2 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  box-shadow:
+    0 4px 12px rgba(131, 39, 21, 0.28),
+    inset 0 1px 0 rgba(255, 235, 180, 0.35);
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .ksag-refund:hover:not(:disabled) {
   filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .ksag-refund:disabled {
