@@ -84,6 +84,29 @@
   display: block;
 }
 
+/* Vertical divider separating portrait frame and artist details */
+.kp-divider {
+  position: absolute;
+  left: 45.6%;
+  top: 26%;
+  bottom: 26%;
+  width: 1px;
+  background: rgba(28, 20, 13, 0.4);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kp-divider-diamond {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 7px;
+  height: 7px;
+  background: var(--ink, #1c140d);
+  opacity: 0.75;
+}
+
 .kp-text {
   position: absolute;
   left: 48.5%;
@@ -227,6 +250,17 @@
     width: 25%;
     right: 2%;
     bottom: 2%;
+  }
+
+  .kp-divider {
+    left: 45.5%;
+    top: 25%;
+    bottom: 26%;
+  }
+
+  .kp-divider-diamond {
+    width: 5px;
+    height: 5px;
   }
 
   .kp-text {

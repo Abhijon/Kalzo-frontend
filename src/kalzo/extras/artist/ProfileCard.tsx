@@ -1,8 +1,6 @@
 import { Check } from "lucide-react";
 import "./profile-card.css";
-
-const PLAQUE =
-  "https://kalzo.in/__l5e/assets-v1/c690a25a-cd3b-4fb5-956a-fd2bf8e813cc/kalzo-profile-plaque.png";
+import PLAQUE from "@/assets/kalzo-profile-plaque.png";
 
 type Props = {
   photoUrl?: string;
@@ -47,6 +45,10 @@ export function ProfileCard({
         <div className="kp-art" aria-hidden={!artUrl}>
           {artUrl ? <img src={artUrl} alt="" /> : <span>Art</span>}
         </div>
+      </div>
+
+      <div className="kp-divider" aria-hidden="true">
+        <span className="kp-divider-diamond" />
       </div>
 
       <div className="kp-text">
