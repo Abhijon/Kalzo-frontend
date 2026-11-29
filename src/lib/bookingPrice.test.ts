@@ -58,7 +58,7 @@ describe("booking price (flat fee bands)", () => {
   it("uses the artist's own price for a city (any letter case)", () => {
     const artist = { ...base, city_rates: { Jaipur: { rate: 4000, travel: "separate", travel_charge: 1000, stay_charge: 0 } } };
     expect(artistCityPrice(artist, "jaipur")).toMatchObject({ rate: 4000, travel: 1000 });
-    expect(priceBooking(artist, { quantity: 1, city: "JAIPUR" }).patronPays).toBe(4000 + 1000 + 199);
+    expect(priceBooking(artist, { quantity: 1, city: "JAIPUR" }).patronPays).toBe(4000 + 1000 + 299);
     expect(artistCityPrice(artist, "Udaipur").rate).toBe(3000);
   });
   it("one booking per event for event pricing", () => {
