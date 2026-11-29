@@ -5916,7 +5916,8 @@
                       {
                         "t": "p",
                         "a": {
-                          "style": "margin: 0; font-size: 20px"
+                          "class": "kbook-lead-line",
+                          "style": "margin: 0; font-size: 20px; color: #2A1D18"
                         },
                         "c": [
                           "on the day of"
@@ -6316,7 +6317,8 @@
                       {
                         "t": "p",
                         "a": {
-                          "style": "margin: 0; font-size: 20px"
+                          "class": "kbook-lead-line",
+                          "style": "margin: 0; font-size: 20px; color: #2A1D18"
                         },
                         "c": [
                           "commencing at"

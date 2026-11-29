@@ -126,7 +126,15 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
   if (n.t === "kalzo-patron")
     return <PatronGate key={key} onBack={scope["flowBack"] as () => void} />;
   if (n.t === "kalzo-moneypath") return <MoneyPath key={key} />;
-  if (n.t === "kalzo-talk") return <KalzoTalk key={key} info={scope["flowInfo"] as FlowInfo} />;
+  if (n.t === "kalzo-talk")
+    return (
+      <KalzoTalk
+        key={key}
+        info={scope["flowInfo"] as FlowInfo}
+        artistId={String(scope["selectedArtistId"] ?? "")}
+        isSample={Boolean(scope["selectedIsSample"])}
+      />
+    );
   if (n.t === "kalzo-fees") return <KalzoFees key={key} info={scope["flowInfo"] as FlowInfo} />;
   if (n.t === "kalzo-brand")
     return (
