@@ -48,7 +48,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noreferrer"
             onClick={handleEmailClick}
-            title="Open in Gmail"
+            title={`Email ${KALZO_CONTACT.email.toLowerCase()}`}
             className="inline-flex items-center flex-wrap cursor-pointer"
           >
             <Mail size={14} className="inline mr-2 shrink-0" />
