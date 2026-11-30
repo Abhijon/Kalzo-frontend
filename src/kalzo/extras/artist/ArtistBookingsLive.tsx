@@ -10,6 +10,7 @@ import {
   MailOpen,
   MapPin,
   Play,
+  X,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -280,7 +281,19 @@ export function ArtistBookingsLive({ requestsOnly = false }: { requestsOnly?: bo
           </button>
         </div>
       )}
-      {err && <p className="kl-error">{err}</p>}
+      {err && (
+        <div className="kl-alert-banner kl-alert-banner-error" role="alert" style={{ margin: "12px 0" }}>
+          <span>{err}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setErr("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <div
         ref={listRef}
