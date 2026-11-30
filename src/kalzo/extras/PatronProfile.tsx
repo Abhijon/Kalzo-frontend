@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { UserRound, Heart, CalendarDays, MessageSquare, Star, Save, Sparkles, Hourglass, ScrollText } from "lucide-react";
+import { UserRound, Heart, CalendarDays, MessageSquare, Star, Save, Sparkles, Hourglass, ScrollText, AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, unwrapData, favoritesListFrom } from "@/lib/api";
 import {
@@ -23,6 +23,7 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
     [tab, setTab] = useState(initialTab ?? "Bookings"),
     [group, setGroup] = useState<BookingGroup>("current"),
     [message, setMessage] = useState(""),
+    [messageKind, setMessageKind] = useState<"success" | "error">("success"),
     [userEmail, setUserEmail] = useState(""),
     [isEditing, setIsEditing] = useState(false),
     [saving, setSaving] = useState(false),
@@ -119,13 +120,16 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
       });
       if (res.error) {
         setMessage(res.error.message || "Your account details are saved locally.");
+        setMessageKind("error");
       } else {
         setMessage("Your profile details have been saved.");
+        setMessageKind("success");
         setIsEditing(false);
         setD((prev) => ({ ...(prev ?? {}), profile: form }));
       }
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Error saving profile.");
+      setMessageKind("error");
     } finally {
       setSaving(false);
     }
@@ -151,9 +155,24 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
         ))}
       </nav>
       {message && (
-        <div className="kv-status-banner" role="status">
-          <Sparkles size={16} color="#8A6D3B" />
-          <span>{message}</span>
+        <div
+          className={`kv-status-banner kv-status-banner--${messageKind}`}
+          role="status"
+        >
+          {messageKind === "error" ? (
+            <AlertCircle size={16} aria-hidden="true" style={{ color: "#c95738", flexShrink: 0 }} />
+          ) : (
+            <Sparkles size={16} color="#8A6D3B" aria-hidden="true" style={{ flexShrink: 0 }} />
+          )}
+          <span className="kv-status-banner-text">{message}</span>
+          <button
+            type="button"
+            className="kv-status-banner-close"
+            onClick={() => setMessage("")}
+            aria-label="Dismiss notification"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
         </div>
       )}
       {b?.isAdmin && <Link to="/admin">Open admin dashboard →</Link>}
@@ -484,7 +503,19 @@ function ReviewForm({ onSave }: { onSave: (rating: number, body: string) => Prom
         <textarea required value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} />
       </label>
       <Button type="submit" disabled={!body.trim()}>Share review</Button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div className="kl-alert-banner kl-alert-banner-error" role="alert" style={{ marginTop: 10 }}>
+          <span>{error}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </form>
   );
 }

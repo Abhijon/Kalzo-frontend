@@ -133,60 +133,156 @@ export function ConversationList() {
 
   return (
     <>
-      <div className="ka-section-title">
-        <MessageSquare size={30} />
-        <h2>Chats & scheduled calls</h2>
+      <div className="kc-ledger-head">
+        <div className="kc-ledger-eyebrow-row">
+          <span className="kc-ledger-kicker">✦ PRIVATE SALON & AUDIENCE ✦</span>
+        </div>
+        <h2 className="kc-ledger-title">Chats & Scheduled Calls</h2>
+        <p className="kc-ledger-subtitle">
+          Direct artistic consultations, performance discussions, and scheduled video mehfils.
+        </p>
       </div>
-      {error && <p role="alert">{error}</p>}
-      <div className="ka-communication-tabs" role="group" aria-label="Conversation views">
-        <Button variant="outline" aria-pressed={view === "chats"} onClick={() => setView("chats")}>
-          <MessageSquare size={22} /> Chats <b>{conversations.length}</b>
-          {unreadTotal > 0 ? <span className="kc-unread-badge">{unreadTotal}</span> : null}
-        </Button>
-        <Button variant="outline" aria-pressed={view === "calls"} onClick={() => setView("calls")}>
-          <Video size={22} /> Calls{" "}
-          <b>{conversations.filter((c) => c.next_meeting).length}</b>
-        </Button>
-      </div>
+
+      {error && (
+        <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "14px 0" }}>
+          <span>{error}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <nav className="kc-tab-nav" role="tablist" aria-label="Conversation views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "chats"}
+          className={`kc-tab-btn ${view === "chats" ? "is-active" : ""}`}
+          onClick={() => setView("chats")}
+        >
+          <MessageSquare size={14} aria-hidden="true" />
+          <span>Conversations</span>
+          <span className="kc-tab-badge">{conversations.length}</span>
+          {unreadTotal > 0 ? (
+            <span className="kc-tab-unread" aria-label={`${unreadTotal} unread`}>{unreadTotal}</span>
+          ) : null}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "calls"}
+          className={`kc-tab-btn ${view === "calls" ? "is-active" : ""}`}
+          onClick={() => setView("calls")}
+        >
+          <Video size={14} aria-hidden="true" />
+          <span>Scheduled Calls</span>
+          <span className="kc-tab-badge">
+            {conversations.filter((c) => c.next_meeting).length}
+          </span>
+        </button>
+      </nav>
+
       {conversations.length ? (
         <div className="ka-chat-list">
           {conversations
             .filter((c) => view === "chats" || c.next_meeting)
-            .map((c) => (
-              <article className="ka-booking kc-correspondence" key={c.id}>
-                <div className="kc-correspondence-head">
-                  <MessageSquare size={22} aria-hidden />
-                  <span className="kc-correspondence-kind">
-                    {view === "calls" ? "Call salon" : "Private salon"}
-                  </span>
-                </div>
-                <h2>{c.participant_name || c.artist_name}</h2>
-                <p className="kc-correspondence-preview">
-                  {c.latest_message || "A private conversation on Kalzo"}
-                </p>
-                {(c.unread_count || 0) > 0 ? (
-                  <span className="kc-unread-badge" aria-label={`${c.unread_count} unread messages`}>
-                    {c.unread_count}
-                  </span>
-                ) : null}
-                {c.next_meeting && (
-                  <p className="kc-correspondence-meeting">
-                    <Clock size={16} aria-hidden /> Call invitation ·{" "}
-                    {new Date(c.next_meeting).toLocaleString("en-IN", {
-                      timeZone: "Asia/Kolkata",
-                    })}{" "}
-                    IST
-                  </p>
-                )}
-                <Link to="/conversations/$conversationId" params={{ conversationId: c.id }}>
-                  Open conversation & schedule a call →
-                </Link>
-              </article>
-            ))}
+            .map((c) => {
+              const name = c.participant_name || c.artist_name || "Guest Patron";
+              const isCall = view === "calls" || Boolean(c.next_meeting);
+              return (
+                <article className="kc-correspondence" key={c.id}>
+                  {/* Antique Docket Header Stamp */}
+                  <div className="kc-correspondence-top">
+                    <div className="kc-correspondence-kind-badge">
+                      {isCall ? (
+                        <>
+                          <Video size={13} aria-hidden="true" />
+                          <span>VIRTUAL MEHFIL SALON</span>
+                        </>
+                      ) : (
+                        <>
+                          <MessageSquare size={13} aria-hidden="true" />
+                          <span>PRIVATE ARTISTIC SALON</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="kc-correspondence-top-right">
+                      {(c.unread_count || 0) > 0 ? (
+                        <span
+                          className="kc-unread-ribbon"
+                          aria-label={`${c.unread_count} unread messages`}
+                        >
+                          ● {c.unread_count} NEW
+                        </span>
+                      ) : null}
+                      <span className="kc-correspondence-archive-id">
+                        № KZ-{c.id.slice(0, 6).toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="kc-correspondence-main">
+                    <div className="kc-correspondence-person-row">
+                      <div className="kc-correspondence-portrait" aria-hidden="true">
+                        <span>{name.charAt(0).toUpperCase()}</span>
+                      </div>
+                      <div className="kc-correspondence-person-info">
+                        <h3 className="kc-correspondence-name">{name}</h3>
+                        <div className="kc-correspondence-person-meta">
+                          <span>{isCall ? "Video Consultation" : "Patron Salon"}</span>
+                          <span className="kc-dot-sep">✦</span>
+                          <span>House of Kalzo</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="kc-correspondence-excerpt-box">
+                      <p className="kc-correspondence-preview">
+                        <span className="kc-quote-flourish">“</span>
+                        {c.latest_message || "A private conversation on Kalzo"}
+                        <span className="kc-quote-flourish">”</span>
+                      </p>
+                    </div>
+
+                    {c.next_meeting && (
+                      <div className="kc-correspondence-meeting">
+                        <Clock size={13} aria-hidden="true" />
+                        <span>
+                          Scheduled Call ·{" "}
+                          {new Date(c.next_meeting).toLocaleString("en-IN", {
+                            timeZone: "Asia/Kolkata",
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}{" "}
+                          IST
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="kc-correspondence-foot">
+                    <Link
+                      to="/conversations/$conversationId"
+                      params={{ conversationId: c.id }}
+                      className="kc-open-btn"
+                    >
+                      <span>OPEN CONVERSATION & SCHEDULE CALL</span>
+                      <span className="kc-open-arrow" aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           {view === "calls" && !conversations.some((c) => c.next_meeting) && (
             <div className="ka-quiet-state">
               <Video size={38} />
               <h3>No scheduled calls yet</h3>
+              <p>Accepted call appointments with patrons will appear here.</p>
             </div>
           )}
         </div>
@@ -300,10 +396,10 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
       conversation: data.conversation,
       messages: Array.isArray(data.messages)
         ? data.messages.map((m) => ({
-            ...m,
-            media: mediaItemsFromMessage(m),
-            seen_by_peer: Boolean((m as { seen_by_peer?: boolean }).seen_by_peer),
-          }))
+          ...m,
+          media: mediaItemsFromMessage(m),
+          seen_by_peer: Boolean((m as { seen_by_peer?: boolean }).seen_by_peer),
+        }))
         : [],
       meetings: Array.isArray(data.meetings) ? data.meetings : [],
       userId: data.userId || user?.id || "",
@@ -515,7 +611,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
                   </small>
                 </div>
               </div>
-          
+
             </div>
             <div
               className="ka-chat-messages"

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { isEmail } from "./validate";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Music, UsersRound } from "lucide-react";
+import { ArrowLeft, Music, UsersRound, X } from "lucide-react";
 import { VintageFilterSelect } from "./VintageFilterSelect";
 import "./gate.css";
 import "./vintage-dropdowns.css";
@@ -241,12 +241,22 @@ export function PatronGate({ onBack, audience: initialAudience = "patron", initi
 
         {err && (
           <div className="kp-error" role="alert">
-            <p>{err}</p>
-            {mode === "create" && /already exists/i.test(err) && (
-              <button type="button" className="kx-btn kx-ghost kp-error-login" onClick={() => switchTo("login")}>
-                Log in with this email
-              </button>
-            )}
+            <div className="kp-error-content">
+              <p>{err}</p>
+              {mode === "create" && /already exists/i.test(err) && (
+                <button type="button" className="kx-btn kx-ghost kp-error-login" onClick={() => switchTo("login")}>
+                  Log in with this email
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="kp-error-close"
+              onClick={() => setErr("")}
+              aria-label="Dismiss error"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
           </div>
         )}
         <div className="kx-row">

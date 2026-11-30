@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import api, { artistFrom } from "@/lib/api";
+import "./wallet.css";
 
 type BankForm = {
   holder: string;
@@ -97,13 +99,17 @@ export function PayoutForm({ onSaved }: { onSaved?: (saved: boolean) => void }) 
   if (loading) return <p className="kl-note">Loading bank details…</p>;
 
   return (
-    <>
-      {/* {hasSaved && (
-        <p>
-          Saved: <strong>{f.holder}</strong> · {f.bank || "Bank"} · account ending{" "}
-          {f.number.slice(-4) || "————"} · {f.ifsc}
-        </p>
-      )} */}
+    <div className="kw-payout-card">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+        <span className="kw-header-kicker" style={{ margin: 0 }}>DISPATCH COORDINATES</span>
+        {hasSaved && (
+          <div className="kw-payout-saved-badge" style={{ margin: 0 }}>
+            <ShieldCheck size={14} aria-hidden="true" />
+            <span>Verified Payout Account</span>
+          </div>
+        )}
+      </div>
+
       <div className="kl-form">
         <label>
           Account holder name *
@@ -144,12 +150,24 @@ export function PayoutForm({ onSaved }: { onSaved?: (saved: boolean) => void }) 
           />
         </label>
       </div>
-      <div className="kl-actions">
+      <div className="kl-actions" style={{ marginTop: 16 }}>
         <Button variant="outline" disabled={busy || !canSubmit} onClick={() => void submit()}>
           {hasSaved ? "Update bank details" : "Save bank details"}
         </Button>
       </div>
-      {msg && <p role="status">{msg}</p>}
-    </>
+      {msg && (
+        <div role="status" className="kl-alert-banner kl-alert-banner-success" style={{ margin: "14px 0 0" }}>
+          <span>{msg}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setMsg("")}
+            aria-label="Dismiss message"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

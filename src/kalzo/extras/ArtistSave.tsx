@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { api } from "@/lib/api";
 import { PatronGate } from "./PatronGate";
 
@@ -40,7 +41,19 @@ export function ArtistSave({ rate, base }: { rate: number; base: string }) {
         <label className="kp-wide">About you<textarea className="kx-input" rows={3} value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} /></label>
       </div>
       <button className="kx-btn" disabled={busy} onClick={save}>{uid ? "SAVE MY PROFILE" : "LOG IN TO SAVE"}</button>
-      {msg && <p className="kx-small" role="status">{msg}</p>}
+      {msg && (
+        <div className="kl-alert-banner kl-alert-banner-success" role="status" style={{ margin: "10px 0" }}>
+          <span>{msg}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setMsg("")}
+            aria-label="Dismiss message"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

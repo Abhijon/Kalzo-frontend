@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { MessageSquare, Video, Heart, Calendar } from "lucide-react";
+import { MessageSquare, Video, Heart, Calendar, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { favoriteArtist } from "@/lib/patron.functions";
 import { api, getAuthToken, getStoredUser, unwrapData } from "@/lib/api";
@@ -203,7 +203,19 @@ export function ArtistContact({
           To book
         </Button>
       </div>
-      {error && <p role="status">{error}</p>}
+      {error && (
+        <div className="kl-alert-banner kl-alert-banner-error" role="status" style={{ margin: "10px 0" }}>
+          <span>{error}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
+import { X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -60,7 +61,19 @@ function Thread() {
         ))}
       </aside>
       <section className="ks-thread-main">
-        {err && <p className="kl-error">{err}</p>}
+        {err && (
+          <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "12px 0" }}>
+            <span>{err}</span>
+            <button
+              type="button"
+              className="kl-alert-close-btn"
+              onClick={() => setErr("")}
+              aria-label="Dismiss error"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {d ? (
           <Chat key={threadId} id={threadId} initial={d.messages} title={d.title} />
         ) : (

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { AccountShell } from "@/kalzo/extras/AccountShell";
 import { payForBooking } from "@/kalzo/extras/bookingClick";
 import { BookingDetailView, useBookingById } from "@/kalzo/extras/BookingDetailView";
@@ -127,9 +128,17 @@ function Room() {
                 </span>
               </button>
               {payErr ? (
-                <p role="alert" className="kl-error" style={{ margin: "8px 0 0" }}>
-                  {payErr}
-                </p>
+                <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "10px 0 0" }}>
+                  <span>{payErr}</span>
+                  <button
+                    type="button"
+                    className="kl-alert-close-btn"
+                    onClick={() => setPayErr("")}
+                    aria-label="Dismiss error"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </div>
               ) : null}
             </div>
           </div>

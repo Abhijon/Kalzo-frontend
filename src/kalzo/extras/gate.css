@@ -30,9 +30,14 @@
   color:var(--artist-rust);
   font-size:15px;
   line-height:1.45;
-  display:grid;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
   gap:10px;
 }
+.kp-error-content{flex:1;display:grid;gap:10px}
+.kp-error-close{background:transparent;border:none;cursor:pointer;color:var(--artist-rust);opacity:0.7;padding:4px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;line-height:1;transition:opacity 0.15s ease,background 0.15s ease;flex-shrink:0;margin-left:auto}
+.kp-error-close:hover{opacity:1;background:rgba(0,0,0,0.06)}
 .kp-welcome .kp-error p{margin:0}
 .kp-welcome .kp-error-login{width:fit-content;min-height:36px;padding:6px 12px;font-size:14px}
 .kpm-list .kpm-logout{width:100%;height:auto;white-space:normal;display:flex;justify-content:center;gap:8px;margin-top:6px;border-top:2px solid var(--desk-brass);color:var(--artist-rust)}

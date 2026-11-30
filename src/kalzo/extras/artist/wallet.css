@@ -1,0 +1,808 @@
+/* ==========================================================================
+   Kalzo Artist Treasury & Wallet — Imperial Vintage Styling (No Red Wax Circles)
+   ========================================================================== */
+
+/* Header Plaque */
+.kw-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 242, 0.96), transparent 65%),
+    linear-gradient(180deg, #fbf7ec 0%, #f4ecda 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.3);
+  outline-offset: -4px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(42, 29, 24, 0.05);
+}
+
+.kw-header-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: rgba(176, 141, 87, 0.16);
+  border: 1.5px solid #c8a870;
+  color: #8c5a1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.kw-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kw-header-kicker {
+  display: block;
+  font: 700 11px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8c5a1c;
+  margin-bottom: 4px;
+}
+
+.kw-header-title {
+  margin: 0 0 4px;
+  font-family: Newsreader, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(23px, 2.7vw, 29px);
+  color: #2a1d18;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+.kw-header-sub {
+  margin: 0;
+  font: italic 400 14.5px/1.45 Newsreader, Georgia, serif;
+  color: #5c4737;
+}
+
+/* Vault Grid (Fine Gilt Treasury Plaques) */
+.kw-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.kw-vault-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 10px;
+  padding: 20px 22px;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.32);
+  outline-offset: -5px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(42, 29, 24, 0.06),
+    inset 0 1px 2px rgba(176, 141, 87, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kw-vault-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px rgba(42, 29, 24, 0.11),
+    inset 0 1px 3px rgba(176, 141, 87, 0.14);
+}
+
+.kw-vault-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kw-vault-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(176, 141, 87, 0.15);
+  border: 1px solid rgba(176, 141, 87, 0.4);
+  color: #8c5a1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kw-vault-label {
+  font: 700 11px/1.3 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6e5843;
+  margin: 0;
+  flex: 1;
+  text-align: right;
+}
+
+.kw-vault-amount {
+  font-family: Newsreader, Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 700;
+  color: #22140a;
+  line-height: 1.1;
+  margin: 4px 0 2px;
+  letter-spacing: -0.01em;
+}
+
+.kw-vault-amount--pending {
+  color: #8c4a16;
+}
+
+.kw-vault-amount--settled {
+  color: #1e5a36;
+}
+
+.kw-vault-footnote {
+  font: italic 400 13px/1.4 Newsreader, Georgia, serif;
+  color: #6b5340;
+  margin: 0;
+  border-top: 1px dashed rgba(176, 141, 87, 0.4);
+  padding-top: 8px;
+}
+
+/* Escrow Guarantee Plaque (Refined Antique Certificate) */
+.kw-escrow-box {
+  position: relative;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin: 0 0 28px;
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255, 252, 240, 0.95), transparent 60%),
+    linear-gradient(135deg, #fbf7ec 0%, #f4e8d0 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.3);
+  outline-offset: -5px;
+  box-shadow: 0 4px 14px rgba(42, 29, 24, 0.05);
+}
+
+.kw-escrow-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kw-escrow-icon-mark {
+  color: #b08d57;
+  font-size: 16px;
+}
+
+.kw-escrow-title {
+  margin: 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2a1d18;
+}
+
+.kw-escrow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.kw-escrow-step {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(176, 141, 87, 0.38);
+}
+
+.kw-escrow-step-kicker {
+  display: block;
+  font: 700 11px/1 "DM Mono", monospace;
+  letter-spacing: 0.1em;
+  color: #8c5a1c;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.kw-escrow-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #4a3627;
+}
+
+/* Withdrawal Requisition Form */
+.kw-request-box {
+  position: relative;
+  border-radius: 10px;
+  padding: 24px;
+  margin: 0 0 32px;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.3);
+  outline-offset: -5px;
+  box-shadow: 0 4px 14px rgba(42, 29, 24, 0.06);
+}
+
+.kw-section-heading {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2a1d18;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kw-section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200, 168, 112, 0.6), transparent);
+}
+
+.kw-form-group {
+  margin-bottom: 18px;
+}
+
+.kw-form-label {
+  display: block;
+  font: 700 11.5px/1 "DM Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #553e2d;
+  margin-bottom: 8px;
+}
+
+.kw-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.kw-currency-prefix {
+  position: absolute;
+  left: 14px;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #8c5a1c;
+  pointer-events: none;
+}
+
+.kw-amount-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 36px;
+  border-radius: 8px;
+  border: 1.5px solid #c8a870;
+  background: #fffdfa;
+  color: #22140a;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 1px 3px rgba(60, 36, 12, 0.08);
+}
+
+.kw-amount-input:focus {
+  outline: none;
+  border-color: #8c5a1c;
+  box-shadow: 0 0 0 3px rgba(184, 147, 82, 0.22);
+}
+
+.kw-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kw-preset-chip {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #c8a870;
+  background: #fdf6e7;
+  color: #553e2d;
+  font: 600 12px/1 "DM Mono", monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kw-preset-chip:hover {
+  background: #f3e5c4;
+  border-color: #9c6e26;
+  color: #2a1d18;
+}
+
+/* Authentic Kalzo Obsidian Ink Action Button (No Red Circle) */
+.kw-submit-btn {
+  width: 100%;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #2a1d18;
+  border: 1.5px solid #c8a870;
+  color: #fbf5e7;
+  font: 700 12px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.16);
+  transition: all 0.2s ease;
+}
+
+.kw-submit-btn:hover:not(:disabled) {
+  background: #3d281a;
+  border-color: #dfb76c;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 29, 24, 0.24);
+}
+
+.kw-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(40%);
+}
+
+/* Requisition Ledger History Vouchers */
+.kw-voucher-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.kw-voucher {
+  position: relative;
+  border-radius: 8px;
+  padding: 16px 20px;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.28);
+  outline-offset: -4px;
+  box-shadow: 0 2px 8px rgba(42, 29, 24, 0.05);
+}
+
+.kw-voucher-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(176, 141, 87, 0.38);
+  margin-bottom: 10px;
+}
+
+.kw-voucher-date {
+  font: 600 12px/1 "DM Mono", monospace;
+  color: #6e5843;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kw-voucher-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.kw-voucher-amount {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #22140a;
+}
+
+.kw-status-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 11px/1 "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kw-status-pill--pending {
+  background: #fef6e8;
+  border: 1px solid #c89e48;
+  color: #7a4f06;
+}
+
+.kw-status-pill--paid {
+  background: #edf7ee;
+  border: 1px solid #3b8e56;
+  color: #18582c;
+}
+
+.kw-status-pill--rejected {
+  background: #fdf3f1;
+  border: 1px solid #d05a3e;
+  color: #8a2210;
+}
+
+.kw-voucher-remark {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.7);
+  border-left: 3px solid #c8a870;
+  font: italic 400 13.5px/1.4 Newsreader, Georgia, serif;
+  color: #553e2d;
+}
+
+.kw-voucher-paid-date {
+  margin: 6px 0 0;
+  font: 600 12px/1.3 "DM Mono", monospace;
+  color: #1e5a36;
+}
+
+/* Earnings History Cards (ka-earn-card upgrade) */
+.ka-earn-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.ka-earn-card {
+  position: relative;
+  border-radius: 10px;
+  padding: 20px 22px;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.3);
+  outline-offset: -5px;
+  box-shadow: 0 4px 14px rgba(42, 29, 24, 0.06);
+}
+
+.ka-earn-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.ka-earn-eyebrow {
+  margin: 0 0 4px;
+  font: 600 12px/1 "DM Mono", monospace;
+  letter-spacing: 0.06em;
+  color: #8c5a1c;
+  text-transform: uppercase;
+}
+
+.ka-earn-title {
+  margin: 0 0 4px;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2b190b;
+}
+
+.ka-earn-total {
+  margin: 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #22140a;
+}
+
+.ka-earn-credited {
+  text-align: right;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(176, 141, 87, 0.14);
+  border: 1px solid rgba(176, 141, 87, 0.35);
+}
+
+.ka-earn-credited small {
+  display: block;
+  font: 700 10.5px/1 "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6e5843;
+  margin-bottom: 4px;
+}
+
+.ka-earn-credited strong {
+  display: block;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e5a36;
+}
+
+.ka-earn-bar {
+  margin: 14px 0 16px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(176, 141, 87, 0.2);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ka-earn-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c8a870 0%, #2e8b4e 100%);
+  transition: width 0.3s ease;
+}
+
+.ka-earn-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ka-earn-pill {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(176, 141, 87, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ka-earn-pill.on {
+  background: #f1f8f2;
+  border-color: #3b8e56;
+}
+
+.ka-earn-pill span {
+  font: 700 10.5px/1 "DM Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6e5843;
+}
+
+.ka-earn-pill b {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #22140a;
+}
+
+.ka-earn-pill small {
+  font: italic 400 12px/1.3 Newsreader, Georgia, serif;
+  color: #6e5843;
+}
+
+.ka-earn-pill.on small {
+  color: #1e5a36;
+  font-weight: 600;
+}
+
+/* Payout Form Vintage Elevation */
+.kw-payout-card {
+  position: relative;
+  border-radius: 10px;
+  padding: 24px;
+  margin: 28px 0 0;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.3);
+  outline-offset: -5px;
+  box-shadow: 0 4px 14px rgba(42, 29, 24, 0.06);
+}
+
+.kw-payout-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: #edf7ee;
+  border: 1px solid #3b8e56;
+  color: #18582c;
+  font: 600 12px/1 "DM Mono", monospace;
+}
+
+/* ==========================================================================
+   Mobile Responsive Adjustments (<= 600px Viewports)
+   ========================================================================== */
+@media (max-width: 600px) {
+  .kw-header {
+    padding: 14px 16px;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kw-header-icon-box {
+    width: 40px;
+    height: 40px;
+  }
+
+  .kw-header-kicker {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .kw-header-title {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .kw-header-sub {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* 2-column compact grid for vault summary badges on mobile */
+  .kw-vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .kw-vault-card {
+    padding: 14px 12px 12px;
+    gap: 6px;
+  }
+
+  .kw-vault-icon-badge {
+    width: 28px;
+    height: 28px;
+  }
+
+  .kw-vault-icon-badge svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .kw-vault-label {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .kw-vault-amount {
+    font-size: 20px;
+    margin: 2px 0 0;
+    word-break: break-word;
+  }
+
+  .kw-vault-footnote {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  .kw-escrow-box {
+    padding: 16px 14px;
+    margin-bottom: 20px;
+  }
+
+  .kw-escrow-title {
+    font-size: 17px;
+  }
+
+  .kw-escrow-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .kw-escrow-step {
+    padding: 10px 12px;
+  }
+
+  .kw-escrow-step p {
+    font-size: 13px;
+  }
+
+  .kw-section-heading {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .kw-request-box {
+    padding: 18px 14px;
+    margin-bottom: 22px;
+  }
+
+  .kw-currency-prefix {
+    font-size: 19px;
+    left: 12px;
+  }
+
+  .kw-amount-input {
+    font-size: 19px;
+    padding: 10px 12px 10px 30px;
+  }
+
+  .kw-preset-chips {
+    gap: 6px;
+  }
+
+  .kw-preset-chip {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .kw-submit-btn {
+    min-height: 44px;
+    padding: 12px 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .kw-voucher {
+    padding: 12px 14px;
+  }
+
+  .kw-voucher-date {
+    font-size: 11px;
+  }
+
+  .kw-voucher-amount {
+    font-size: 20px;
+  }
+
+  .kw-status-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  .ka-earn-card {
+    padding: 16px 14px;
+  }
+
+  .ka-earn-top {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .ka-earn-credited {
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+  }
+
+  .ka-earn-credited small {
+    margin-bottom: 0;
+  }
+
+  .ka-earn-split {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .kw-payout-card {
+    padding: 18px 14px;
+  }
+}
