@@ -44,10 +44,31 @@ export function normalizePatronBooking(raw: any) {
       display_status_label = "review pending";
     }
   }
-  const totalPaidInr = Number(raw?.totalPaidInr ?? raw?.total_paid_inr ?? 0);
   const rawAmount = Number(raw?.amountInr ?? raw?.amount_inr ?? 0);
+  const platformFeeInr = Number(
+    raw?.platformFeeInr ?? raw?.platform_fee_inr ?? 0,
+  );
+  const chargeTotal = rawAmount + platformFeeInr;
+  const storedPaid = Number(raw?.totalPaidInr ?? raw?.total_paid_inr ?? 0);
   const refundStatus = String(raw?.refundStatus ?? raw?.refund_status ?? "none");
-  const effectiveAmount = refundStatus === "refunded" ? 0 : totalPaidInr > 0 ? totalPaidInr : rawAmount;
+  // Prefer stored total when valid; correct legacy rows that stored artist amount only.
+  let totalPaidInr =
+    storedPaid > 0
+      ? storedPaid
+      : Number(raw?.customerPaysInr ?? raw?.customer_pays_inr ?? 0) > 0
+        ? Number(raw?.customerPaysInr ?? raw?.customer_pays_inr ?? 0)
+        : chargeTotal;
+  if (
+    refundStatus === "none" &&
+    platformFeeInr > 0 &&
+    totalPaidInr === rawAmount
+  ) {
+    totalPaidInr = chargeTotal;
+  }
+  if (refundStatus === "partial_refunded" && platformFeeInr > 0 && storedPaid === rawAmount) {
+    totalPaidInr = chargeTotal;
+  }
+  const effectiveAmount = refundStatus === "refunded" ? 0 : totalPaidInr;
 
   return {
     id: String(raw?.id ?? ""),
@@ -63,6 +84,7 @@ export function normalizePatronBooking(raw: any) {
     address: String(raw?.address ?? ""),
     amount_inr: effectiveAmount,
     total_paid_inr: totalPaidInr,
+    platform_fee_inr: platformFeeInr,
     refund_status: refundStatus,
     refund_amount_inr: Number(raw?.refundAmountInr ?? raw?.refund_amount_inr ?? 0),
     workflow_stage,

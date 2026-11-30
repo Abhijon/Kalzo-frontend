@@ -69,20 +69,37 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
     note: raw.note ?? null,
     amountInr: Number(raw.amountInr ?? raw.amount_inr ?? 0),
     platformFeeInr: Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0),
-    customerPaysInr: Number(
-      raw.customerPaysInr ??
-        raw.customer_pays_inr ??
-        (Number(raw.amountInr ?? raw.amount_inr ?? 0) +
-          Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0)),
-    ),
-    totalPaidInr: Number(
-      raw.totalPaidInr ??
-        raw.total_paid_inr ??
-        raw.customerPaysInr ??
-        raw.customer_pays_inr ??
-        (Number(raw.amountInr ?? raw.amount_inr ?? 0) +
-          Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0)),
-    ),
+    customerPaysInr: (() => {
+      const amount = Number(raw.amountInr ?? raw.amount_inr ?? 0);
+      const fee = Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0);
+      const charge = amount + fee;
+      const rawPays = Number(raw.customerPaysInr ?? raw.customer_pays_inr ?? 0);
+      // Never trust a patron-charge that equals artist amount when fee exists.
+      if (fee > 0 && rawPays > 0 && rawPays === amount) return charge;
+      return rawPays > 0 ? rawPays : charge;
+    })(),
+    totalPaidInr: (() => {
+      const amount = Number(raw.amountInr ?? raw.amount_inr ?? 0);
+      const fee = Number(raw.platformFeeInr ?? raw.platform_fee_inr ?? 0);
+      const charge = amount + fee;
+      const refundStatus = String(raw.refundStatus ?? raw.refund_status ?? "none");
+      const rawPaid = Number(
+        raw.totalPaidInr ??
+          raw.total_paid_inr ??
+          raw.customerPaysInr ??
+          raw.customer_pays_inr ??
+          0,
+      );
+      if (refundStatus === "refunded") return 0;
+      if (refundStatus === "partial_refunded" && rawPaid > 0) {
+        // Still correct legacy partial rows that omitted fee.
+        if (fee > 0 && rawPaid === amount) return charge;
+        return rawPaid;
+      }
+      if (fee > 0 && rawPaid > 0 && rawPaid === amount) return charge;
+      if (rawPaid > charge) return rawPaid;
+      return charge;
+    })(),
     status: String(raw.status ?? "pending"),
     paymentStatus: String(raw.paymentStatus ?? raw.payment_status ?? "unpaid").toLowerCase(),
     reassignmentCount: Number(raw.reassignmentCount ?? raw.reassignment_count ?? 0),
@@ -247,16 +264,19 @@ export function BookingDetailView({
   const occasion = b.note?.replace(/^Occasion:\s*/i, "").trim() || "";
   const artistEarnings = Number(b.amountInr || 0);
   const fee = Number(b.platformFeeInr || 0);
+  // Fare breakdown total is always the visible rows: artist + fee.
+  const chargeTotal = artistEarnings + fee;
   const patronTotal =
     b.refundStatus === "refunded"
       ? 0
-      : Number(b.totalPaidInr || 0) > 0
+      : Number(b.totalPaidInr || 0) > chargeTotal
         ? Number(b.totalPaidInr)
-        : Number(b.customerPaysInr || artistEarnings + fee);
+        : chargeTotal;
   const amountLabel =
     audience === "patron"
       ? `₹${patronTotal.toLocaleString("en-IN")}`
       : `₹${artistEarnings.toLocaleString("en-IN")}`;
+  const fareTotalLabel = `₹${(b.refundStatus === "refunded" ? 0 : chargeTotal).toLocaleString("en-IN")}`;
   // Patrons have no profile photo — artist review header is text-only.
   const showPhoto = audience === "patron";
 
@@ -444,7 +464,7 @@ export function BookingDetailView({
               <span className="kb-detail-fare-label">
                 {paid ? "Total paid" : "You pay"}
               </span>
-              <strong className="kb-detail-fare-amount">{amountLabel}</strong>
+              <strong className="kb-detail-fare-amount">{fareTotalLabel}</strong>
             </div>
           </>
         ) : (

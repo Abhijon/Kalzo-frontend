@@ -43,4 +43,18 @@ describe("normalizePatronBooking", () => {
     expect(res.amount_inr).toBe(0);
     expect(res.display_status_label).toBe("cancelled · refunded");
   });
+
+  it("includes platform fee when totalPaidInr equals artist amount only", () => {
+    const res = normalizePatronBooking({
+      id: "bk_3",
+      paymentStatus: "paid",
+      status: "rejected",
+      amountInr: 4209,
+      platformFeeInr: 500,
+      totalPaidInr: 4209,
+      refundStatus: "none",
+    });
+    expect(res.amount_inr).toBe(4709);
+    expect(res.total_paid_inr).toBe(4709);
+  });
 });
