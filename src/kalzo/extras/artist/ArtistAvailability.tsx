@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { api, unwrapData } from "@/lib/api";
 
@@ -91,7 +91,19 @@ export function ArtistAvailability() {
         <i />
       </div>
 
-      {err && <p className="kl-error">{err}</p>}
+      {err && (
+        <div className="kl-alert-banner kl-alert-banner-error" role="alert">
+          <span>{err}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setErr("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <p className="kl-note">Loading your weekly schedule…</p>
