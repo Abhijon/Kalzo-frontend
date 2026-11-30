@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { Landmark, Clock, CheckCircle2, CalendarDays, X } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
 import { kalzoHead } from "@/lib/routeHead";
+import "@/kalzo/extras/artist/wallet.css";
 
 export const Route = createFileRoute("/artist/wallet-requests")({
   staticData: { sitemap: false },
@@ -96,70 +98,215 @@ function WalletRequests() {
 
   return (
     <>
-      <div className="ka-wallet">
-        <div>
-          <small>Available balance</small>
-          <strong>{inr(summary.availableInr)}</strong>
+      <header className="kw-header">
+        <div className="kw-header-icon-box" aria-hidden="true">
+          <Landmark size={24} />
         </div>
-        <div>
-          <small>Pending withdrawals</small>
-          <strong>{inr(summary.pendingWithdrawInr)}</strong>
+        <div className="kw-header-text">
+          <span className="kw-header-kicker">TREASURY WITHDRAWAL REQUISITIONS</span>
+          <h1 className="kw-header-title">Bank Payout Requests</h1>
+          <p className="kw-header-sub">
+            Requisition bank transfers from your unlocked wallet balance to your registered account.
+          </p>
         </div>
-        <div>
-          <small>Settled to bank</small>
-          <strong>{inr(summary.totalWithdrawnInr)}</strong>
+      </header>
+
+      {err && (
+        <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "14px 0" }}>
+          <span>{err}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setErr("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {/* Vault Summary Cards */}
+      <div className="kw-vault-grid">
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <Landmark size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Available Balance</p>
+          </div>
+          <div className="kw-vault-amount">{inr(summary.availableInr)}</div>
+          <p className="kw-vault-footnote">Ready for withdrawal requisition</p>
+        </div>
+
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <Clock size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Pending Withdrawals</p>
+          </div>
+          <div className="kw-vault-amount kw-vault-amount--pending">
+            {inr(summary.pendingWithdrawInr)}
+          </div>
+          <p className="kw-vault-footnote">Under Kalzo admin manual dispatch</p>
+        </div>
+
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <CheckCircle2 size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Settled to Bank</p>
+          </div>
+          <div className="kw-vault-amount kw-vault-amount--settled">
+            {inr(summary.totalWithdrawnInr)}
+          </div>
+          <p className="kw-vault-footnote">Dispatched to registered bank</p>
         </div>
       </div>
 
-      <p className="kl-note">
-        Request a payout from your available wallet balance. Kalzo admin pays manually and updates
-        the request status.
-      </p>
+      {busy && <p className="kl-note">Refreshing requests…</p>}
 
-      {busy && <p className="kl-note">Refreshing…</p>}
+      {/* Withdrawal Form */}
+      <div className="kw-request-box">
+        <h3 className="kw-section-heading">Request Bank Withdrawal</h3>
+        <p style={{ margin: "0 0 16px", color: "#5a4535", fontSize: "14.5px", lineHeight: "1.5" }}>
+          Withdrawals are dispatched manually via NEFT/IMPS by Kalzo administration into your verified bank account.
+        </p>
 
-      <h2>Request withdrawal</h2>
-      <div className="kl-form">
-        <label>
-          Amount (INR) *
-          <input
-            type="number"
-            min={1}
-            max={summary.availableInr || undefined}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder={`Max ${summary.availableInr}`}
-          />
-        </label>
-      </div>
-      <div className="kl-actions">
+        <div className="kw-form-group">
+          <label className="kw-form-label">Amount to withdraw (INR) *</label>
+          <div className="kw-input-wrap">
+            <span className="kw-currency-prefix">₹</span>
+            <input
+              type="number"
+              min={1}
+              max={summary.availableInr || undefined}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder={`Max ${summary.availableInr}`}
+              className="kw-amount-input"
+            />
+          </div>
+
+          {summary.availableInr > 0 && (
+            <div className="kw-preset-chips">
+              {summary.availableInr >= 500 && (
+                <button
+                  type="button"
+                  className="kw-preset-chip"
+                  onClick={() => setAmount("500")}
+                >
+                  ₹500
+                </button>
+              )}
+              {summary.availableInr >= 1000 && (
+                <button
+                  type="button"
+                  className="kw-preset-chip"
+                  onClick={() => setAmount("1000")}
+                >
+                  ₹1,000
+                </button>
+              )}
+              <button
+                type="button"
+                className="kw-preset-chip"
+                onClick={() => setAmount(String(summary.availableInr))}
+              >
+                All Available (₹{summary.availableInr.toLocaleString("en-IN")})
+              </button>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
-          className="kx-btn"
+          className="kw-submit-btn"
           disabled={summary.availableInr < 1}
           onClick={() => void submitWithdraw()}
         >
-          Submit request
+          <span>SUBMIT WITHDRAWAL REQUISITION</span>
+          <span className="kw-btn-arrow" aria-hidden="true">→</span>
         </button>
-      </div>
-      {formErr && <p className="kl-error">{formErr}</p>}
-      {formOk && <p className="kl-note">{formOk}</p>}
 
-      <h2>Your requests</h2>
+        {formErr && (
+          <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "14px 0 0" }}>
+            <span>{formErr}</span>
+            <button
+              type="button"
+              className="kl-alert-close-btn"
+              onClick={() => setFormErr("")}
+              aria-label="Dismiss error"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {formOk && (
+          <div role="status" className="kl-alert-banner kl-alert-banner-success" style={{ margin: "14px 0 0" }}>
+            <span>{formOk}</span>
+            <button
+              type="button"
+              className="kl-alert-close-btn"
+              onClick={() => setFormOk("")}
+              aria-label="Dismiss notice"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <h2 className="kw-section-heading">Requisition Ledger & Status</h2>
       {requests.length === 0 ? (
-        <p className="kl-note">No withdrawal requests yet.</p>
+        <p className="kl-note">No withdrawal requests filed yet.</p>
       ) : (
-        <ul className="ka-notes">
-          {requests.map((r) => (
-            <li key={r.id}>
-              <small>{new Date(r.createdAt).toLocaleString("en-IN")}</small>
-              <strong>
-                {inr(r.amountInr)} · {r.status.replaceAll("_", " ")}
-              </strong>
-              {r.adminRemark ? <p>Admin note: {r.adminRemark}</p> : null}
-              {r.paidAt ? <p>Paid on {new Date(r.paidAt).toLocaleString("en-IN")}</p> : null}
-            </li>
-          ))}
+        <ul className="kw-voucher-list">
+          {requests.map((r) => {
+            const isPaid = r.status.toLowerCase().includes("paid") || r.status.toLowerCase().includes("approved");
+            const isRejected = r.status.toLowerCase().includes("reject");
+            const pillClass = isPaid
+              ? "kw-status-pill--paid"
+              : isRejected
+                ? "kw-status-pill--rejected"
+                : "kw-status-pill--pending";
+            return (
+              <li key={r.id} className="kw-voucher">
+                <div className="kw-voucher-top">
+                  <span className="kw-voucher-date">
+                    <CalendarDays size={13} aria-hidden="true" />
+                    {new Date(r.createdAt).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })} IST
+                  </span>
+                  <span className="kc-correspondence-archive-id">
+                    DOCKET #{r.id.slice(0, 8).toUpperCase()}
+                  </span>
+                </div>
+                <div className="kw-voucher-main">
+                  <span className="kw-voucher-amount">{inr(r.amountInr)}</span>
+                  <span className={`kw-status-pill ${pillClass}`}>
+                    {r.status.replaceAll("_", " ")}
+                  </span>
+                </div>
+                {r.adminRemark ? (
+                  <div className="kw-voucher-remark">
+                    <strong>Admin Note:</strong> {r.adminRemark}
+                  </div>
+                ) : null}
+                {r.paidAt ? (
+                  <p className="kw-voucher-paid-date">
+                    ✓ Paid to bank on {new Date(r.paidAt).toLocaleDateString("en-IN", {
+                      dateStyle: "medium",
+                    })}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

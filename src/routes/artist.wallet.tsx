@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { Landmark, Coins, Clock, CheckCircle2, X } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
 import { PayoutForm } from "@/kalzo/extras/artist/PayoutForm";
 import { kalzoHead } from "@/lib/routeHead";
+import "@/kalzo/extras/artist/wallet.css";
 
 export const Route = createFileRoute("/artist/wallet")({
   staticData: { sitemap: false },
@@ -86,33 +88,105 @@ function Wallet() {
 
   return (
     <>
-      <div className="ka-wallet">
-        <div>
-          <small>Available balance</small>
-          <strong>{inr(summary.availableInr)}</strong>
+      <header className="kw-header">
+        <div className="kw-header-icon-box" aria-hidden="true">
+          <Landmark size={24} />
         </div>
-        <div>
-          <small>Total earned</small>
-          <strong>{inr(summary.totalEarnedInr)}</strong>
+        <div className="kw-header-text">
+          <span className="kw-header-kicker">ARTIST TREASURY & SETTLEMENT</span>
+          <h1 className="kw-header-title">My Performance Earnings</h1>
+          <p className="kw-header-sub">
+            Real-time balance, booking escrow release milestones, and direct bank settlement.
+          </p>
         </div>
-        <div>
-          <small>Pending withdrawals</small>
-          <strong>{inr(summary.pendingWithdrawInr)}</strong>
+      </header>
+
+      {err && (
+        <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "14px 0" }}>
+          <span>{err}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setErr("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
         </div>
-        <div>
-          <small>Settled to bank</small>
-          <strong>{inr(summary.totalWithdrawnInr)}</strong>
+      )}
+
+      {/* Vault Summary Cards */}
+      <div className="kw-vault-grid">
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <Landmark size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Available Balance</p>
+          </div>
+          <div className="kw-vault-amount">{inr(summary.availableInr)}</div>
+          <p className="kw-vault-footnote">Ready for withdrawal requisition</p>
+        </div>
+
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <Coins size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Total Earned</p>
+          </div>
+          <div className="kw-vault-amount">{inr(summary.totalEarnedInr)}</div>
+          <p className="kw-vault-footnote">All completed & accepted bookings</p>
+        </div>
+
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <Clock size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Pending Payouts</p>
+          </div>
+          <div className="kw-vault-amount kw-vault-amount--pending">
+            {inr(summary.pendingWithdrawInr)}
+          </div>
+          <p className="kw-vault-footnote">Under Kalzo admin manual dispatch</p>
+        </div>
+
+        <div className="kw-vault-card">
+          <div className="kw-vault-card-head">
+            <div className="kw-vault-icon-badge">
+              <CheckCircle2 size={18} aria-hidden="true" />
+            </div>
+            <p className="kw-vault-label">Settled to Bank</p>
+          </div>
+          <div className="kw-vault-amount kw-vault-amount--settled">
+            {inr(summary.totalWithdrawnInr)}
+          </div>
+          <p className="kw-vault-footnote">Dispatched to registered bank</p>
         </div>
       </div>
 
-      <p className="kl-note">
-        You earn the full booking amount. 25% credits when you accept; the remaining 75% after
-        closing OTP. Withdraw from Wallet requests.
-      </p>
+      {/* Escrow Guarantee Plaque */}
+      <div className="kw-escrow-box">
+        <div className="kw-escrow-head">
+          <span className="kw-escrow-icon-mark" aria-hidden="true">❦</span>
+          <h3 className="kw-escrow-title">Kalzo Safe-Keeping & Earnings Escrow</h3>
+        </div>
+        <div className="kw-escrow-grid">
+          <div className="kw-escrow-step">
+            <span className="kw-escrow-step-kicker">STAGE 1 · 25% ADVANCE</span>
+            <p>Credits to your available wallet immediately upon accepting a booking invitation.</p>
+          </div>
+          <div className="kw-escrow-step">
+            <span className="kw-escrow-step-kicker">STAGE 2 · 75% SHOW BALANCE</span>
+            <p>Credits to your wallet immediately upon entering the patron&apos;s closing OTP.</p>
+          </div>
+        </div>
+      </div>
 
-      {busy && <p className="kl-note">Refreshing…</p>}
+      {busy && <p className="kl-note">Refreshing ledger…</p>}
 
-      <h2>Wallet history</h2>
+      <h2 className="kw-section-heading">Wallet History & Bookings</h2>
       {earnings.length === 0 ? (
         <p className="kl-note">
           No earnings yet. Your 25% advance appears here when you accept a paid booking.
@@ -165,7 +239,7 @@ function Wallet() {
         </ul>
       )}
 
-      <h2>Bank account</h2>
+      <h2 className="kw-section-heading" style={{ marginTop: 32 }}>Bank Settlement Coordinates</h2>
       <PayoutForm />
     </>
   );

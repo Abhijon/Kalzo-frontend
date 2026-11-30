@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 import api, { artistFrom } from "@/lib/api";
 import { LocationSelect, stateForCity } from "@/kalzo/extras/artist/LocationFields";
 import { CityPricing } from "@/kalzo/extras/artist/CityPricing";
@@ -146,7 +146,19 @@ function Location() {
           Update city & charges
         </Button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <div role="status" className="kl-alert-banner kl-alert-banner-success" style={{ margin: "12px 0" }}>
+          <span>{message}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setMessage("")}
+            aria-label="Dismiss message"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
