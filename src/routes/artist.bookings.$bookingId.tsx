@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { X } from "lucide-react";
 import { BookingDetailView, useBookingById } from "@/kalzo/extras/BookingDetailView";
 import { ArtistBookingStage } from "@/kalzo/extras/artist/ArtistBookingStage";
 import { ACCEPT_MESSAGE, REJECT_WARNING } from "@/kalzo/extras/artist/rules";
@@ -43,9 +44,17 @@ function ArtistBookingReview() {
         </Link>
       </nav>
       {err && (
-        <p role="alert" className="kl-error">
-          {err}
-        </p>
+        <div role="alert" className="kl-alert-banner kl-alert-banner-error" style={{ margin: "12px 0" }}>
+          <span>{err}</span>
+          <button
+            type="button"
+            className="kl-alert-close-btn"
+            onClick={() => setErr("")}
+            aria-label="Dismiss error"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
       )}
       <BookingDetailView
         booking={b}

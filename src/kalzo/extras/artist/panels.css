@@ -818,7 +818,7 @@
 .ka-quiet-state { padding:70px 20px;text-align:center;display:grid;justify-items:center;gap:12px; }.ka-quiet-state>svg { color:var(--desk-brass);animation:ka-lamp-sway 5s ease-in-out infinite; }.ka-quiet-state h3 { font-size:28px; }
 .kl-account .ka-notification-list li { position:relative;background:transparent;border:0;border-bottom:1px solid var(--artist-border);padding:24px 24px 24px 70px; }.ka-notification-list li>svg { position:absolute;left:15px;top:32px;color:var(--desk-brass); }
 .ka-communication-tabs { display:flex;gap:15px;padding:10px 0 25px; }.ka-communication-tabs button { min-width:150px; }
-.kl-account .ka-open-salon { background:none;border:0;box-shadow:none;min-height:360px;padding:30px 10%;margin:0; }.ka-open-salon .kc-scene { max-width:440px;height:200px; }.kl-account .kc-correspondence { background:transparent;border:0;border-bottom:1px solid var(--artist-border);border-radius:0;box-shadow:none;padding:25px 0; }
+.kl-account .ka-open-salon { background:none;border:0;box-shadow:none;min-height:360px;padding:30px 10%;margin:0; }.ka-open-salon .kc-scene { max-width:440px;height:200px; }
 .k-profile-entry.knav { display:inline-flex;align-items:center;justify-content:center;gap:6px;height:auto;min-height:39px;line-height:1.2;white-space:nowrap;vertical-align:middle;letter-spacing:0; }
 @keyframes ka-lamp-sway { 0%,100% { transform:rotate(-3deg); }50% { transform:rotate(3deg); } }
 @keyframes ka-flame-glimmer { 50% { opacity:.6; } }
