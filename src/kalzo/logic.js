@@ -1,7 +1,7 @@
 // Ported view logic from the Kalzo design.
 import { DCLogic } from "./dc";
 import { assignArtistPhotos } from "./artist-photos";
-import { serviceFee, bookingMoney } from "./extras/fees";
+import { bookingMoney } from "./extras/fees";
 import { artistCityPrice } from "../lib/bookingPrice";
 import { loadVerifiedArtistsList } from "../lib/artists.functions";
 
@@ -2150,8 +2150,8 @@ export class KalzoLogic extends DCLogic {
         place: a.city + ", " + a.state,
         icon: IC[a.icon],
         il: ILL[a.cat],
-        netText: rupees(a.rate - serviceFee(a.rate)),
-        payText: rupees(a.rate + serviceFee(a.rate)),
+        netText: rupees(bookingMoney(pc.rate || a.rate).net),
+        payText: rupees(bookingMoney(pc.rate || a.rate).patronPays),
         ink: medInk(a.cat),
         med: medStyle(a.cat, 54),
         stars: starStr(a.rating),
@@ -3986,6 +3986,12 @@ export class KalzoLogic extends DCLogic {
         travel: bpc.travel,
         subtotal: subtotal,
         qtyText: qtyText,
+        // Same money as invitation seal / POST booking (fee on subtotal, not hourly rate).
+        fee: fee,
+        patronPays: totalAmt,
+        advance: adv,
+        balance: money.balance,
+        artistReceives: net,
       },
       otpIn: s.otpIn,
       otpErr: s.otpErr,
