@@ -905,6 +905,25 @@ export const api = {
       }),
   },
 
+  support: {
+    /** POST /support/tickets */
+    createTicket: (body: {
+      category: string;
+      subject: string;
+      body: string;
+      bookingId?: string | null;
+    }) => req(`${API_V1}/support/tickets`, { method: "POST", body }),
+    /** GET /support/tickets */
+    listTickets: (params?: {
+      page?: number;
+      limit?: number;
+      status?: "pending" | "resolved";
+    }) => req(`${API_V1}/support/tickets`, { params }),
+    /** GET /support/tickets/:id */
+    getTicket: (id: string) =>
+      req(`${API_V1}/support/tickets/${encodeURIComponent(id)}`),
+  },
+
   admin: {
     getStats:     ()                            => req(`${API_V1}/admin/stats`),
     listBookings: (params?: Record<string, any>) => req(`${API_V1}/admin/bookings`,     { params }),
@@ -936,6 +955,24 @@ export const api = {
       body: { status: "approved" | "rejected" | "paid"; adminRemark?: string },
     ) =>
       req(`${API_V1}/admin/wallet/withdrawals/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body,
+      }),
+    /** GET /admin/support/tickets */
+    listSupportTickets: (params?: {
+      page?: number;
+      limit?: number;
+      status?: "pending" | "resolved";
+    }) => req(`${API_V1}/admin/support/tickets`, { params }),
+    /** GET /admin/support/tickets/:id */
+    getSupportTicket: (id: string) =>
+      req(`${API_V1}/admin/support/tickets/${encodeURIComponent(id)}`),
+    /** PATCH /admin/support/tickets/:id/status — reason required when reopening */
+    updateSupportTicketStatus: (
+      id: string,
+      body: { status: "pending" | "resolved"; reason?: string },
+    ) =>
+      req(`${API_V1}/admin/support/tickets/${encodeURIComponent(id)}/status`, {
         method: "PATCH",
         body,
       }),
