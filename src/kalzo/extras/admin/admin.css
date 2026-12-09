@@ -379,6 +379,36 @@
   color: inherit;
   font-size: 12px;
 }
+.kd-reopen-field {
+  position: relative;
+  min-width: 200px;
+  max-width: 380px;
+  flex: 1;
+  min-width: 0;
+}
+.kd-reopen-field textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 72px;
+  max-height: 160px;
+  border: 1px solid var(--artist-border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  resize: vertical;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-sizing: border-box;
+}
 .kd-controls {
   display: flex;
   gap: 12px;
@@ -518,6 +548,7 @@
 }
 .kd-dialog .kd-tools {
   margin: 16px 0;
+  align-items: flex-start;
 }
 .kd-message {
   padding: 16px 0;
@@ -558,6 +589,49 @@
   padding: 16px;
   color: var(--artist-rust);
   margin-bottom: 20px;
+}
+.kd-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--artist-ink);
+  font:
+    600 17px "DM Sans",
+    sans-serif;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(42, 29, 24, 0.12);
+  animation: kd-toast-in 0.28s ease-out;
+  max-width: min(520px, calc(100vw - 28px));
+}
+.kd-toast-ok {
+  border: 1.5px solid #2f7d4f;
+}
+.kd-toast-err {
+  border: 1.5px solid #b42318;
+}
+@keyframes kd-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes kd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.kd-spin {
+  animation: kd-spin 0.8s linear infinite;
 }
 .kd-loading {
   padding: 60px;

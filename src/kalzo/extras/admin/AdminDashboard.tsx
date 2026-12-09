@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -77,7 +78,7 @@ const human = (s: string) => s.replaceAll("_", " ");
 function Status({ value }: { value: string }) {
   return (
     <span
-      className={`kd-status ${["approved", "verified", "paid", "completed"].includes(value) ? "good" : ["failed", "rejected", "declined"].includes(value) ? "bad" : "wait"}`}
+      className={`kd-status ${["approved", "verified", "paid", "completed", "resolved"].includes(value) ? "good" : ["failed", "rejected", "declined"].includes(value) ? "bad" : "wait"}`}
     >
       {human(value)}
     </span>
@@ -122,6 +123,23 @@ export function AdminDashboard() {
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  /** Per-action busy key, e.g. verify:id · withdraw:id:paid · desk:resolve */
+  const [actionKey, setActionKey] = useState<string | null>(null);
+  type Toast = { kind: "ok" | "err"; message: string };
+  const [toast, setToast] = useState<Toast | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notify = useCallback((kind: "ok" | "err", message: string) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({ kind, message });
+    toastTimer.current = setTimeout(() => setToast(null), kind === "ok" ? 2800 : 5000);
+  }, []);
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    [],
+  );
+  const acting = (...keys: string[]) => actionKey != null && keys.includes(actionKey);
   const [tab, setTab] = useState<Tab>("Overview"),
     [collapsed, setCollapsed] = useState(false),
     [search, setSearch] = useState(""),
@@ -176,6 +194,44 @@ export function AdminDashboard() {
       } | null;
     }>
   >([]);
+  type DeskTicket = {
+    id: string;
+    number: string;
+    category: string;
+    subject: string;
+    body: string;
+    status: "pending" | "resolved";
+    createdAt: string;
+    updatedAt: string;
+    user?: { id: string; email: string } | null;
+    activity?: Array<{
+      id: string;
+      label: string;
+      reason: string | null;
+      fromStatus: string | null;
+      toStatus: string;
+      createdAt: string;
+    }>;
+  };
+  const [deskTickets, setDeskTickets] = useState<DeskTicket[]>([]);
+  const [deskTicket, setDeskTicket] = useState<DeskTicket | null>(null);
+  const [deskBusy, setDeskBusy] = useState(false);
+  const [reopenReason, setReopenReason] = useState("");
+  const [deskError, setDeskError] = useState("");
+  const loadDeskTickets = useCallback(async (statusFilter?: string) => {
+    const res = await api.admin.listSupportTickets({
+      page: 1,
+      limit: 100,
+      status:
+        statusFilter === "pending" || statusFilter === "resolved"
+          ? statusFilter
+          : undefined,
+    });
+    if (!res.error) {
+      const d = unwrapAdmin(res.data);
+      setDeskTickets(Array.isArray(d?.tickets) ? d.tickets : []);
+    }
+  }, []);
   const loadWallet = useCallback(async (statusFilter?: string) => {
     const [statsRes, earnRes, reqRes] = await Promise.all([
       api.admin.walletStats(),
@@ -205,6 +261,7 @@ export function AdminDashboard() {
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
+    let ok = true;
     try {
       const base = await read();
       const artistsRes = await api.admin.listArtists({ page: 1, limit: 100 });
@@ -212,16 +269,20 @@ export function AdminDashboard() {
         // Keep dashboard shell data; surface artist-list failure separately.
         setError(artistsRes.error.message);
         setData(base);
+        ok = false;
       } else {
         setData({ ...base, artists: artistListFrom(artistsRes.data) as Data["artists"] });
       }
       await loadWallet();
+      await loadDeskTickets();
     } catch (e) {
+      ok = false;
       setError(e instanceof Error ? e.message : "Unable to load the dashboard.");
     } finally {
       setBusy(false);
     }
-  }, [read, loadWallet]);
+    return ok;
+  }, [read, loadWallet, loadDeskTickets]);
   useEffect(() => {
     api.auth.getUser().then(({ data }) => {
       const user = data?.user;
@@ -313,21 +374,78 @@ export function AdminDashboard() {
     setTab(t);
     setSearch("");
     setFilter("all");
+    if (t === "Support") void loadDeskTickets();
   };
   const match = (...s: (string | null)[]) =>
     s.join(" ").toLowerCase().includes(search.toLowerCase());
+  async function openDeskTicket(id: string) {
+    setDeskError("");
+    setReopenReason("");
+    setActionKey(`desk:open:${id}`);
+    const res = await api.admin.getSupportTicket(id);
+    setActionKey(null);
+    if (res.error) {
+      const msg = res.error.message || "Could not open note.";
+      setDeskError(msg);
+      notify("err", msg);
+      return;
+    }
+    const d = unwrapAdmin(res.data);
+    if (d?.ticket) setDeskTicket(d.ticket as DeskTicket);
+  }
+  async function updateDeskStatus(status: "pending" | "resolved") {
+    if (!deskTicket) return;
+    const key = status === "resolved" ? "desk:resolve" : "desk:reopen";
+    setDeskBusy(true);
+    setActionKey(key);
+    setDeskError("");
+    const reason =
+      status === "pending" ? reopenReason.trim() : reopenReason.trim() || undefined;
+    if (status === "pending" && deskTicket.status === "resolved" && !reason) {
+      const msg = "A reason is required to reopen a closed note.";
+      setDeskError(msg);
+      notify("err", msg);
+      setDeskBusy(false);
+      setActionKey(null);
+      return;
+    }
+    const res = await api.admin.updateSupportTicketStatus(deskTicket.id, {
+      status,
+      reason,
+    });
+    setDeskBusy(false);
+    setActionKey(null);
+    if (res.error) {
+      const msg = res.error.message || "Could not update status.";
+      setDeskError(msg);
+      notify("err", msg);
+      return;
+    }
+    const number = deskTicket.number || "Note";
+    setDeskTicket(null);
+    setReopenReason("");
+    setDeskError("");
+    await loadDeskTickets(filter === "all" ? undefined : filter);
+    notify(
+      "ok",
+      status === "resolved"
+        ? `${number} stamped closed.`
+        : `${number} reopened to pending.`,
+    );
+  }
   async function updateWithdraw(
     id: string,
     status: "approved" | "rejected" | "paid",
   ) {
-    setBusy(true);
+    const key = `withdraw:${id}:${status}`;
+    setActionKey(key);
     setError("");
     try {
       let remark: string | undefined;
       if (status === "rejected") {
         remark = window.prompt("Rejection reason (required):")?.trim() ?? "";
         if (!remark) {
-          setError("A rejection reason is required.");
+          notify("err", "A rejection reason is required.");
           return;
         }
       }
@@ -337,34 +455,54 @@ export function AdminDashboard() {
       });
       if (res.error) throw new Error(res.error.message);
       await loadWallet(filter);
+      notify(
+        "ok",
+        status === "approved"
+          ? "Withdrawal approved."
+          : status === "rejected"
+            ? "Withdrawal rejected."
+            : "Marked as paid.",
+      );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update withdrawal.");
+      const msg = e instanceof Error ? e.message : "Could not update withdrawal.";
+      setError(msg);
+      notify("err", msg);
     } finally {
-      setBusy(false);
+      setActionKey(null);
     }
   }
 
   async function decision(a: Artist, action: "verified" | "rejected") {
-    setBusy(true);
+    const key = `${action}:${a.id}`;
+    setActionKey(key);
     setError("");
+    const firstName =
+      String(a.legal_name || "Artist")
+        .trim()
+        .split(/\s+/)[0] || "Artist";
     try {
       if (action === "verified") {
         const res = await api.admin.verifyArtist(a.id);
         if (res.error) throw new Error(res.error.message);
+        notify("ok", `${firstName} verified successfully.`);
       } else {
         const reason = window.prompt("Rejection comment (required):")?.trim() ?? "";
         if (!reason) {
-          setError("A rejection comment is required.");
+          notify("err", "A rejection comment is required.");
           return;
         }
         const res = await api.admin.rejectArtist(a.id, reason);
         if (res.error) throw new Error(res.error.message);
+        notify("ok", `${firstName}'s profile rejected.`);
       }
+      setArtistId(null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Review failed.");
+      const msg = e instanceof Error ? e.message : "Review failed.";
+      setError(msg);
+      notify("err", msg);
     } finally {
-      setBusy(false);
+      setActionKey(null);
     }
   }
   if (signed === false)
@@ -404,7 +542,12 @@ export function AdminDashboard() {
     );
   const queue = data ? awaitingVerification(data.artists) : [];
   const inquiries = data?.threads.filter((t) => t.category === "Booking inquiry") ?? [];
-  const open = data?.threads.filter((t) => t.status === "open") ?? [];
+  const pendingDesk = deskTickets.filter((t) => t.status === "pending");
+  const selectedDeskTickets = deskTickets.filter(
+    (t) =>
+      match(t.subject, t.category, t.number, t.user?.email ?? "") &&
+      (filter === "all" || t.status === filter),
+  );
   const selectedArtists =
     (tab === "Verification"
       ? data?.artists.filter((a) => a.verification_status !== "verified")
@@ -428,7 +571,7 @@ export function AdminDashboard() {
         match(b.artist_name, b.address, b.event_date, b.id) &&
         (filter === "all" || (filter === "refund_review" ? needsRefundReview(b) : b.status === filter || b.workflow_stage === filter)),
     ) ?? [];
-  const selectedThreads = (tab === "Inquiries" ? inquiries : (data?.threads ?? [])).filter(
+  const selectedThreads = inquiries.filter(
     (t) =>
       match(t.title, t.category, data?.patrons.find((p) => p.id === t.owner_id)?.full_name ?? "") &&
       (filter === "all" || t.status === filter),
@@ -441,10 +584,10 @@ export function AdminDashboard() {
           at: a.created_at,
           tab: "Artists" as Tab,
         })),
-        ...data.threads.map((t) => ({
+        ...deskTickets.slice(0, 5).map((t) => ({
           id: t.id,
-          title: t.title,
-          at: t.created_at,
+          title: `${t.number} · ${t.subject}`,
+          at: t.createdAt,
           tab: "Support" as Tab,
         })),
         ...data.bookings.map((b) => ({
@@ -459,6 +602,18 @@ export function AdminDashboard() {
     : [];
   return (
     <main className={`kd ${collapsed ? "kd-collapsed" : ""}`}>
+      {toast && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className={"kd-toast" + (toast.kind === "err" ? " kd-toast-err" : " kd-toast-ok")}
+              role="status"
+              aria-live="polite"
+            >
+              <span>{toast.message}</span>
+            </div>,
+            document.body,
+          )
+        : null}
       <img className="kd-paper" src={paper.url} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
       <aside className="kd-side">
         <Link to="/" className="kd-brand">
@@ -477,7 +632,7 @@ export function AdminDashboard() {
               <n.icon size={17} />
               <span>{n.name}</span>
               {n.name === "Verification" && queue.length > 0 && <b>{queue.length}</b>}
-              {n.name === "Support" && open.length > 0 && <b>{open.length}</b>}
+              {n.name === "Support" && pendingDesk.length > 0 && <b>{pendingDesk.length}</b>}
             </Button>
           ))}
         </nav>
@@ -561,9 +716,13 @@ export function AdminDashboard() {
                 title="Refresh dashboard"
                 aria-label="Refresh dashboard"
                 disabled={busy}
-                onClick={() => void load()}
+                onClick={() =>
+                  void load().then((ok) =>
+                    notify(ok ? "ok" : "err", ok ? "Dashboard refreshed." : "Could not refresh."),
+                  )
+                }
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={16} className={busy ? "kd-spin" : undefined} />
               </Button>
             </div>
           </div>
@@ -602,9 +761,9 @@ export function AdminDashboard() {
                         to: "Patrons" as Tab,
                       },
                       {
-                        label: "Open support issues",
-                        value: open.length,
-                        note: `${inquiries.length} booking inquiries`,
+                        label: "Open desk notes",
+                        value: pendingDesk.length,
+                        note: `${deskTickets.length} total notes`,
                         icon: Headset,
                         to: "Support" as Tab,
                       },
@@ -804,10 +963,15 @@ export function AdminDashboard() {
                                 "declined",
                                 "refund_review",
                               ]
-                            : ["open", "closed"]
+                            : tab === "Support"
+                              ? ["pending", "resolved"]
+                              : ["open", "closed"]
                         ).map((v) => ({ value: v, label: human(v) })),
                       ]}
-                      onChange={(e) => setFilter(e.target.value)}
+                      onChange={(e) => {
+                        setFilter(e.target.value);
+                        if (tab === "Support") void loadDeskTickets(e.target.value);
+                      }}
                     />
                   )}
                 </div>
@@ -925,7 +1089,61 @@ export function AdminDashboard() {
                     text="Real bookings and their progress will appear here."
                   />
                 ))}
-              {(tab === "Support" || tab === "Inquiries") &&
+              {tab === "Support" &&
+                (selectedDeskTickets.length ? (
+                  <div className="kd-table-wrap">
+                    <table className="kd-table">
+                      <thead>
+                        <tr>
+                          <th>Note</th>
+                          <th>Account</th>
+                          <th>Status</th>
+                          <th>Received</th>
+                          <th>Desk</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedDeskTickets.map((t) => (
+                          <tr key={t.id}>
+                            <td>
+                              <strong>
+                                {t.number} · {t.subject}
+                              </strong>
+                              <small>{t.category}</small>
+                            </td>
+                            <td>{t.user?.email || "Registered account"}</td>
+                            <td>
+                              <Status value={t.status} />
+                            </td>
+                            <td>{date(t.createdAt)}</td>
+                            <td>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={acting(`desk:open:${t.id}`)}
+                                onClick={() => void openDeskTicket(t.id)}
+                              >
+                                {acting(`desk:open:${t.id}`) ? (
+                                  "Opening…"
+                                ) : (
+                                  <>
+                                    Open <ArrowUpRight size={14} />
+                                  </>
+                                )}
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <Empty
+                    title="No desk notes"
+                    text="Support tickets from Leave a note appear here."
+                  />
+                ))}
+              {tab === "Inquiries" &&
                 (selectedThreads.length ? (
                   <div className="kd-table-wrap">
                     <table className="kd-table">
@@ -967,11 +1185,7 @@ export function AdminDashboard() {
                 ) : (
                   <Empty
                     title="No matching issues"
-                    text={
-                      tab === "Inquiries"
-                        ? "Saved booking inquiries appear here."
-                        : "Saved support requests appear here."
-                    }
+                    text="Saved booking inquiries appear here."
                   />
                 ))}
               {tab === "Visits" && (
@@ -1192,32 +1406,48 @@ export function AdminDashboard() {
                                         <Button
                                           size="sm"
                                           variant="outline"
-                                          disabled={busy}
+                                          disabled={acting(
+                                            `withdraw:${r.id}:approved`,
+                                            `withdraw:${r.id}:rejected`,
+                                            `withdraw:${r.id}:paid`,
+                                          )}
                                           onClick={() =>
                                             void updateWithdraw(r.id, "approved")
                                           }
                                         >
-                                          Approve
+                                          {acting(`withdraw:${r.id}:approved`)
+                                            ? "Saving…"
+                                            : "Approve"}
                                         </Button>
                                         <Button
                                           size="sm"
                                           variant="outline"
-                                          disabled={busy}
+                                          disabled={acting(
+                                            `withdraw:${r.id}:approved`,
+                                            `withdraw:${r.id}:rejected`,
+                                            `withdraw:${r.id}:paid`,
+                                          )}
                                           onClick={() =>
                                             void updateWithdraw(r.id, "rejected")
                                           }
                                         >
-                                          Reject
+                                          {acting(`withdraw:${r.id}:rejected`)
+                                            ? "Saving…"
+                                            : "Reject"}
                                         </Button>
                                       </>
                                     )}
                                     {(r.status === "pending" || r.status === "approved") && (
                                       <Button
                                         size="sm"
-                                        disabled={busy}
+                                        disabled={acting(
+                                          `withdraw:${r.id}:approved`,
+                                          `withdraw:${r.id}:rejected`,
+                                          `withdraw:${r.id}:paid`,
+                                        )}
                                         onClick={() => void updateWithdraw(r.id, "paid")}
                                       >
-                                        Mark paid
+                                        {acting(`withdraw:${r.id}:paid`) ? "Saving…" : "Mark paid"}
                                       </Button>
                                     )}
                                   </div>
@@ -1358,7 +1588,7 @@ export function AdminDashboard() {
               <div className="kd-tools">
                 <Button
                   disabled={
-                    busy ||
+                    acting(`verified:${artist.id}`, `rejected:${artist.id}`) ||
                     artist.verification_status === "verified" ||
                     !canPublishArtist({
                       ...artist,
@@ -1369,15 +1599,99 @@ export function AdminDashboard() {
                   onClick={() => void decision(artist, "verified")}
                 >
                   <ShieldCheck size={16} />
-                  Verify artist
+                  {acting(`verified:${artist.id}`) ? "Verifying…" : "Verify artist"}
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={busy || artist.verification_status === "rejected"}
+                  disabled={
+                    acting(`verified:${artist.id}`, `rejected:${artist.id}`) ||
+                    artist.verification_status === "rejected"
+                  }
                   onClick={() => void decision(artist, "rejected")}
                 >
-                  Reject profile
+                  {acting(`rejected:${artist.id}`) ? "Rejecting…" : "Reject profile"}
                 </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={!!deskTicket}
+        onOpenChange={(o) => {
+          if (!o) {
+            setDeskTicket(null);
+            setDeskError("");
+            setReopenReason("");
+          }
+        }}
+      >
+        <DialogContent className="kd-dialog">
+          <DialogTitle>
+            {deskTicket ? `${deskTicket.number} · ${deskTicket.subject}` : "Desk note"}
+          </DialogTitle>
+          <DialogDescription>
+            {deskTicket
+              ? `${deskTicket.category} · ${deskTicket.user?.email ?? "account"} · ${date(deskTicket.createdAt)}`
+              : "Kalzo Desk ticket"}
+          </DialogDescription>
+          {deskError && (
+            <p role="alert" className="kd-error">
+              {deskError}
+            </p>
+          )}
+          {deskTicket && (
+            <>
+              <p>
+                <Status value={deskTicket.status} />
+              </p>
+              <article className="kd-message">
+                <small>Original note</small>
+                {deskTicket.body}
+              </article>
+              <h3>Desk trail</h3>
+              {(deskTicket.activity ?? []).length ? (
+                deskTicket.activity!.map((a) => (
+                  <article className="kd-message" key={a.id}>
+                    <small>
+                      {a.label} · {date(a.createdAt)}
+                    </small>
+                    {a.reason ? <p>“{a.reason}”</p> : null}
+                  </article>
+                ))
+              ) : (
+                <Empty title="No trail yet" text="Status stamps will appear here." />
+              )}
+              <div className="kd-tools">
+                {deskTicket.status === "pending" ? (
+                  <Button
+                    disabled={deskBusy || acting("desk:resolve", "desk:reopen")}
+                    onClick={() => void updateDeskStatus("resolved")}
+                  >
+                    <CircleCheck size={16} />
+                    {acting("desk:resolve") ? "Stamping…" : "Stamp closed"}
+                  </Button>
+                ) : (
+                  <>
+                    <label className="kd-reopen-field" style={{ flex: 1 }}>
+                      <span className="sr-only">Reopen reason</span>
+                      <textarea
+                        aria-label="Reopen reason"
+                        placeholder="Reason to reopen (required)"
+                        value={reopenReason}
+                        rows={3}
+                        onChange={(e) => setReopenReason(e.target.value)}
+                      />
+                    </label>
+                    <Button
+                      variant="outline"
+                      disabled={deskBusy || acting("desk:resolve", "desk:reopen")}
+                      onClick={() => void updateDeskStatus("pending")}
+                    >
+                      {acting("desk:reopen") ? "Reopening…" : "Reopen to pending"}
+                    </Button>
+                  </>
+                )}
               </div>
             </>
           )}
