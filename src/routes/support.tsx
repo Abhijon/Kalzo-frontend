@@ -80,6 +80,13 @@ function formatWhen(iso: string) {
   }
 }
 
+function statusWhen(ticket: Pick<DeskTicket, "status" | "createdAt" | "updatedAt">) {
+  if (ticket.status === "resolved") {
+    return `solved ${formatWhen(ticket.updatedAt || ticket.createdAt)}`;
+  }
+  return `opened ${formatWhen(ticket.createdAt)}`;
+}
+
 function asTicket(raw: unknown): DeskTicket | null {
   if (!raw || typeof raw !== "object") return null;
   const t = raw as Record<string, unknown>;
@@ -110,6 +117,9 @@ function asTicket(raw: unknown): DeskTicket | null {
 
 export const Route = createFileRoute("/support")({
   staticData: { sitemap: false },
+  validateSearch: (s: Record<string, unknown>): { ticket?: string } => ({
+    ticket: typeof s.ticket === "string" && s.ticket.trim() ? s.ticket.trim() : undefined,
+  }),
   head: () =>
     kalzoHead(
       "Kalzo Desk",
@@ -124,6 +134,7 @@ export const Route = createFileRoute("/support")({
 });
 
 function Desk() {
+  const { ticket: ticketFromPush } = Route.useSearch();
   const [tab, setTab] = useState<Tab>("raise");
   const [tickets, setTickets] = useState<DeskTicket[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -163,6 +174,13 @@ function Desk() {
   useEffect(() => {
     void loadTickets();
   }, [loadTickets]);
+
+  // Deep link from FCM: /support?ticket=<id> → open that note (soft nav, no full reload)
+  useEffect(() => {
+    if (!ticketFromPush) return;
+    setTab("notes");
+    setSelectedId(ticketFromPush);
+  }, [ticketFromPush]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -402,7 +420,7 @@ function Desk() {
                   <span className="ks-overline">NOTE {selected.number}</span>
                   <h2>{selected.subject}</h2>
                   <p>
-                    {selected.category} · left {formatWhen(selected.createdAt)}
+                    {selected.category} · {statusWhen(selected)}
                   </p>
                 </div>
                 <span
@@ -476,7 +494,7 @@ function Desk() {
                         <span className="kd-num">{t.number}</span>
                         <strong>{t.subject}</strong>
                         <small>
-                          {t.category} · {formatWhen(t.updatedAt)}
+                          {t.category} · {statusWhen(t)}
                         </small>
                       </div>
                       <span
