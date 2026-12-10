@@ -8,27 +8,32 @@ export function pathFromPushData(
   const conversationId = String(
     data.conversationId || data.conversation_id || "",
   ).trim();
+  const ticketId = String(data.ticketId || data.ticket_id || "").trim();
   const audience = String(data.audience || "").trim().toLowerCase();
   const explicit = String(data.url || data.link || data.path || "").trim();
 
-  // Prefer relative app paths from payload
+  // Prefer relative app paths from payload (keep ?query for support deep links)
   if (explicit.startsWith("/")) return explicit;
-  // Absolute FCM / browser links → pathname when it's a Kalzo route
+  // Absolute FCM / browser links → pathname (+ search) when it's a Kalzo route
   if (explicit.startsWith("http")) {
     try {
-      const pathname = new URL(explicit).pathname;
+      const u = new URL(explicit);
+      const route = u.pathname + u.search;
       if (
-        pathname.startsWith("/bookings") ||
-        pathname.startsWith("/artist") ||
-        pathname.startsWith("/account") ||
-        pathname.startsWith("/conversations")
+        u.pathname.startsWith("/bookings") ||
+        u.pathname.startsWith("/artist") ||
+        u.pathname.startsWith("/account") ||
+        u.pathname.startsWith("/conversations") ||
+        u.pathname.startsWith("/support")
       ) {
-        return pathname;
+        return route;
       }
     } catch {
       /* fall through */
     }
   }
+
+  if (ticketId) return `/support?ticket=${encodeURIComponent(ticketId)}`;
 
   if (conversationId) return `/conversations/${conversationId}`;
 

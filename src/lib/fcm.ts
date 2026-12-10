@@ -51,11 +51,13 @@ async function showForegroundNotification(
 ) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
 
-  const tag = data.bookingId
-    ? `kalzo-booking-${data.bookingId}`
-    : data.conversationId
-      ? `kalzo-chat-${data.conversationId}`
-      : "kalzo-push";
+  const tag = data.ticketId
+    ? `kalzo-support-${data.ticketId}`
+    : data.bookingId
+      ? `kalzo-booking-${data.bookingId}`
+      : data.conversationId
+        ? `kalzo-chat-${data.conversationId}`
+        : "kalzo-push";
   const opts: NotificationOptions = {
     body,
     data,
