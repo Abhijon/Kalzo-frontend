@@ -7,7 +7,11 @@ function unwrapData(raw) {
   if (!raw || typeof raw !== "object") return {};
   // Some Chrome/FCM builds nest payload data
   if (raw.FCM_MSG && raw.FCM_MSG.data) return raw.FCM_MSG.data;
-  if (raw.data && typeof raw.data === "object" && (raw.data.bookingId || raw.data.audience)) {
+  if (
+    raw.data &&
+    typeof raw.data === "object" &&
+    (raw.data.bookingId || raw.data.audience || raw.data.ticketId || raw.data.url)
+  ) {
     return raw.data;
   }
   return raw;
@@ -17,6 +21,7 @@ function pathFromPushData(data) {
   data = unwrapData(data);
   var bookingId = String(data.bookingId || data.booking_id || "").trim();
   var conversationId = String(data.conversationId || data.conversation_id || "").trim();
+  var ticketId = String(data.ticketId || data.ticket_id || "").trim();
   var audience = String(data.audience || "").trim().toLowerCase();
   var explicit = String(data.url || data.link || data.path || "").trim();
 
@@ -24,16 +29,20 @@ function pathFromPushData(data) {
   if (explicit.indexOf("http") === 0) {
     try {
       var u = new URL(explicit);
+      var route = u.pathname + u.search;
       if (
         u.pathname.indexOf("/bookings") === 0 ||
         u.pathname.indexOf("/artist") === 0 ||
         u.pathname.indexOf("/account") === 0 ||
-        u.pathname.indexOf("/conversations") === 0
+        u.pathname.indexOf("/conversations") === 0 ||
+        u.pathname.indexOf("/support") === 0
       ) {
-        return u.pathname;
+        return route;
       }
     } catch (e) {}
   }
+
+  if (ticketId) return "/support?ticket=" + encodeURIComponent(ticketId);
 
   if (conversationId) return "/conversations/" + conversationId;
 
@@ -75,12 +84,19 @@ function pathFromPushData(data) {
       var data = unwrapData(payload.data || {});
       // Ensure deep-link fields survive into notificationclick
       data.url = pathFromPushData(data);
+      var tag = data.ticketId
+        ? "kalzo-support-" + data.ticketId
+        : data.bookingId
+          ? "kalzo-booking-" + data.bookingId
+          : data.conversationId
+            ? "kalzo-chat-" + data.conversationId
+            : "kalzo-push";
       self.registration.showNotification(title, {
         body: body,
         data: data,
         icon: "/favicon.png",
         badge: "/favicon.png",
-        tag: data.bookingId ? "kalzo-booking-" + data.bookingId : "kalzo-push",
+        tag: tag,
         renotify: true,
       });
     });
@@ -97,7 +113,8 @@ self.addEventListener("notificationclick", function (event) {
   var targetUrl = origin + (path || "/");
   if ((!path || path === "/") && typeof data.link === "string" && data.link.indexOf(origin) === 0) {
     try {
-      path = new URL(data.link).pathname;
+      var linked = new URL(data.link);
+      path = linked.pathname + linked.search;
       targetUrl = origin + path;
     } catch (e) {}
   }
