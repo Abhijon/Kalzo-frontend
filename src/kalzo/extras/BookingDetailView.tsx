@@ -456,7 +456,7 @@ export function BookingDetailView({
             </div>
             {fee > 0 ? (
               <div className="kb-detail-fare-row">
-                <span className="kb-detail-fare-label">Kalzo service fee</span>
+                <span className="kb-detail-fare-label">Handling fee</span>
                 <strong>₹{fee.toLocaleString("en-IN")}</strong>
               </div>
             ) : null}
