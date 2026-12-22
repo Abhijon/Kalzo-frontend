@@ -1,0 +1,399 @@
+/* ==========================================================================
+   Kalzo Desk assistant — floating help chat (opens from the headset .kf-fab)
+   Uses the global vintage tokens from styles.css (:root).
+   ========================================================================== */
+.kf-fab--open {
+  animation: none;
+}
+
+.kas-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 88px;
+  z-index: 61;
+  width: min(390px, calc(100vw - 36px));
+  height: min(620px, calc(100dvh - 112px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1.5px solid var(--artist-border);
+  outline: 1px solid color-mix(in oklab, var(--artist-gold-deep) 30%, transparent);
+  outline-offset: -5px;
+  background:
+    radial-gradient(circle at 12% 0%, oklch(0.985 0.012 85), transparent 55%),
+    var(--artist-paper);
+  color: var(--artist-ink);
+  font-family: "DM Sans", Arial, sans-serif;
+  box-shadow:
+    0 18px 48px oklch(0.248 0.025 44 / 0.28),
+    0 2px 6px oklch(0.248 0.025 44 / 0.12);
+  transform-origin: bottom right;
+  animation: kas-rise 0.2s ease-out;
+}
+
+@keyframes kas-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Header ---------- */
+.kas-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  background: #2a1d16;
+  color: var(--walkthrough-paper);
+  border-bottom: 2px solid var(--artist-gold-deep);
+}
+
+.kas-seal {
+  flex: 0 0 auto;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px double var(--artist-gold-deep);
+  background: var(--walkthrough-ink);
+  color: var(--artist-gold);
+  font: 22px/1 "Playfair Display", Georgia, serif;
+}
+
+.kas-seal::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--artist-gold);
+  border-radius: 50%;
+}
+
+.kas-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kas-overline {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--artist-gold);
+}
+
+.kas-head h2 {
+  margin: 2px 0 1px !important;
+  font: 19px/1.2 "Playfair Display", Georgia, serif !important;
+  color: var(--walkthrough-paper);
+}
+
+.kas-head p {
+  margin: 0;
+  font-size: 12px;
+  color: oklch(0.97 0.016 85 / 0.72);
+}
+
+.kas-head-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.kas-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--walkthrough-paper);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.kas-icon-btn:hover:not(:disabled) {
+  background: oklch(1 0 0 / 0.08);
+  border-color: oklch(0.831 0.126 81 / 0.45);
+}
+
+.kas-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Message log ---------- */
+.kas-log {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kas-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.kas-msg--bot {
+  align-self: flex-start;
+}
+
+.kas-msg--me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.kas-bubble {
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.kas-bubble p {
+  margin: 0;
+}
+
+.kas-bubble p + p,
+.kas-bubble p + ul,
+.kas-bubble ul + p {
+  margin-top: 7px;
+}
+
+.kas-bubble ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.kas-bubble li + li {
+  margin-top: 3px;
+}
+
+.kas-bubble li::marker {
+  color: var(--artist-gold-deep);
+}
+
+.kas-bubble strong {
+  font-weight: 700;
+}
+
+.kas-msg--bot .kas-bubble {
+  background: var(--artist-wash);
+  border: 1px solid color-mix(in oklab, var(--artist-border) 70%, transparent);
+  border-radius: 4px 12px 12px 12px;
+  color: var(--artist-ink);
+}
+
+.kas-msg--me .kas-bubble {
+  background: #2a1d16;
+  color: var(--walkthrough-paper);
+  border-radius: 12px 4px 12px 12px;
+  box-shadow: 0 2px 6px oklch(0.248 0.025 44 / 0.15);
+}
+
+.kas-bubble--error {
+  background: color-mix(in oklab, var(--artist-rust) 8%, var(--artist-paper)) !important;
+  border-color: color-mix(in oklab, var(--artist-rust) 45%, transparent) !important;
+  color: var(--artist-rust) !important;
+}
+
+.kas-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--artist-rust);
+  background: var(--artist-paper);
+  color: var(--artist-rust);
+  font: 600 12px/1 "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.kas-retry:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Typing dots */
+.kas-typing {
+  display: flex;
+  gap: 5px;
+  padding: 13px 15px !important;
+}
+
+.kas-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--artist-gold-deep);
+  animation: kas-dot 1.2s ease-in-out infinite;
+}
+
+.kas-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.kas-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes kas-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- Starter chips ---------- */
+.kas-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 2px 0 4px;
+}
+
+.kas-chip {
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--artist-border);
+  background: var(--artist-paper);
+  color: var(--artist-ink);
+  font: 500 13px/1.25 "DM Sans", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.kas-chip:hover {
+  background: var(--artist-wash);
+  border-color: var(--artist-gold-deep);
+  transform: translateY(-1px);
+}
+
+/* ---------- Composer ---------- */
+.kas-compose {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid color-mix(in oklab, var(--artist-border) 60%, transparent);
+  background: var(--artist-paper);
+}
+
+.kas-input {
+  flex: 1 1 auto;
+  min-height: 42px;
+  max-height: 120px;
+  field-sizing: content;
+  resize: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--artist-border);
+  background: oklch(0.985 0.008 85);
+  color: var(--artist-ink);
+  font: 14px/1.4 "DM Sans", Arial, sans-serif;
+}
+
+.kas-input::placeholder {
+  color: var(--artist-muted);
+  opacity: 0.75;
+}
+
+.kas-input:focus {
+  outline: none;
+  border-color: var(--artist-gold-deep);
+  box-shadow: 0 0 0 3px oklch(0.72 0.15 70 / 0.18);
+}
+
+.kas-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #2a1d16;
+  background: linear-gradient(180deg, #e8b877, #b87333);
+  color: #2a1d16;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.kas-send:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.04);
+}
+
+.kas-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kas-foot {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 2px 14px 10px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--artist-muted);
+  background: var(--artist-paper);
+}
+
+.kas-chip:focus-visible,
+.kas-icon-btn:focus-visible,
+.kas-send:focus-visible,
+.kas-retry:focus-visible {
+  outline: 2px solid var(--artist-gold-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile: full-screen sheet ---------- */
+@media (max-width: 650px) {
+  .kas-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    outline: none;
+    z-index: 70;
+  }
+
+  .kas-msg {
+    max-width: 92%;
+  }
+
+  .kas-input {
+    font-size: 16px; /* stops iOS zooming into the field */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kas-panel,
+  .kas-typing span {
+    animation: none;
+  }
+}

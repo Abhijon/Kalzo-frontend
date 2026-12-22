@@ -9,7 +9,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { Headset } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,6 +17,7 @@ import { listenPushNavigation, registerFcmToken } from "@/lib/fcm";
 import { connectChatSocket, disconnectChatSocket } from "@/lib/chatSocket";
 import { setPushNavigate } from "@/lib/pushDeepLink";
 import { JoinArtistModal } from "@/kalzo/extras/JoinArtistModal";
+import { KalzoAssistant } from "@/kalzo/extras/assistant/KalzoAssistant";
 import { ProfileAuthModal } from "@/kalzo/extras/ProfileEntry";
 
 function NotFoundComponent() {
@@ -164,9 +164,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Link to="/support" className="kf-fab" aria-label="AI help and support" title="AI help & support">
-        <Headset size={26} />
-      </Link>
+      <KalzoAssistant />
       <JoinArtistModal />
       <ProfileAuthModal />
     </QueryClientProvider>

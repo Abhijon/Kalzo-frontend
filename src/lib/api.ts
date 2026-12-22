@@ -922,6 +922,14 @@ export const api = {
     /** GET /support/tickets/:id */
     getTicket: (id: string) =>
       req(`${API_V1}/support/tickets/${encodeURIComponent(id)}`),
+    /**
+     * POST /support/assistant/chat — Kalzo Desk AI assistant (works logged in or out).
+     * Answers only (never creates tickets). Response: { success, data: { reply } }
+     */
+    assistantChat: (body: {
+      messages: { role: "user" | "assistant"; content: string }[];
+      page?: string;
+    }) => req(`${API_V1}/support/assistant/chat`, { method: "POST", body }),
   },
 
   admin: {
