@@ -252,13 +252,6 @@ export function SuggestedArtistsGrid({
         </div>
 
         <div className="ksag-filter-pills" role="tablist" aria-label="Filter by art">
-          <button
-            type="button"
-            className={`ksag-pill ${activeDiscipline === "all" ? "ksag-pill--active" : ""}`}
-            onClick={() => setActiveDiscipline("all")}
-          >
-            All {totalCount > 0 ? `(${totalCount})` : ""}
-          </button>
           {originalDiscipline ? (
             <button
               type="button"
@@ -269,10 +262,17 @@ export function SuggestedArtistsGrid({
                 size={13}
                 style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }}
               />
-              {originalDiscipline}
-              {sameArtCount > 0 ? ` (${sameArtCount})` : ""}
+              Same craft ({originalDiscipline})
+              {sameArtCount > 0 ? ` · ${sameArtCount}` : ""}
             </button>
           ) : null}
+          <button
+            type="button"
+            className={`ksag-pill ${activeDiscipline === "all" ? "ksag-pill--active" : ""}`}
+            onClick={() => setActiveDiscipline("all")}
+          >
+            All available {totalCount > 0 ? `(${totalCount})` : ""}
+          </button>
           {(catalogDisciplines.length > 0 ? catalogDisciplines : availableDisciplines)
             .filter((d) => d.toLowerCase() !== (originalDiscipline || "").toLowerCase())
             .map((d) => (
