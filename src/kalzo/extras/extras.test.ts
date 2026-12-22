@@ -28,6 +28,13 @@ describe("service fee tiers", () => {
       kalzoKeeps: 199,
     });
   });
+  it("fee tier follows booking subtotal, not hourly rate alone", () => {
+    // ₹2,000/hr × 2 hrs = ₹4,000 → fee ₹199 (not ₹99 from the hourly rate)
+    expect(serviceFee(2000)).toBe(99);
+    expect(bookingMoney(4000).fee).toBe(199);
+    expect(bookingMoney(4000).patronPays).toBe(4199);
+    expect(bookingMoney(4000).net).toBe(4000);
+  });
 });
 describe("off-platform flags", () => {
   it("flags numbers and offline deals", () => {

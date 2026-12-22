@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { FEE_TIERS, bookingMoney, serviceFee } from "./fees";
+import { FEE_TIERS, bookingMoney } from "./fees";
 import { checkMessage } from "./moderation";
 import { api, getAuthToken, getStoredUser, unwrapData } from "@/lib/api";
 import { PatronGate } from "./PatronGate";
@@ -13,8 +13,15 @@ export type FlowInfo = {
   unit: string;
   rate: number;
   travel: number;
+  /** Performance + travel + stay (artist earnings / booking amountInr). */
   subtotal: number;
   qtyText: string;
+  /** Optional: same numbers used when sealing the invitation (preferred). */
+  fee?: number;
+  patronPays?: number;
+  advance?: number;
+  balance?: number;
+  artistReceives?: number;
 };
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
@@ -339,8 +346,15 @@ export function KalzoTalk({
 
 export function KalzoFees({ info }: { info?: FlowInfo }) {
   if (!info) return null;
-  const m = bookingMoney(info.subtotal, info.rate);
-  const fee = serviceFee(info.rate);
+  // Same layout as before; fee/advance/totals come from subtotal (not hourly rate).
+  const computed = bookingMoney(info.subtotal);
+  const fee = info.fee ?? computed.fee;
+  const m = {
+    patronPays: info.patronPays ?? computed.patronPays,
+    advance: info.advance ?? computed.advance,
+    balance: info.balance ?? computed.balance,
+    net: info.artistReceives ?? computed.net,
+  };
   return (
     <div className="kx-panel kx-wide">
       <p className="kx-eyebrow">HOW THE MONEY MOVES</p>
@@ -370,8 +384,9 @@ export function KalzoFees({ info }: { info?: FlowInfo }) {
           <dl className="kx-dl">
             <dt>Booking amount</dt>
             <dd>{inr(info.subtotal)}</dd>
-            <dt>Kalzo service fee</dt>
-            <dd>− {inr(fee)}</dd>
+            {/* Fee is on the patron bill only — artist is not charged, so show ₹0 here. */}
+            {/* <dt>Kalzo service fee</dt>
+            <dd>{inr(0)}</dd> */}
             <dt>25% advance on reconfirming</dt>
             <dd>{inr(m.advance)}</dd>
             <dt>Balance after closing OTP</dt>
