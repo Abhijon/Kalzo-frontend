@@ -31,6 +31,7 @@ function Room() {
   const { b, err, loading, reload } = useBookingById(bookingId);
   const [payBusy, setPayBusy] = useState(false);
   const [payErr, setPayErr] = useState("");
+  const [switchOpen, setSwitchOpen] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => void reload(), 15000);
@@ -68,7 +69,12 @@ function Room() {
     b.paymentStatus === "paid" &&
     (b.status === "artist_unavailable" || b.status === "rejected") &&
     b.refundStatus !== "refunded" &&
-    b.status !== "cancelled" &&
+    remainingPaid > 0;
+
+  const canSwitchOrCancelPending =
+    b.paymentStatus === "paid" &&
+    b.status === "pending" &&
+    b.refundStatus !== "refunded" &&
     remainingPaid > 0;
 
   const onRetryPayment = async () => {
@@ -79,7 +85,7 @@ function Room() {
       const res = await payForBooking({
         bookingId: b.id,
         amountInr: chargeInr,
-        artistName: b.artist?.stageName,
+        ...(b.artist?.stageName ? { artistName: b.artist.stageName } : {}),
         description: `Kalzo booking · ${b.eventDate?.slice(0, 10) ?? ""}`,
         forceNewOrder: true,
       });
@@ -149,6 +155,29 @@ function Room() {
             reassignmentCount={b.reassignmentCount ?? 0}
             onChanged={() => void reload()}
           />
+        ) : canSwitchOrCancelPending ? (
+          <div style={{ marginTop: 14 }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: switchOpen ? 12 : 0 }}>
+              <button
+                type="button"
+                className="kl-btn kl-btn-ghost"
+                onClick={() => setSwitchOpen((v) => !v)}
+              >
+                {switchOpen ? "Hide switch / cancel options" : "Switch artist or cancel & refund →"}
+              </button>
+            </div>
+            {switchOpen ? (
+              <SuggestedArtistsGrid
+                bookingId={b.id}
+                totalPaidInr={remainingPaid || chargeInr}
+                reassignmentCount={b.reassignmentCount ?? 0}
+                onChanged={() => {
+                  setSwitchOpen(false);
+                  void reload();
+                }}
+              />
+            ) : null}
+          </div>
         ) : needsReview ? (
           <CompletionReview booking={b.id} onSaved={() => void reload()} />
         ) : undefined

@@ -144,7 +144,8 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
 
 const PATRON_NOTES: Record<string, string> = {
   payment_pending: "Payment is pending. Complete payment to send this invitation to the artist.",
-  pending: "Waiting for the artist to accept your request. 100% secured with Kalzo.",
+  pending:
+    "Waiting for the artist to accept your request. Your payment stays 100% secured — switch artists or claim an instant full refund anytime below.",
   accepted: "Your artist accepted. On the day, they will confirm arrival and ask for your OTP.",
   rejected:
     "This artist declined. Your payment stays secured — pick another artist or take an instant full refund below.",
