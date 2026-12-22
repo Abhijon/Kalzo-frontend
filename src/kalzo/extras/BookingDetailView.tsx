@@ -144,7 +144,8 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
 
 const PATRON_NOTES: Record<string, string> = {
   payment_pending: "Payment is pending. Complete payment to send this invitation to the artist.",
-  pending: "Waiting for the artist to accept your request. 100% secured with Kalzo.",
+  pending:
+    "Waiting for the artist to accept your request. Your payment stays protected — switch artists or claim a full refund anytime below.",
   accepted: "Your artist accepted. On the day, they will confirm arrival and ask for your OTP.",
   rejected:
     "This artist declined. Your payment stays secured — pick another artist or take an instant full refund below.",
@@ -332,10 +333,10 @@ export function BookingDetailView({
               {b.status === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
             </strong>
             <p>
-              Your payment of{" "}
+              Your paid balance of{" "}
               <strong>₹{patronTotal.toLocaleString("en-IN")}</strong>{" "}
-              is 100% secure with Kalzo. Pick another available artist below, or cancel for an
-              instant full refund.
+              remains protected under Kalzo policy. Pick another available artist below, or cancel for
+              a full refund.
             </p>
             {b.refundStatus === "partial_refunded" && Number(b.refundAmountInr || 0) > 0 ? (
               <p style={{ margin: "4px 0 0", fontSize: "13px", opacity: 0.9, fontStyle: "italic" }}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 const STEPS = [
-  { t: "Book & pay in full", d: "Your whole payment goes to Kalzo and is held safely, never straight to the artist.", tag: "100% SECURED", i: "M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3" },
+  { t: "Book & pay in full", d: "Your payment is processed via Razorpay and held under Kalzo booking protection until completion.", tag: "PROTECTED", i: "M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3" },
   { t: "Artist accepts", d: "The artist gets your request and accepts it. No reply? A reconfirmation goes out ~10 hours before the event.", tag: "REQUEST SENT", i: "M5 12l4 4 10-10" },
   { t: "Arrives · you share OTP", d: "When the artist reaches your venue, you share your arrival OTP.", tag: "ARRIVAL OTP", i: "M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z M12 9.5a.5.5 0 1 0 .01 0" },
   { t: "Live check-in video", d: "Before the show, the artist records a short live video as proof of arrival.", tag: "PROOF SAVED", i: "M3 7h12v10H3z M15 10l6-3v10l-6-3" },

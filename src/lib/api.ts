@@ -737,9 +737,21 @@ export const api = {
         method: "POST",
         body: { code },
       }),
-    /** Patron — replacement artists after artist_unavailable / rejected */
-    alternatives: (id: string, params?: { q?: string; discipline?: string }) =>
-      req(`${API_V1}/bookings/${encodeURIComponent(id)}/alternatives`, { params }),
+    /** Patron — replacement artists (pending / artist_unavailable / rejected) */
+    alternatives: (
+      id: string,
+      params?: {
+        q?: string;
+        discipline?: string;
+        city?: string;
+        state?: string;
+        tier?: string;
+        minRate?: number;
+        maxRate?: number;
+        minRating?: number;
+        sort?: string;
+      },
+    ) => req(`${API_V1}/bookings/${encodeURIComponent(id)}/alternatives`, { params }),
     /** Patron — reassign (auto partial refund when cheaper) */
     reassign: (id: string, targetArtistProfileId: string) =>
       req(`${API_V1}/bookings/${encodeURIComponent(id)}/reassign`, {

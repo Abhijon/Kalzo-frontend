@@ -1,9 +1,34 @@
 import { useEffect, useState } from "react";
-import { Search, Sparkles } from "lucide-react";
+import { RotateCcw, Search, Sparkles } from "lucide-react";
 import { api, unwrapData } from "@/lib/api";
+import { VintageFilterSelect, type VintageOption } from "./VintageFilterSelect";
 import { VintageNotice } from "./artist/VintageNotice";
 import { openRazorpayCheckout, RazorpayFailureError } from "./razorpay";
 import "./suggested-artists.css";
+
+const SORT_OPTIONS: VintageOption[] = [
+  { value: "", label: "Recommended" },
+  { value: "latest", label: "Newest" },
+  { value: "name_asc", label: "Name A–Z" },
+  { value: "rate_asc", label: "Rate: low to high" },
+  { value: "rate_desc", label: "Rate: high to low" },
+  { value: "rating_desc", label: "Top Rated" },
+];
+
+const BUDGET_OPTIONS: VintageOption[] = [
+  { value: "", label: "Any rate" },
+  { value: "10000", label: "Up to ₹10k" },
+  { value: "25000", label: "Up to ₹25k" },
+  { value: "50000", label: "Up to ₹50k" },
+  { value: "100000", label: "Up to ₹1L" },
+];
+
+const TIER_OPTIONS: VintageOption[] = [
+  { value: "all", label: "All city tiers" },
+  { value: "current", label: "Currently in city" },
+  { value: "base", label: "Base city" },
+  { value: "preferred", label: "Preferred city" },
+];
 
 export type AlternativeArtist = {
   artistProfileId: string;
@@ -66,17 +91,42 @@ export function SuggestedArtistsGrid({
   const [refundBusy, setRefundBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  // Filters state — default to same_art as preferred
+  // Filters state — default to same_art + Discovery filter controls
   const [searchQuery, setSearchQuery] = useState("");
   const [activeDiscipline, setActiveDiscipline] = useState("same_art");
+  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedTier, setSelectedTier] = useState("all");
+  const [maxRate, setMaxRate] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const [cityOptions, setCityOptions] = useState<VintageOption[]>([
+    { value: "", label: "All of India" },
+  ]);
 
-  const load = async (q?: string, disc?: string) => {
+  const load = async (overrides?: {
+    q?: string;
+    disc?: string;
+    city?: string;
+    tier?: string;
+    maxRate?: string;
+    sort?: string;
+  }) => {
     setLoading(true);
     setErr("");
     try {
+      const qVal = overrides?.q !== undefined ? overrides.q : searchQuery;
+      const discVal = overrides?.disc !== undefined ? overrides.disc : activeDiscipline;
+      const cityVal = overrides?.city !== undefined ? overrides.city : selectedCity;
+      const tierVal = overrides?.tier !== undefined ? overrides.tier : selectedTier;
+      const maxRateVal = overrides?.maxRate !== undefined ? overrides.maxRate : maxRate;
+      const sortVal = overrides?.sort !== undefined ? overrides.sort : sortBy;
+
       const res = await api.bookings.alternatives(bookingId, {
-        q: q !== undefined ? q : searchQuery,
-        discipline: disc !== undefined ? disc : activeDiscipline,
+        q: qVal,
+        discipline: discVal,
+        ...(cityVal ? { city: cityVal } : {}),
+        ...(tierVal && tierVal !== "all" ? { tier: tierVal } : {}),
+        ...(maxRateVal ? { maxRate: Number(maxRateVal) } : {}),
+        ...(sortVal ? { sort: sortVal } : {}),
       });
       if (res.error) {
         setErr(res.error.message || "Could not load alternatives");
@@ -108,16 +158,44 @@ export function SuggestedArtistsGrid({
   };
 
   useEffect(() => {
-    void load();
-  }, [bookingId]);
+    let cancelled = false;
+    void api.catalogs.locations().then((res) => {
+      if (cancelled || res.error) return;
+      const data = unwrapData<{
+        locations?: Array<{ state?: string; name?: string; cities?: string[] }>;
+      }>(res.data);
+      const uniqueCities = new Set<string>();
+      for (const loc of data?.locations ?? []) {
+        for (const c of loc?.cities ?? []) {
+          const trimmed = (c || "").trim();
+          if (trimmed) uniqueCities.add(trimmed);
+        }
+      }
+      const sorted = Array.from(uniqueCities).sort((a, b) => a.localeCompare(b));
+      setCityOptions([
+        { value: "", label: "All of India" },
+        ...sorted.map((c) => ({ value: c, label: c })),
+      ]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  // Debounced search
+  // Debounced reload when any filter changes
   useEffect(() => {
     const t = setTimeout(() => {
-      void load(searchQuery, activeDiscipline);
-    }, 250);
+      void load({
+        q: searchQuery,
+        disc: activeDiscipline,
+        city: selectedCity,
+        tier: selectedTier,
+        maxRate,
+        sort: sortBy,
+      });
+    }, 180);
     return () => clearTimeout(t);
-  }, [searchQuery, activeDiscipline]);
+  }, [bookingId, searchQuery, activeDiscipline, selectedCity, selectedTier, maxRate, sortBy]);
 
   const selectArtist = async (a: AlternativeArtist) => {
     if (busyId) return;
@@ -234,21 +312,81 @@ export function SuggestedArtistsGrid({
       <div className="ksag-header">
         <h3 className="ksag-title">Suggested artists</h3>
         <p className="ksag-sub">
-          Your payment of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> stays 100% secured
-          with Kalzo.
+          Your paid balance of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> applies
+          toward your replacement artist.
         </p>
       </div>
 
       <div className="ksag-controls">
-        <div className="ksag-search-wrap">
-          <Search size={16} className="ksag-search-icon" aria-hidden />
-          <input
-            type="search"
-            className="ksag-search-input"
-            placeholder="Search artist by name, craft, or city…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="ksag-search-city-row">
+          <div className="ksag-search-wrap">
+            <Search size={16} className="ksag-search-icon" aria-hidden />
+            <input
+              type="search"
+              className="ksag-search-input"
+              placeholder="Search artist by name, craft, or city…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="ksag-city-slot">
+            <VintageFilterSelect
+              variant="field"
+              aria-label="Filter by city"
+              value={selectedCity}
+              options={cityOptions}
+              onChange={(e) => setSelectedCity(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="ksag-discover-filters" aria-label="Discovery filters">
+          <div className="ksag-filter-field">
+            <span className="ksag-filter-label">Location Match</span>
+            <VintageFilterSelect
+              variant="field"
+              aria-label="Filter by city tier"
+              value={selectedTier}
+              options={TIER_OPTIONS}
+              onChange={(e) => setSelectedTier(e.target.value)}
+            />
+          </div>
+          <div className="ksag-filter-field">
+            <span className="ksag-filter-label">Budget</span>
+            <VintageFilterSelect
+              variant="field"
+              aria-label="Filter by maximum rate"
+              value={maxRate}
+              options={BUDGET_OPTIONS}
+              onChange={(e) => setMaxRate(e.target.value)}
+            />
+          </div>
+          <div className="ksag-filter-field">
+            <span className="ksag-filter-label">Sort</span>
+            <VintageFilterSelect
+              variant="field"
+              aria-label="Sort replacement artists"
+              value={sortBy}
+              options={SORT_OPTIONS}
+              onChange={(e) => setSortBy(e.target.value)}
+            />
+          </div>
+          {selectedCity || selectedTier !== "all" || maxRate || sortBy ? (
+            <button
+              type="button"
+              className="ksag-filter-reset"
+              onClick={() => {
+                setSelectedCity("");
+                setSelectedTier("all");
+                setMaxRate("");
+                setSortBy("");
+              }}
+            >
+              <RotateCcw size={13} aria-hidden />
+              Reset
+            </button>
+          ) : null}
         </div>
 
         <div className="ksag-filter-pills" role="tablist" aria-label="Filter by art">
@@ -326,15 +464,24 @@ export function SuggestedArtistsGrid({
           <p className="ksag-empty-lead">
             {searchQuery
               ? `No available artists match "${searchQuery}" for this event date. Try clearing your search query or choosing another craft category.`
-              : "All verified artists in our ledger are currently committed on this date. Your payment is 100% safeguarded by Kalzo."}
+              : "All verified artists in our ledger are currently committed on this date. Your paid balance remains eligible for refund under Kalzo policy."}
           </p>
-          {searchQuery || (activeDiscipline !== "all" && totalCount > 0) ? (
+          {searchQuery ||
+          selectedCity ||
+          selectedTier !== "all" ||
+          maxRate ||
+          sortBy ||
+          (activeDiscipline !== "all" && totalCount > 0) ? (
             <button
               type="button"
               className="ksag-empty-reset"
               onClick={() => {
                 setSearchQuery("");
                 setActiveDiscipline("all");
+                setSelectedCity("");
+                setSelectedTier("all");
+                setMaxRate("");
+                setSortBy("");
               }}
             >
               Clear filters & show all categories
@@ -396,7 +543,7 @@ export function SuggestedArtistsGrid({
       <div className="ksag-refund-section">
         <div className="ksag-refund-divider">
           <span className="ksag-refund-divider-ornament">❦</span>
-          <span>Safe-keeping guarantee & refund</span>
+          <span>Booking protection & refund</span>
           <span className="ksag-refund-divider-ornament">❦</span>
         </div>
 
@@ -406,11 +553,10 @@ export function SuggestedArtistsGrid({
               K
             </span>
             <div className="ksag-refund-plaque-text">
-              <h4 className="ksag-refund-title">Instant Full Refund Guarantee</h4>
+              <h4 className="ksag-refund-title">Eligible Full Refund</h4>
               <p className="ksag-refund-sub">
-                Your payment of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> is 100%
-                secured. If you prefer not to reassign to another artist, you can cancel right now for
-                an immediate refund.
+                Your paid balance of <strong>₹{totalPaidInr.toLocaleString("en-IN")}</strong> is
+                protected for switching or cancellation under Kalzo policy.
               </p>
             </div>
           </div>
@@ -426,14 +572,14 @@ export function SuggestedArtistsGrid({
             </span>
             <span>
               {refundBusy
-                ? "PROCESSING INSTANT REFUND…"
-                : `CANCEL & INSTANT FULL REFUND · ₹${totalPaidInr.toLocaleString("en-IN")}`}
+                ? "PROCESSING REFUND…"
+                : `CANCEL & FULL REFUND · ₹${totalPaidInr.toLocaleString("en-IN")}`}
             </span>
           </button>
 
           <p className="ksag-refund-micro">
-            Refunds are dispatched immediately via Razorpay directly to your original payment method.
-            Banks credit within 5–7 business days.
+            Refunds are initiated via Razorpay directly to your original payment method. Bank
+            credit typically takes 5–7 working days.
           </p>
         </div>
       </div>
