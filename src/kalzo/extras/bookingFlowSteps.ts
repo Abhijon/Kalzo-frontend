@@ -1,6 +1,6 @@
 /** Product booking journey — matches the House of Kalzo 6-step promise. */
 export const BOOKING_FLOW_STEPS = [
-  { key: "paid", label: "Book & pay", badge: "100% secured" },
+  { key: "paid", label: "Book & pay", badge: "Protected payment" },
   { key: "accepted", label: "Artist accepts", badge: "Request sent" },
   { key: "arrived", label: "Arrives · OTP", badge: "Arrival OTP" },
   { key: "performing", label: "Live check-in", badge: "Proof saved" },

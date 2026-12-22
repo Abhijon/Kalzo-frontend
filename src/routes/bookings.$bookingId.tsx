@@ -110,7 +110,7 @@ function Room() {
               <p className="kb-pay-action-lead">
                 {b.paymentStatus === "failed"
                   ? "Your previous checkout session was cancelled or failed. Retry with a fresh, secure session to dispatch your invitation to the artist."
-                  : "Complete your payment to dispatch this invitation to the artist with 100% Kalzo safe-keeping protection."}
+                  : "Complete your payment via Razorpay to dispatch this invitation to the artist with Kalzo booking protection."}
               </p>
               <button
                 type="button"

@@ -20,7 +20,7 @@ export function SiteFooter() {
         <div className="kf-grid">
           <div>
             <h4>About Kalzo</h4>
-            <p>Kalzo brings you the fastest way to real artists near you — genuine kalakars in their own domain, even at the last moment. Zero off-platform risk, manual identity review, and 100% genuine artists.</p>
+            <p>Kalzo brings you a curated way to book live performers near you — verified kalakars in their own craft, with on-platform booking protection and manual identity review.</p>
           </div>
           <div>
             <h4>Your Kalzo</h4>
