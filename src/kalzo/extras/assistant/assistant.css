@@ -370,16 +370,202 @@
   outline-offset: 2px;
 }
 
-/* ---------- Mobile: full-screen sheet ---------- */
+/* ---------- FAQ view (first screen) ---------- */
+.kas-faqs {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kas-faqs-lead {
+  margin: 0 0 2px;
+  font: 700 10.5px/1 "DM Sans", Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--artist-gold-deep);
+}
+
+.kas-faq {
+  border: 1px solid color-mix(in oklab, var(--artist-border) 75%, transparent);
+  border-radius: 8px;
+  background: oklch(0.985 0.008 85);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.kas-faq[open] {
+  border-color: var(--artist-gold-deep);
+  background: var(--artist-wash);
+  box-shadow: 0 2px 8px oklch(0.248 0.025 44 / 0.08);
+}
+
+.kas-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  list-style: none;
+  cursor: pointer;
+  font: 600 13.5px/1.35 "DM Sans", Arial, sans-serif;
+  color: var(--artist-ink);
+}
+
+.kas-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.kas-faq summary:focus-visible {
+  outline: 2px solid var(--artist-gold-deep);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.kas-faq-chev {
+  flex: 0 0 auto;
+  color: var(--artist-gold-deep);
+  transition: transform 0.2s;
+}
+
+.kas-faq[open] .kas-faq-chev {
+  transform: rotate(180deg);
+}
+
+.kas-faq p {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--artist-ink) 82%, transparent);
+}
+
+.kas-faq-actions {
+  flex: 0 0 auto;
+  padding: 12px 14px 14px;
+  border-top: 1px solid color-mix(in oklab, var(--artist-border) 60%, transparent);
+  background: var(--artist-paper);
+}
+
+.kas-faq-actions p {
+  margin: 0 0 9px;
+  font: italic 13px/1.3 Newsreader, Georgia, serif;
+  color: var(--artist-muted);
+  text-align: center;
+}
+
+.kas-faq-actions div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kas-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--artist-border);
+  background: oklch(0.985 0.008 85);
+  color: var(--artist-ink);
+  font: 600 13.5px/1.2 "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.kas-choice:hover {
+  transform: translateY(-1px);
+  border-color: var(--artist-gold-deep);
+  box-shadow: 0 3px 8px oklch(0.248 0.025 44 / 0.12);
+}
+
+.kas-choice--ai {
+  border: 1.5px solid #2a1d16;
+  background: linear-gradient(180deg, #e8b877, #b87333);
+  color: #2a1d16;
+}
+
+.kas-choice:focus-visible {
+  outline: 2px solid var(--artist-gold-deep);
+  outline-offset: 2px;
+}
+
+/* Thank-you state */
+.kas-thanks {
+  flex: 1 1 auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  animation: kas-rise 0.25s ease-out;
+}
+
+.kas-thanks-seal {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  border: 3px double var(--artist-gold-deep);
+  background: #2a1d16;
+  color: var(--artist-gold);
+}
+
+.kas-thanks h3 {
+  margin: 0;
+  font: 20px/1.2 "Playfair Display", Georgia, serif;
+  color: var(--artist-ink);
+}
+
+.kas-thanks p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--artist-muted);
+}
+
+.kas-back {
+  border-color: oklch(0.831 0.126 81 / 0.35);
+}
+
+/* WhatsApp shortcut in the header */
+.kas-wa {
+  color: #6fd08c;
+  text-decoration: none;
+}
+
+.kas-wa:hover {
+  color: #8be3a5;
+  background: oklch(0.72 0.17 150 / 0.14) !important;
+  border-color: oklch(0.72 0.17 150 / 0.5) !important;
+}
+
+.kas-wa:focus-visible {
+  outline: 2px solid var(--artist-gold-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile: floating card, vertically centred (not full screen) ---------- */
 @media (max-width: 650px) {
   .kas-panel {
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    border-radius: 0;
-    border: none;
-    outline: none;
-    z-index: 70;
+    /* top/bottom 0 + fixed height + auto margins = centred without using transform,
+       so the open animation keeps working. Height leaves room for the headset button. */
+    top: 0;
+    bottom: 0;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    height: min(560px, calc(100dvh - 180px));
+    margin-block: auto;
+    border-radius: 12px;
+    transform-origin: center;
   }
 
   .kas-msg {
@@ -393,6 +579,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kas-panel,
+  .kas-thanks,
   .kas-typing span {
     animation: none;
   }

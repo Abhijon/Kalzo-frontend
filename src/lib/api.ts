@@ -887,6 +887,31 @@ export const api = {
       }),
   },
 
+  /** Zoom calls between a patron and an artist (Kalzo hosts every meeting). */
+  meetings: {
+    /** GET /meetings — my calls across all conversations, paginated */
+    list: (params?: { page?: number; limit?: number; scope?: "upcoming" | "past" }) =>
+      req(`${API_V1}/meetings`, { params }),
+    /** POST /conversations/:id/meetings — request a call */
+    request: (
+      conversationId: string,
+      body: { eventAt: string; durationMinutes?: number; recordingConsent?: boolean },
+    ) =>
+      req(`${API_V1}/conversations/${encodeURIComponent(conversationId)}/meetings`, {
+        method: "POST",
+        body,
+      }),
+    /** POST /meetings/:id/decision — accept (creates the Zoom meeting) or decline */
+    decide: (id: string, accept: boolean) =>
+      req(`${API_V1}/meetings/${encodeURIComponent(id)}/decision`, {
+        method: "POST",
+        body: { accept },
+      }),
+    /** POST /meetings/:id/cancel */
+    cancel: (id: string) =>
+      req(`${API_V1}/meetings/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+  },
+
   favorites: {
     /** List all favorited artists — GET /favorites */
     list: () => req(`${API_V1}/favorites`),

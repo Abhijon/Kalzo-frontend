@@ -1,0 +1,529 @@
+/* ─── "Calls" button in the dark chat header ─────────────────────────────── */
+.kc-calls-btn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 184, 119, 0.55);
+  background: rgba(253, 246, 230, 0.04);
+  color: #f4e6c8;
+  font: 600 12.5px/1 "DM Sans", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.kc-calls-btn:hover {
+  background: rgba(232, 184, 119, 0.12);
+  border-color: #e8b877;
+}
+
+.kc-calls-btn:focus-visible {
+  outline: 2px solid #e8b877;
+  outline-offset: 2px;
+}
+
+/* Extra specificity: page-level text colours otherwise turn the count dark. */
+.kc-chat-topbar .kc-calls-btn .kc-calls-count,
+.kl-account .kc-chat-topbar .kc-calls-btn .kc-calls-count {
+  font: 600 12.5px/1 "DM Mono", ui-monospace, monospace;
+  color: #f2c98a;
+}
+
+/* Incoming-invite badge */
+.kc-calls-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid #2a1d18;
+  background: linear-gradient(180deg, #e8b877, #b87333);
+  color: #2a1d16;
+  font: 700 10px/1 "DM Sans", system-ui, sans-serif;
+  animation: kcd-badge 2.4s ease-in-out infinite;
+}
+
+/* ─── Drawer ─────────────────────────────────────────────────────────────── */
+.kcd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(42, 29, 24, 0.42);
+  backdrop-filter: blur(1.5px);
+}
+
+.kcd-overlay[data-state="open"] {
+  animation: kcd-fade-in 220ms ease-out;
+}
+
+.kcd-overlay[data-state="closed"] {
+  animation: kcd-fade-out 180ms ease-in;
+}
+
+.kcd-panel {
+  position: fixed;
+  z-index: 51;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-left: 4px double var(--artist-gold-deep, #8b7355);
+  background:
+    linear-gradient(180deg, rgba(253, 246, 230, 0.99), rgba(244, 232, 208, 0.98)),
+    repeating-linear-gradient(0deg, transparent, transparent 11px, rgba(120, 90, 50, 0.02) 11px, rgba(120, 90, 50, 0.02) 12px);
+  box-shadow: -18px 0 40px rgba(42, 29, 24, 0.22);
+  color: #2a1d18;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.kcd-panel:focus {
+  outline: none;
+}
+
+.kcd-panel[data-state="open"] {
+  animation: kcd-slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kcd-panel[data-state="closed"] {
+  animation: kcd-slide-out 220ms ease-in;
+}
+
+.kcd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  background: linear-gradient(180deg, #3a2a22 0%, #2a1d18 100%);
+  border-bottom: 1px solid rgba(168, 119, 47, 0.5);
+  color: #f4e6c8;
+}
+
+.kcd-title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.kcd-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #d9c39c;
+}
+
+.kcd-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 184, 119, 0.4);
+  background: transparent;
+  color: #f4e6c8;
+  cursor: pointer;
+}
+
+.kcd-close:hover {
+  background: rgba(232, 184, 119, 0.12);
+}
+
+.kcd-scroll {
+  overflow-y: auto;
+  padding: 6px 18px 18px;
+}
+
+.kcd-section {
+  padding-top: 16px;
+}
+
+.kcd-section + .kcd-section {
+  margin-top: 6px;
+  border-top: 1px dashed rgba(176, 141, 87, 0.45);
+}
+
+.kcd-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7a4e16;
+}
+
+.kcd-section h3 em {
+  font-style: normal;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(176, 141, 87, 0.16);
+  color: #5c4737;
+}
+
+.kcd-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kcd-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed rgba(176, 141, 87, 0.5);
+  border-radius: 8px;
+  font-size: 13px;
+  color: #6b5a4c;
+  font-style: italic;
+}
+
+/* Call card — same gilt family as Scheduled Calls rows */
+.kcd-call {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #c8a870;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(255, 251, 241, 0.95), rgba(246, 234, 210, 0.9));
+  box-shadow: inset 0 0 0 3px rgba(253, 246, 230, 0.75), 0 4px 12px rgba(60, 35, 15, 0.06);
+}
+
+.kcd-call--past {
+  padding: 9px 12px;
+  box-shadow: none;
+  background: rgba(253, 246, 230, 0.6);
+}
+
+.kcd-call--past .kcd-date {
+  background: #6b5a4c;
+}
+
+/* Fade the text only, so status stamps (e.g. green Completed) keep their colour. */
+.kcd-call--past .kcd-time {
+  opacity: 0.72;
+}
+
+.kcd-date {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 48px;
+  padding: 5px 0;
+  border-radius: 6px;
+  background: #2a1d18;
+  border: 1px solid #c8a870;
+  color: #f4e6c8;
+  line-height: 1;
+}
+
+.kcd-date span,
+.kcd-date small {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8b877;
+}
+
+.kcd-date b {
+  margin: 3px 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+}
+
+.kcd-date small {
+  color: #d9c39c;
+}
+
+.kcd-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.kcd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.kcd-time {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.kcd-time span {
+  color: #b08d57;
+}
+
+.kcd-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #5c4737;
+}
+
+.kcd-note code {
+  font-family: "DM Mono", ui-monospace, monospace;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(176, 141, 87, 0.16);
+}
+
+.kcd-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 141, 87, 0.45);
+  background: rgba(176, 141, 87, 0.12);
+  color: #5c4737;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kcd-stamp--pending {
+  border-color: #e3b866;
+  background: #fbe9c8;
+  color: #8a4b0c;
+}
+
+.kcd-stamp--scheduled,
+.kcd-stamp--done {
+  border-color: rgba(31, 111, 67, 0.4);
+  background: rgba(31, 159, 84, 0.1);
+  color: #1f6f43;
+}
+
+.kcd-stamp--live {
+  border-color: #b87333;
+  background: #f6dcb6;
+  color: #7a3f12;
+}
+
+.kcd-stamp--failed {
+  border-color: rgba(140, 50, 40, 0.35);
+  background: rgba(160, 60, 45, 0.08);
+  color: #8c3a2b;
+}
+
+.kcd-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b87333;
+  animation: kcd-pulse 1.6s ease-out infinite;
+}
+
+.kcd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kcd-actions:empty {
+  display: none;
+}
+
+.kcd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 13px;
+  border-radius: 6px;
+  border: 1.5px solid #c8a870;
+  background: rgba(253, 246, 230, 0.9);
+  color: #2a1d18;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.kcd-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(42, 29, 24, 0.14);
+}
+
+.kcd-btn--copper {
+  border-color: #8b5a2b;
+  background: linear-gradient(180deg, #e8b877, #b87333);
+  color: #2a1d16;
+}
+
+.kcd-btn--wide {
+  width: 100%;
+  min-height: 40px;
+  font-size: 13.5px;
+}
+
+.kcd-btn:disabled,
+.kcd-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.kcd-link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: #8c3a2b;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.kcd-rec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #c8a870;
+  border-radius: 8px;
+  background: rgba(255, 251, 241, 0.85);
+  font-size: 13px;
+  color: #5c4737;
+}
+
+.kcd-rec svg {
+  color: #b87333;
+}
+
+.kcd-rec a {
+  margin-left: auto;
+  font-weight: 600;
+  color: #7a4e16;
+}
+
+.kcd-foot {
+  padding: 14px 18px 18px;
+  border-top: 1px solid rgba(176, 141, 87, 0.45);
+  background: rgba(244, 232, 208, 0.95);
+}
+
+/* Join — the main action on a confirmed call: strongest button in the card. */
+.kcd-btn--join {
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #7a4a1f;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 236, 190, 0.45), transparent 70%),
+    linear-gradient(180deg, #e8b877 0%, #b87333 100%);
+  box-shadow:
+    0 4px 12px rgba(122, 74, 31, 0.32),
+    inset 0 1px 0 rgba(255, 240, 205, 0.6);
+  color: #2a1d16;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kcd-btn--join:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow:
+    0 6px 16px rgba(122, 74, 31, 0.4),
+    inset 0 1px 0 rgba(255, 240, 205, 0.7);
+}
+
+/* Cancel — booking "wax seal" red (.kl-btn-wax), kept a step quieter than Join. */
+.kcd-btn--danger {
+  min-height: 32px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  border: 1.5px solid #d4af37;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 215, 140, 0.25), transparent 70%),
+    linear-gradient(180deg, #aa3e26 0%, #832715 100%);
+  box-shadow:
+    0 2px 6px rgba(131, 39, 21, 0.22),
+    inset 0 1px 0 rgba(255, 235, 180, 0.35);
+  color: #fffaf0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.kcd-btn--danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 5px 14px rgba(131, 39, 21, 0.38),
+    inset 0 1px 0 rgba(255, 235, 180, 0.5);
+}
+
+
+@keyframes kcd-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes kcd-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes kcd-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kcd-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes kcd-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(184, 115, 51, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(184, 115, 51, 0);
+  }
+}
+
+@keyframes kcd-badge {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kcd-panel[data-state],
+  .kcd-overlay[data-state],
+  .kcd-dot,
+  .kc-calls-badge {
+    animation: none;
+  }
+}
