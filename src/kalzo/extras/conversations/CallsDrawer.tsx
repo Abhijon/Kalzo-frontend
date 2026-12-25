@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 // PlayCircle is for the Recordings section (commented out below — recordings are admin-only).
 import { Video, X } from "lucide-react";
@@ -41,8 +42,10 @@ export function callCounts(meetings: DrawerMeeting[]) {
   };
 }
 
-function stamp(m: DrawerMeeting, live: boolean) {
+function stamp(m: DrawerMeeting, live: boolean, now: number) {
   if (live) return { tone: "live", label: "Live now" };
+  // Loaded while confirmed, but its booked time has since run out.
+  if (m.status === "scheduled" && endsAt(m) <= now) return { tone: "done", label: "Completed" };
   switch (m.status) {
     case "pending":
       return m.can_decide
@@ -84,6 +87,14 @@ export function CallsDrawer({
   onDecide,
   onCancel,
 }: Props) {
+  // Re-render while open so "Live now" and the join link follow the clock.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    const timer = setInterval(() => tick((n) => n + 1), 15_000);
+    return () => clearInterval(timer);
+  }, [open]);
+
   const now = Date.now();
   const upcoming = meetings
     .filter((m) => isUpcoming(m, now))
@@ -101,7 +112,7 @@ export function CallsDrawer({
 
   function card(m: DrawerMeeting, compact = false) {
     const live = m.status === "scheduled" && Date.parse(m.event_at) <= now && endsAt(m) > now;
-    const s = stamp(m, live);
+    const s = stamp(m, live, now);
     return (
       <li className={`kcd-call${compact ? " kcd-call--past" : ""}`} key={m.id}>
         <div className="kcd-date" aria-hidden="true">
@@ -137,6 +148,18 @@ export function CallsDrawer({
               {m.status === "scheduled" && m.passcode && (
                 <p className="kcd-note">
                   Passcode <code>{m.passcode}</code>
+                </p>
+              )}
+
+              {live && (
+                <p className="kcd-note">
+                  Got disconnected? You can rejoin until{" "}
+                  {fmt(new Date(endsAt(m)).toISOString(), {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}{" "}
+                  IST.
                 </p>
               )}
 
