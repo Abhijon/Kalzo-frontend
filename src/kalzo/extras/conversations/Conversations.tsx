@@ -356,7 +356,18 @@ export function ConversationList() {
   );
 }
 
-export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => void }) {
+export function ConversationRoom({
+  id,
+  onBack,
+  openCalls = false,
+  onCallsOpened,
+}: {
+  id: string;
+  onBack?: () => void;
+  /** Open the calls panel straight away (call reminder push). */
+  openCalls?: boolean;
+  onCallsOpened?: () => void;
+}) {
   const [d, setD] = useState<RoomData | null>(null);
   const [text, setText] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
@@ -448,6 +459,16 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
     void load().catch((e) => setError(e instanceof Error ? e.message : "Could not load chat."));
     void markSeenNow();
   }, [load, markSeenNow]);
+
+  // From a call reminder: show the panel, and refetch in case this chat was already open.
+  useEffect(() => {
+    if (!openCalls) return;
+    setCallsOpen(true);
+    void load().catch(() => {});
+    onCallsOpened?.();
+    // onCallsOpened is a fresh closure each render; only react to the flag.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openCalls, load]);
 
   // Pin chat pane to latest message after load / new messages only (not on typing ticks).
   useEffect(() => {
@@ -592,7 +613,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
       await callApi(
         api.meetings.request(id, {
           eventAt: new Date(local).toISOString(),
-          durationMinutes: 30,
+          durationMinutes: 5, // TODO: TESTING ONLY, change back to 30
           recordingConsent: consent,
         }),
       );
