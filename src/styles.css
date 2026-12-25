@@ -74,6 +74,32 @@
 }
 
 :root {
+  /* Royal Vintage design tokens (artist cards; reusable elsewhere) */
+  --rv-burgundy: #67291f;
+  --rv-burgundy-deep: #401a16;
+  --rv-gold: #b58a43;
+  --rv-gold-light: #d8b979;
+  --rv-parchment: #f5ebd8;
+  --rv-ivory: #fff9ed;
+  --rv-green: #244b35;
+  --rv-green-soft: #e6eddf;
+  --rv-text: #33251d;
+  --rv-text-muted: #6b5140;
+  --rv-line: rgb(181 138 67 / 0.45);
+  --rv-serif: Newsreader, Georgia, serif;
+  --rv-mono: "DM Mono", ui-monospace, monospace;
+  --rv-radius-sm: 6px;
+  --rv-radius-md: 10px;
+  --rv-radius-pill: 999px;
+  --rv-space-1: 4px;
+  --rv-space-2: 8px;
+  --rv-space-3: 12px;
+  --rv-space-4: 16px;
+  --rv-space-5: 24px;
+  --rv-shadow-sm: 0 1px 3px rgb(64 26 22 / 0.14);
+  --rv-shadow-md: 0 4px 10px rgb(64 26 22 / 0.2);
+  --rv-ease: 0.18s ease;
+
   --artist-black-ink: oklch(0.16 0.005 45);
   --artist-frame-paper: oklch(0.966 0.033 85);
   --artist-archive-blue: oklch(0.88 0.035 230);

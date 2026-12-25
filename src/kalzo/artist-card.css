@@ -1,0 +1,1052 @@
+/*
+ * Artist listing card, Royal Vintage.
+ * Single source of truth for .kartist-row and its children. Colours, spacing and
+ * type come from the --rv-* tokens in src/styles.css; ornaments are SVG files in
+ * src/assets/royal-vintage. Sample and verified artists share this markup; only
+ * the data in logic.js differs.
+ */
+
+/* —— Frame —— */
+.kartist-row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 32px;
+  /* Lets the phone week-scroller shrink instead of widening the page. */
+  min-width: 0;
+  margin-bottom: 26px;
+  padding: 38px 42px;
+  box-sizing: border-box;
+  color: var(--rv-text);
+  font-family: var(--rv-serif);
+  cursor: pointer;
+  transition: transform var(--rv-ease);
+}
+
+.kartist-row::before,
+.kartist-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kartist-row::before {
+  z-index: -2;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/card-frame.svg") 70 fill / 58px stretch;
+  filter: drop-shadow(0 6px 12px rgb(64 26 22 / 0.2));
+  transition: filter var(--rv-ease);
+}
+
+.kartist-row::after {
+  z-index: -1;
+  inset: 16px;
+  background:
+    url("../assets/royal-vintage/sprig.svg") right 4px bottom 4px / 118px auto no-repeat,
+    radial-gradient(closest-side, rgb(255 249 237 / 0.95), transparent) center / 100% 100% no-repeat;
+  opacity: 0.6;
+}
+
+.kartist-row:hover {
+  transform: translateY(-2px);
+}
+
+.kartist-row:hover::before {
+  filter: drop-shadow(0 12px 20px rgb(64 26 22 / 0.26));
+}
+
+.kartist-row button {
+  cursor: pointer;
+}
+
+.kartist-row button:focus-visible {
+  outline: 2px solid var(--rv-burgundy);
+  outline-offset: 3px;
+}
+
+/* —— Portrait —— */
+.kartist-media {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.kartist-poster {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.kartist-art {
+  --n1: 1%;
+  --n2: 4%;
+  --n3: 6%;
+  --n4: 10%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  background: var(--rv-burgundy-deep);
+  color: var(--rv-ivory);
+  /* Follows the notched corners of portrait-frame.svg, which covers the cut edge. */
+  clip-path: polygon(
+    var(--n4) var(--n1),
+    calc(100% - var(--n4)) var(--n1),
+    calc(100% - var(--n3)) var(--n2),
+    calc(100% - var(--n2)) var(--n3),
+    calc(100% - var(--n1)) var(--n4),
+    calc(100% - var(--n1)) calc(100% - var(--n4)),
+    calc(100% - var(--n2)) calc(100% - var(--n3)),
+    calc(100% - var(--n3)) calc(100% - var(--n2)),
+    calc(100% - var(--n4)) calc(100% - var(--n1)),
+    var(--n4) calc(100% - var(--n1)),
+    var(--n3) calc(100% - var(--n2)),
+    var(--n2) calc(100% - var(--n3)),
+    var(--n1) calc(100% - var(--n4)),
+    var(--n1) var(--n4),
+    var(--n2) var(--n3),
+    var(--n3) var(--n2)
+  );
+}
+
+.kartist-video {
+  background: #000;
+}
+
+.kartist-poster::before,
+.kartist-poster::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kartist-poster::before {
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/portrait-frame.svg") 70 / 36px stretch;
+}
+
+.kartist-poster::after {
+  inset: -9px 0;
+  background:
+    url("../assets/royal-vintage/crest.svg") center top / 58px auto no-repeat,
+    url("../assets/royal-vintage/crest.svg") center bottom / 58px auto no-repeat;
+}
+
+.kartist-avatar {
+  position: absolute;
+  z-index: 3;
+  right: -14px;
+  bottom: -18px;
+  width: 84px;
+  height: 84px;
+  box-sizing: border-box;
+  object-fit: cover;
+  border: 3px solid var(--rv-gold-light);
+  outline: 1px solid var(--rv-gold);
+  border-radius: 50%;
+  background: var(--rv-parchment);
+  box-shadow: var(--rv-shadow-md);
+}
+
+/* Keep the player's own controls reachable while a reel is showing. */
+.kartist-video ~ .kartist-avatar {
+  display: none;
+}
+
+.kartist-media-tools,
+.kartist-save-tools {
+  position: absolute;
+  z-index: 4;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kartist-media-tools {
+  top: 14px;
+}
+
+.kartist-save-tools {
+  top: 90px;
+}
+
+.kartist-media-tool,
+.kartist-save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rv-gold);
+  border-radius: 50%;
+  background: var(--rv-ivory);
+  color: var(--rv-text);
+  box-shadow: var(--rv-shadow-sm);
+  transition:
+    transform var(--rv-ease),
+    background-color var(--rv-ease);
+}
+
+.kartist-media-tool svg {
+  stroke: currentColor;
+}
+
+.kartist-media-tool:hover,
+.kartist-save-btn:hover {
+  transform: scale(1.08);
+  background: var(--rv-parchment);
+}
+
+.kartist-media-tool:active,
+.kartist-save-btn:active {
+  transform: scale(0.96);
+}
+
+.kartist-media-tool[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--rv-gold-light),
+    var(--rv-shadow-sm);
+}
+
+.kartist-audio-tool {
+  position: absolute;
+  top: 38px;
+  right: 40px;
+}
+
+.kartist-save-btn[aria-pressed="true"] {
+  border-color: var(--rv-gold-light);
+  background: var(--rv-burgundy);
+}
+
+.kartist-save-btn[aria-pressed="true"] svg {
+  fill: var(--rv-ivory);
+  stroke: var(--rv-ivory);
+}
+
+/* —— Rate and actions —— */
+.kartist-footer,
+.kartist-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kartist-price-block {
+  gap: 10px;
+  align-items: stretch;
+  text-align: center;
+}
+
+.kartist-price {
+  padding: 13px 18px 12px;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/plaque.svg") 70 fill / 20px stretch;
+  color: #fbeacb;
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  line-height: 1.05;
+}
+
+.kartist-unit {
+  margin-left: 0.2em;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.kartist-travel {
+  color: var(--rv-text-muted);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.kartist-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rv-space-2);
+}
+
+.kartist-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 8px 4px;
+  border: 1px solid var(--rv-gold);
+  border-radius: var(--rv-radius-md);
+  box-shadow: var(--rv-shadow-sm);
+  font-family: var(--rv-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    transform var(--rv-ease),
+    background-color var(--rv-ease),
+    box-shadow var(--rv-ease);
+}
+
+.kartist-action:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--rv-shadow-md);
+}
+
+.kartist-action:not(:disabled):active {
+  transform: none;
+  box-shadow: none;
+}
+
+.kartist-watch {
+  background: var(--rv-ivory);
+  color: var(--rv-burgundy);
+}
+
+.kartist-watch:hover {
+  background: var(--rv-parchment);
+}
+
+.kartist-book {
+  background: var(--rv-green);
+  color: #fbeacb;
+  box-shadow:
+    inset 0 0 0 2px var(--rv-green),
+    inset 0 0 0 3px rgb(216 185 121 / 0.45),
+    var(--rv-shadow-sm);
+}
+
+.kartist-book:not(:disabled):hover {
+  background: #1a3827;
+  box-shadow:
+    inset 0 0 0 3px rgb(216 185 121 / 0.65),
+    var(--rv-shadow-md);
+}
+
+.kartist-row .kartist-book:disabled {
+  border-color: var(--rv-line);
+  background: #e9dcc2;
+  color: var(--rv-text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* —— Masthead —— */
+.kartist-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rv-space-4);
+  min-width: 0;
+}
+
+.kartist-masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rv-space-2);
+}
+
+.kartist-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rv-space-4);
+  width: 100%;
+}
+
+.kartist-discipline,
+.kartist-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rv-space-2);
+  min-height: 34px;
+  padding: 4px 16px;
+  box-sizing: border-box;
+  border-radius: var(--rv-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kartist-discipline {
+  border: 1px solid var(--rv-burgundy-deep);
+  background: var(--rv-burgundy);
+  color: #fbeacb;
+  box-shadow:
+    inset 0 0 0 1px rgb(216 185 121 / 0.35),
+    var(--rv-shadow-sm);
+}
+
+.kartist-status {
+  border: 1px solid var(--rv-gold);
+  background: linear-gradient(#efd59b, #dcb970);
+  color: var(--rv-burgundy-deep);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 249 237 / 0.35),
+    var(--rv-shadow-sm);
+  font-size: 13px;
+}
+
+/* Hairline · ornament · hairline */
+.kartist-flourish {
+  flex: 1;
+  max-width: 340px;
+  height: 24px;
+  background:
+    url("../assets/royal-vintage/flourish.svg") center / 96px 24px no-repeat,
+    linear-gradient(90deg, transparent, var(--rv-gold)) left center / calc(50% - 46px) 1px no-repeat,
+    linear-gradient(270deg, transparent, var(--rv-gold)) right center / calc(50% - 46px) 1px
+      no-repeat;
+}
+
+.kartist-title {
+  margin: 0;
+  font: inherit;
+}
+
+.kartist-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rv-text);
+  font-family: var(--rv-serif);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: color var(--rv-ease);
+}
+
+.kartist-name:hover {
+  color: var(--rv-burgundy);
+}
+
+.kartist-instruments {
+  padding: 6px 16px;
+  border: 1px solid var(--rv-line);
+  border-radius: var(--rv-radius-md);
+  background: rgb(255 249 237 / 0.7);
+  color: var(--rv-burgundy);
+  font-family: var(--rv-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.kartist-ratingline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 17px;
+}
+
+.kartist-ratingline .kstars-row:empty {
+  display: none;
+}
+
+.kartist-score {
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.kartist-reviews {
+  font-style: italic;
+}
+
+.kartist-reviews::before,
+.kartist-reviews::after {
+  content: "·";
+  color: var(--rv-gold);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.kartist-reviews::before {
+  margin-right: 12px;
+}
+
+.kartist-reviews::after {
+  margin-left: 12px;
+}
+
+.kartist-avail {
+  padding: 3px 14px;
+  border: 1px solid rgb(36 75 53 / 0.16);
+  border-radius: var(--rv-radius-pill);
+  background: #d5dfc9;
+  color: var(--rv-green);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* —— Locations —— */
+.kartist-locations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 0;
+  border: 1px solid var(--rv-line);
+  border-radius: var(--rv-radius-md);
+  background: rgb(255 249 237 / 0.6);
+}
+
+.kartist-location {
+  display: flex;
+  align-items: center;
+  gap: var(--rv-space-3);
+  min-width: 0;
+  padding: 2px 18px;
+}
+
+.kartist-location + .kartist-location {
+  border-left: 1px solid var(--rv-line);
+}
+
+.kartist-location-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--rv-ivory);
+  color: var(--rv-burgundy);
+  box-shadow: var(--rv-shadow-sm);
+}
+
+.kartist-location-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kartist-location-label,
+.kartist-sublabel {
+  color: var(--rv-burgundy);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.kartist-location-value {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.kartist-bio {
+  margin: 0;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+/* —— Availability —— */
+.kartist-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rv-space-2);
+  min-width: 0;
+}
+
+.kartist-week-head {
+  display: flex;
+  align-items: center;
+  gap: var(--rv-space-4);
+}
+
+.kartist-week-head .kartist-flourish {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.kartist-sublabel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--rv-space-2);
+  font-size: 14.5px;
+}
+
+.kweek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kweek-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 86px;
+  padding: 8px 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--rv-line);
+  border-radius: var(--rv-radius-md);
+  line-height: 1.1;
+}
+
+.kweek-day small {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.kweek-num {
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.kweek-day em {
+  padding: 3px 11px 2px;
+  border-radius: var(--rv-radius-pill);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.kweek-open {
+  background: var(--rv-green-soft);
+  color: var(--rv-green);
+}
+
+.kweek-open em {
+  background: #c9d8bf;
+}
+
+.kweek-full {
+  border-color: rgb(103 41 31 / 0.25);
+  background: #ecd6c8;
+  color: var(--rv-burgundy);
+}
+
+.kweek-full .kweek-num {
+  opacity: 0.75;
+}
+
+.kweek-full em {
+  background: rgb(103 41 31 / 0.12);
+}
+
+.kweek-today {
+  border-color: var(--rv-gold);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 249 237 / 0.65),
+    inset 0 0 0 4px var(--rv-line);
+}
+
+.kweek-on {
+  outline: 2.5px solid var(--rv-gold);
+  outline-offset: 1px;
+}
+
+/* —— Skills —— */
+.kartist-skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.kartist-skills .kartist-sublabel {
+  margin-right: 6px;
+}
+
+.kartist-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rv-space-2);
+  padding: 7px 15px;
+  border: 1px solid var(--rv-line);
+  border-radius: var(--rv-radius-pill);
+  background: var(--rv-ivory);
+  box-shadow: var(--rv-shadow-sm);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.kartist-skill svg {
+  flex: none;
+  color: var(--rv-burgundy);
+}
+
+/*
+ * —— Art form engraving (extras/DecorativeArtistArtwork) ——
+ * --art-w is the space it takes; the name, speciality and rating always give that
+ * space up, so text and artwork can never overlap. Hidden (and, being lazy, not
+ * downloaded) when the card is too narrow.
+ */
+.kartist-artwork {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .kartist-masthead {
+    --art-w: 106px;
+    position: relative;
+  }
+
+  .kartist-masthead > :not(.kartist-topline, .kartist-artwork) {
+    max-width: calc(100% - var(--art-w) - 12px);
+  }
+
+  .kartist-artwork {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: var(--art-w);
+    height: 94px;
+    pointer-events: none;
+  }
+
+  /* Narrow cards show just the subject, cropped from the right of the engraving. */
+  .kartist-artwork img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right bottom;
+    mask-image: linear-gradient(to right, transparent, #000 10%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .kartist-masthead {
+    --art-w: 142px;
+  }
+
+  .kartist-artwork {
+    height: 126px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .kartist-masthead {
+    --art-w: 332px;
+  }
+
+  .kartist-artwork {
+    height: 128px;
+  }
+
+  .kartist-artwork img {
+    mask-image: none;
+  }
+}
+
+/* —— Tablet —— */
+@media (max-width: 1023px) {
+  .kartist-row {
+    grid-template-columns: 208px minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 30px;
+  }
+
+  .kartist-row::after {
+    background-size:
+      84px auto,
+      100% 100%;
+  }
+
+  .kartist-media-tools {
+    top: 11px;
+  }
+
+  .kartist-save-tools {
+    top: 77px;
+  }
+
+  .kartist-media-tools,
+  .kartist-save-tools {
+    right: 11px;
+    gap: 4px;
+  }
+
+  .kartist-media-tool,
+  .kartist-save-btn {
+    width: 29px;
+    height: 29px;
+  }
+
+  .kartist-audio-tool {
+    top: 33px;
+    right: 35px;
+  }
+
+  .kartist-avatar {
+    width: 66px;
+    height: 66px;
+  }
+
+  .kartist-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .kartist-book {
+    order: -1;
+  }
+
+  .kartist-topline .kartist-flourish {
+    display: none;
+  }
+
+  .kartist-topline {
+    flex-wrap: wrap;
+    gap: var(--rv-space-2);
+  }
+
+  .kartist-discipline,
+  .kartist-status {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .kartist-name {
+    font-size: 32px;
+  }
+
+  .kartist-instruments {
+    font-size: 12.5px;
+  }
+
+  .kartist-location {
+    gap: var(--rv-space-2);
+    padding-inline: 12px;
+  }
+
+  .kartist-location-icon {
+    display: none;
+  }
+
+  .kartist-location-value,
+  .kartist-bio {
+    font-size: 16px;
+  }
+
+  .kweek {
+    gap: 6px;
+  }
+
+  .kweek-day {
+    min-height: 74px;
+  }
+
+  .kweek-day small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .kweek-day em {
+    padding-inline: 5px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .kweek-num {
+    font-size: 21px;
+  }
+}
+
+/* —— Mobile: one column; rate and booking sit right under the name —— */
+@media (max-width: 700px) {
+  .kartist-row {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 22px 28px;
+  }
+
+  .kartist-row::before {
+    border-image-width: 44px;
+  }
+
+  .kartist-media,
+  .kartist-info {
+    display: contents;
+  }
+
+  .kartist-poster {
+    order: 1;
+    aspect-ratio: 6 / 5;
+  }
+
+  .kartist-masthead {
+    order: 2;
+    margin-top: 6px;
+  }
+
+  .kartist-footer {
+    order: 3;
+  }
+
+  .kartist-locations,
+  .kartist-bio,
+  .kartist-week,
+  .kartist-skills {
+    order: 4;
+  }
+
+  .kartist-media-tools,
+  .kartist-save-tools {
+    right: 12px;
+    gap: 6px;
+  }
+
+  .kartist-media-tools {
+    top: 14px;
+  }
+
+  .kartist-save-tools {
+    top: 98px;
+  }
+
+  .kartist-media-tool,
+  .kartist-save-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .kartist-audio-tool {
+    top: 42px;
+    right: 44px;
+  }
+
+  .kartist-avatar {
+    right: auto;
+    left: 14px;
+    width: 72px;
+    height: 72px;
+  }
+
+  .kartist-discipline,
+  .kartist-status {
+    min-height: 30px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+
+  .kartist-name {
+    font-size: 30px;
+  }
+
+  .kartist-ratingline {
+    column-gap: 9px;
+    font-size: 16px;
+  }
+
+  .kartist-reviews::before {
+    margin-right: 9px;
+  }
+
+  .kartist-reviews::after {
+    content: none;
+  }
+
+  .kartist-avail {
+    padding-inline: 10px;
+    font-size: 11.5px;
+  }
+
+  .kartist-actions {
+    grid-template-columns: 1fr 1.2fr;
+  }
+
+  .kartist-book {
+    order: 0;
+  }
+
+  .kartist-action {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  .kartist-locations {
+    grid-template-columns: 1fr;
+    padding: 4px 14px;
+  }
+
+  .kartist-location {
+    gap: var(--rv-space-3);
+    padding: 10px 0;
+  }
+
+  .kartist-location + .kartist-location {
+    border-top: 1px solid var(--rv-line);
+    border-left: 0;
+  }
+
+  .kartist-location-icon {
+    display: grid;
+  }
+
+  .kweek {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 78px;
+    gap: 8px;
+    margin-inline: -4px;
+    padding: 4px 4px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rv-gold) transparent;
+  }
+
+  .kweek-day {
+    min-height: 80px;
+    scroll-snap-align: start;
+  }
+
+  .kweek-day em {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+
+  .kartist-skills .kartist-sublabel {
+    width: 100%;
+  }
+
+  .kartist-skill {
+    font-size: 14.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kartist-row,
+  .kartist-row::before,
+  .kartist-row button {
+    transition: none;
+  }
+
+  .kartist-row:hover,
+  .kartist-row button:hover {
+    transform: none;
+  }
+}
