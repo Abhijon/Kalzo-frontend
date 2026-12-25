@@ -783,7 +783,7 @@
   }
 
   .kartist-save-tools {
-    top: 77px;
+    top: 87px;
   }
 
   .kartist-media-tools,
@@ -794,13 +794,13 @@
 
   .kartist-media-tool,
   .kartist-save-btn {
-    width: 29px;
-    height: 29px;
+    width: 34px;
+    height: 34px;
   }
 
   .kartist-audio-tool {
-    top: 33px;
-    right: 35px;
+    top: 38px;
+    right: 40px;
   }
 
   .kartist-avatar {
@@ -874,6 +874,50 @@
 
   .kweek-num {
     font-size: 21px;
+  }
+}
+
+/* Seven days only just fit beside the portrait: tighten so BOOKED stays in its box. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .kweek {
+    gap: 4px;
+  }
+
+  .kweek-day em {
+    padding-inline: 2px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .kweek-day em {
+    padding-inline: 6px;
+  }
+}
+
+/* Too narrow for seven days: the week becomes a strip to swipe. */
+@media (max-width: 519px), (min-width: 701px) and (max-width: 767px) {
+  .kweek {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 78px;
+    gap: 8px;
+    margin-inline: -4px;
+    padding: 4px 4px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rv-gold) transparent;
+  }
+
+  .kweek-day {
+    min-height: 80px;
+    scroll-snap-align: start;
+  }
+
+  .kweek-day em {
+    padding-inline: 9px;
+    font-size: 11px;
   }
 }
 
@@ -1009,36 +1053,49 @@
     display: grid;
   }
 
-  .kweek {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 78px;
-    gap: 8px;
-    margin-inline: -4px;
-    padding: 4px 4px 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: var(--rv-gold) transparent;
-  }
-
-  .kweek-day {
-    min-height: 80px;
-    scroll-snap-align: start;
-  }
-
-  .kweek-day em {
-    padding-inline: 9px;
-    font-size: 11px;
-  }
-
   .kartist-skills .kartist-sublabel {
     width: 100%;
   }
 
   .kartist-skill {
     font-size: 14.5px;
+  }
+}
+
+/* Large phones and phones held sideways: shorter portrait, whole week in view. */
+@media (min-width: 520px) and (max-width: 700px) {
+  .kartist-poster {
+    aspect-ratio: 3 / 2;
+  }
+
+  .kweek-day em {
+    padding-inline: 2px;
+  }
+}
+
+/* Smallest phones: the two buttons no longer fit side by side. */
+@media (max-width: 350px) {
+  .kartist-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .kartist-book {
+    order: -1;
+  }
+}
+
+/* Fingers get a larger target than the drawn circle. */
+@media (pointer: coarse) {
+  .kartist-media-tool:not(.kartist-audio-tool),
+  .kartist-save-btn {
+    position: relative;
+  }
+
+  .kartist-media-tool::after,
+  .kartist-save-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px -6px;
   }
 }
 

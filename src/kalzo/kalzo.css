@@ -716,84 +716,6 @@ input:focus {
   line-height: 1.15
 }
 
-.kartist-profile-media {
-  position: relative;
-  width: min(100%, 300px);
-  aspect-ratio: 3/4;
-  overflow: hidden;
-  border: 1.5px solid #c8902a;
-  border-radius: 10px;
-  background: var(--artist-ink);
-  box-shadow: 0 10px 22px rgba(42, 29, 24, 0.16);
-  margin-inline: auto;
-}
-
-.kartist-profile-photo,
-.kartist-profile-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.kartist-profile-video {
-  background: #000;
-  object-fit: cover;
-}
-
-@media (max-width: 700px) {
-  .kartist-profile-media {
-    width: min(100%, 260px);
-    border-radius: 8px;
-  }
-}
-
-.kartist-reels {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.kartist-reel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.kartist-reel-video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  max-height: min(420px, 62vh);
-  object-fit: cover;
-  background: var(--artist-ink, #1a120e);
-  border: 1.5px solid #c8902a;
-  border-radius: 10px;
-  box-shadow: 0 8px 18px rgba(42, 29, 24, 0.14);
-}
-
-@media (max-width: 700px) {
-  .kartist-reels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .kartist-reel-video {
-    max-height: min(360px, 58vh);
-    border-radius: 8px;
-  }
-}
-
-@media (max-width: 420px) {
-  .kartist-reels {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-}
-
-
 /* Talk, fees and artist-setup panels */
 .kx-panel {
   margin-top: 24px;
@@ -3562,11 +3484,11 @@ input:focus {
 
 /* site footer + support chat */
 .kf {
-  background: #2a1d16;
+  background: radial-gradient(ellipse at 50% 0%, #47201a, #321b14 62%, #2a1610);
   color: #f3e6cf;
   padding: 40px 6vw 24px;
   font-family: inherit;
-  border-top: 4px double #b87333
+  border-top: 4px double #b58a43
 }
 
 .kf-grid {
@@ -4517,6 +4439,36 @@ input:focus {
   .kpm-item:hover {
     transform: none
   }
+}
+
+/* Page ground (moved here from template.json so the profile can set its own) */
+.kroot {
+  overflow-x: hidden;
+  background-color: #E9DECA;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(255, 250, 240, .75), transparent 38%),
+    radial-gradient(ellipse at 88% 26%, rgba(150, 110, 70, .13), transparent 42%),
+    radial-gradient(ellipse at 25% 62%, rgba(150, 110, 70, .10), transparent 40%),
+    radial-gradient(ellipse at 80% 88%, rgba(255, 250, 240, .6), transparent 40%)
+}
+
+.kheader-brand {
+  text-align: center;
+  padding: 18px 0 14px
+}
+
+.kheader-est {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: #6B5246;
+  margin-top: 8px
+}
+
+.kheader-rule {
+  border-top: 1px solid #2A1D18;
+  border-bottom: 1px solid #2A1D18;
+  height: 3px
 }
 
 /* —— Professional vintage mobile header —— */

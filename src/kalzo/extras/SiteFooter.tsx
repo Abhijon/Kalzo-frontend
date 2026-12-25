@@ -32,10 +32,11 @@ export function SiteFooter() {
             >
               Join as an artist
             </button>
+            <Link to="/favorites">Favourites</Link>
           </div>
           <div>
             <h4>Help</h4>
-            <Link to="/faqs">FAQs</Link>
+            <Link to="/faqs">FAQs and policies</Link>
             <Link to="/support">Booking and artist support</Link>
           </div>
           <div>
