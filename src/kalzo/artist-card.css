@@ -725,6 +725,10 @@
     pointer-events: none;
   }
 
+  .kartist-artwork picture {
+    display: contents;
+  }
+
   /* Narrow cards show just the subject, cropped from the right of the engraving. */
   .kartist-artwork img {
     display: block;
