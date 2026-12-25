@@ -2531,10 +2531,10 @@
                                         "t": "video",
                                         "a": {
                                           "src": "{{ r.reelUrl }}",
-                                          "controls": "true",
-                                          "autoplay": "true",
+                                          "controls": "{{ r.showVideoMode }}",
+                                          "sc-camel-auto-play": "{{ r.showVideoMode }}",
                                           "muted": "{{ r.isMuted }}",
-                                          "playsinline": "true",
+                                          "sc-camel-plays-inline": "{{ r.showVideoMode }}",
                                           "preload": "metadata",
                                           "class": "kartist-art kartist-video",
                                           "aria-label": "Sample video of {{ r.name }}",
@@ -2912,11 +2912,14 @@
                                       {
                                         "t": "button",
                                         "a": {
+                                          "type": "button",
                                           "sc-camel-on-click": "{{ r.book }}",
-                                          "class": "kartist-action kartist-book"
+                                          "class": "kartist-action kartist-book",
+                                          "disabled": "{{ r.bookDisabled }}",
+                                          "title": "{{ r.bookTitle }}"
                                         },
                                         "c": [
-                                          "BOOK NOW ↗"
+                                          "{{ r.bookLabel }}"
                                         ]
                                       }
                                     ]
@@ -2934,143 +2937,175 @@
                               {
                                 "t": "div",
                                 "a": {
-                                  "class": "kartist-topline"
+                                  "class": "kartist-masthead"
                                 },
                                 "c": [
                                   {
-                                    "t": "span",
+                                    "t": "div",
                                     "a": {
-                                      "class": "kartist-discipline"
+                                      "class": "kartist-topline"
                                     },
                                     "c": [
                                       {
-                                        "t": "svg",
+                                        "t": "span",
                                         "a": {
-                                          "aria-hidden": "true",
-                                          "width": "16",
-                                          "height": "16",
-                                          "sc-camel-view-box": "0 0 24 24",
-                                          "fill": "none",
-                                          "stroke": "#9C3A22",
-                                          "stroke-width": "1.5",
-                                          "stroke-linecap": "round",
-                                          "stroke-linejoin": "round"
+                                          "class": "kartist-discipline"
                                         },
                                         "c": [
                                           {
-                                            "t": "path",
+                                            "t": "svg",
                                             "a": {
-                                              "d": "{{ r.icon }}"
-                                            },
-                                            "c": []
-                                          }
-                                        ]
-                                      },
-                                      "{{ r.craft }}"
-                                    ]
-                                  },
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "class": "kartist-status"
-                                    },
-                                    "c": [
-                                      "{{ r.status }}"
-                                    ]
-                                  }
-                                ]
-                              },
-                              {
-                                "t": "button",
-                                "a": {
-                                  "sc-camel-on-click": "{{ r.open }}",
-                                  "class": "kartist-name klink"
-                                },
-                                "c": [
-                                  "{{ r.name }}"
-                                ]
-                              },
-                              {
-                                "t": "span",
-                                "a": {
-                                  "class": "kartist-instruments"
-                                },
-                                "c": [
-                                  "{{ r.instr }}"
-                                ]
-                              },
-                              {
-                                "t": "div",
-                                "a": {
-                                  "class": "kartist-ratingline"
-                                },
-                                "c": [
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "class": "kstars-row",
-                                      "aria-label": "{{ r.rating }} out of 5 stars",
-                                      "style": "font-size: 18px"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "sc-for",
-                                        "a": {
-                                          "list": "{{ r.starItems }}",
-                                          "as": "st",
-                                          "hint-placeholder-count": "5"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kstar",
                                               "aria-hidden": "true",
-                                              "style": "{{ st.style }}"
+                                              "width": "16",
+                                              "height": "16",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.5",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
                                             },
                                             "c": [
                                               {
-                                                "t": "span",
+                                                "t": "path",
                                                 "a": {
-                                                  "class": "kstar-empty"
+                                                  "d": "{{ r.icon }}"
                                                 },
-                                                "c": [
-                                                  "★"
-                                                ]
+                                                "c": []
                                               }
                                             ]
-                                          }
+                                          },
+                                          "{{ r.craft }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-flourish",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-status"
+                                        },
+                                        "c": [
+                                          "{{ r.status }}"
                                         ]
                                       }
                                     ]
                                   },
                                   {
-                                    "t": "b",
+                                    "t": "h3",
                                     "a": {
-                                      "class": "kartist-score"
+                                      "class": "kartist-title"
                                     },
                                     "c": [
-                                      "{{ r.rating }}"
+                                      {
+                                        "t": "button",
+                                        "a": {
+                                          "sc-camel-on-click": "{{ r.open }}",
+                                          "class": "kartist-name klink"
+                                        },
+                                        "c": [
+                                          "{{ r.name }}"
+                                        ]
+                                      }
                                     ]
                                   },
                                   {
                                     "t": "span",
                                     "a": {
-                                      "class": "kartist-reviews"
+                                      "class": "kartist-instruments"
                                     },
                                     "c": [
-                                      "{{ r.reviewsText }}"
+                                      "{{ r.instr }}"
                                     ]
                                   },
                                   {
-                                    "t": "span",
+                                    "t": "div",
                                     "a": {
-                                      "class": "kartist-avail",
-                                      "style": "{{ r.availDot }}"
+                                      "class": "kartist-ratingline"
                                     },
                                     "c": [
-                                      "● {{ r.availWord }}"
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kstars-row",
+                                          "aria-label": "{{ r.rating }} out of 5 stars",
+                                          "style": "font-size: 18px",
+                                          "role": "img"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "sc-for",
+                                            "a": {
+                                              "list": "{{ r.starItems }}",
+                                              "as": "st",
+                                              "hint-placeholder-count": "5"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kstar",
+                                                  "aria-hidden": "true",
+                                                  "style": "{{ st.style }}"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "kstar-empty"
+                                                    },
+                                                    "c": [
+                                                      "★"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "b",
+                                        "a": {
+                                          "class": "kartist-score"
+                                        },
+                                        "c": [
+                                          "{{ r.rating }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-reviews"
+                                        },
+                                        "c": [
+                                          "{{ r.reviewsText }}"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-avail"
+                                        },
+                                        "c": [
+                                          "{{ r.availWord }}"
+                                        ]
+                                      }
                                     ]
+                                  },
+                                  {
+                                    "t": "kalzo-artwork",
+                                    "a": {
+                                      "art-form": "{{ r.artForm }}",
+                                      "speciality": "{{ r.speciality }}"
+                                    },
+                                    "c": []
                                   }
                                 ]
                               },
@@ -3089,19 +3124,59 @@
                                       {
                                         "t": "span",
                                         "a": {
-                                          "class": "kartist-location-label"
+                                          "class": "kartist-location-icon",
+                                          "aria-hidden": "true"
                                         },
                                         "c": [
-                                          "CURRENT LOCATION"
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "aria-hidden": "true",
+                                              "width": "20",
+                                              "height": "20",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.6",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "path",
+                                                "a": {
+                                                  "d": "M12 21.500c4.500-4.700 7-8.200 7-11.500a7 7 0 1 0-14 0c0 3.300 2.500 6.800 7 11.500z M12 7.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5z"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          }
                                         ]
                                       },
                                       {
-                                        "t": "strong",
+                                        "t": "div",
                                         "a": {
-                                          "class": "kartist-location-value"
+                                          "class": "kartist-location-text"
                                         },
                                         "c": [
-                                          "{{ r.curLoc }}"
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kartist-location-label"
+                                            },
+                                            "c": [
+                                              "CURRENT LOCATION"
+                                            ]
+                                          },
+                                          {
+                                            "t": "strong",
+                                            "a": {
+                                              "class": "kartist-location-value"
+                                            },
+                                            "c": [
+                                              "{{ r.curLoc }}"
+                                            ]
+                                          }
                                         ]
                                       }
                                     ]
@@ -3115,19 +3190,59 @@
                                       {
                                         "t": "span",
                                         "a": {
-                                          "class": "kartist-location-label"
+                                          "class": "kartist-location-icon",
+                                          "aria-hidden": "true"
                                         },
                                         "c": [
-                                          "BASE LOCATION"
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "aria-hidden": "true",
+                                              "width": "20",
+                                              "height": "20",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.6",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "path",
+                                                "a": {
+                                                  "d": "M3 11l9-7.500 9 7.500 M5.500 9v11.500h13V9 M10 20.500V15a2 2 0 0 1 4 0v5.500"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          }
                                         ]
                                       },
                                       {
-                                        "t": "strong",
+                                        "t": "div",
                                         "a": {
-                                          "class": "kartist-location-value"
+                                          "class": "kartist-location-text"
                                         },
                                         "c": [
-                                          "{{ r.baseLoc }}"
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kartist-location-label"
+                                            },
+                                            "c": [
+                                              "BASE LOCATION"
+                                            ]
+                                          },
+                                          {
+                                            "t": "strong",
+                                            "a": {
+                                              "class": "kartist-location-value"
+                                            },
+                                            "c": [
+                                              "{{ r.baseLoc }}"
+                                            ]
+                                          }
                                         ]
                                       }
                                     ]
@@ -3141,19 +3256,59 @@
                                       {
                                         "t": "span",
                                         "a": {
-                                          "class": "kartist-location-label"
+                                          "class": "kartist-location-icon",
+                                          "aria-hidden": "true"
                                         },
                                         "c": [
-                                          "PREFERRED CITIES"
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "aria-hidden": "true",
+                                              "width": "20",
+                                              "height": "20",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.6",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "path",
+                                                "a": {
+                                                  "d": "M7 14.500c2.500-2.700 4-4.700 4-6.700a4 4 0 1 0-8 0c0 2 1.500 4 4 6.700z M7 7.800h.01 M17.500 11c2-2.100 3.200-3.700 3.200-5.300a3.200 3.200 0 1 0-6.400 0c0 1.600 1.200 3.200 3.200 5.300z M17.500 5.700h.01 M7 18c0 2 1.500 3 3.500 3h4c4 0 5-5 1.500-6"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          }
                                         ]
                                       },
                                       {
-                                        "t": "strong",
+                                        "t": "div",
                                         "a": {
-                                          "class": "kartist-location-value"
+                                          "class": "kartist-location-text"
                                         },
                                         "c": [
-                                          "{{ r.prefLoc }}"
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kartist-location-label"
+                                            },
+                                            "c": [
+                                              "PREFERRED CITIES"
+                                            ]
+                                          },
+                                          {
+                                            "t": "strong",
+                                            "a": {
+                                              "class": "kartist-location-value"
+                                            },
+                                            "c": [
+                                              "{{ r.prefLoc }}"
+                                            ]
+                                          }
                                         ]
                                       }
                                     ]
@@ -3176,18 +3331,59 @@
                                 },
                                 "c": [
                                   {
-                                    "t": "span",
+                                    "t": "div",
                                     "a": {
-                                      "class": "kartist-sublabel"
+                                      "class": "kartist-week-head"
                                     },
                                     "c": [
-                                      "THIS WEEK"
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-sublabel"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "aria-hidden": "true",
+                                              "width": "18",
+                                              "height": "18",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.6",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "path",
+                                                "a": {
+                                                  "d": "M4 5.500h16v15H4z M4 10h16 M8 3v4 M16 3v4 M8 14h.01 M12 14h.01 M16 14h.01 M8 17h.01 M12 17h.01"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          },
+                                          "THIS WEEK"
+                                        ]
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kartist-flourish",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      }
                                     ]
                                   },
                                   {
                                     "t": "div",
                                     "a": {
-                                      "class": "kweek"
+                                      "class": "kweek",
+                                      "role": "group",
+                                      "aria-label": "Availability this week for {{ r.name }}"
                                     },
                                     "c": [
                                       {
@@ -3246,6 +3442,29 @@
                                       "class": "kartist-sublabel"
                                     },
                                     "c": [
+                                      {
+                                        "t": "svg",
+                                        "a": {
+                                          "aria-hidden": "true",
+                                          "width": "18",
+                                          "height": "18",
+                                          "sc-camel-view-box": "0 0 24 24",
+                                          "fill": "none",
+                                          "stroke": "currentColor",
+                                          "stroke-width": "1.6",
+                                          "stroke-linecap": "round",
+                                          "stroke-linejoin": "round"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "path",
+                                            "a": {
+                                              "d": "M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12z M8.500 14L7 21.500l5-2.700 5 2.700L15.500 14 M12 6.500l.8 1.700 1.900.2-1.400 1.300.4 1.800-1.700-.9-1.700.9.4-1.800-1.400-1.300 1.900-.2z"
+                                            },
+                                            "c": []
+                                          }
+                                        ]
+                                      },
                                       "SKILLS"
                                     ]
                                   },
@@ -3262,7 +3481,30 @@
                                           "class": "kartist-skill"
                                         },
                                         "c": [
-                                          "✦ {{ sk }}"
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "aria-hidden": "true",
+                                              "width": "15",
+                                              "height": "15",
+                                              "sc-camel-view-box": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "1.6",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "path",
+                                                "a": {
+                                                  "d": "{{ sk.icon }}"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          },
+                                          "{{ sk.label }}"
                                         ]
                                       }
                                     ]

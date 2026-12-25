@@ -6,6 +6,7 @@ import { Fragment, createElement, useEffect, useReducer, useRef, type ReactNode 
 import { KalzoLogic } from "./logic.js";
 import template from "./template.json";
 import "./kalzo.css";
+import "./artist-card.css";
 import { KalzoTalk, KalzoFees, type FlowInfo } from "./extras/Extras";
 import { PatronGate } from "./extras/PatronGate";
 import { startDirectBooking } from "./extras/bookingClick";
@@ -22,6 +23,7 @@ import { loadArtForms } from "./extras/artist/artFormsCatalog";
 import { loadLocations } from "./extras/artist/locationsCatalog";
 import { VintageFilterSelect, type VintageOption } from "./extras/VintageFilterSelect";
 import "./extras/vintage-dropdowns.css";
+import { DecorativeArtistArtwork } from "./extras/DecorativeArtistArtwork";
 import { JoinArtistButton } from "./extras/JoinArtistModal";
 
 type Node = string | { t: string; a: Record<string, string>; c: Node[] };
@@ -155,6 +157,14 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
     return <KalzoWord key={key} size={n.a["size"] ?? "1em"} tone={n.a["tone"] ?? "bronze"} />;
   if (n.t === "kalzo-saved")
     return <SavedList key={key} items={(scope["savedItems"] as SavedItem[]) ?? []} />;
+  if (n.t === "kalzo-artwork")
+    return (
+      <DecorativeArtistArtwork
+        key={key}
+        artForm={String(val(n.a["art-form"] ?? "", scope) ?? "")}
+        speciality={String(val(n.a["speciality"] ?? "", scope) ?? "")}
+      />
+    );
   if (n.t === "kalzo-bookingroom") return <BookingRoom key={key} />;
   if (n.t === "kalzo-join-artist")
     return (
