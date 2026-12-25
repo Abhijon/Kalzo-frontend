@@ -46,6 +46,7 @@ export class KalzoLogic extends DCLogic {
     super(props);
     this.publicArtists = [];
     this.artistDetails = {};
+    this.detailErrors = {};
     this._verifiedReqId = 0;
     this.mediaDurations = {};
     /** GET /art-forms map: { Type: subtypes[] } — finder uses main types only. */
@@ -2891,8 +2892,7 @@ export class KalzoLogic extends DCLogic {
       "Commands the room",
       "Good value",
       "Courteous",
-    ],
-      tf = [0.82, 0.71, 0.76, 0.62, 0.55, 0.6];
+    ];
     var realTagMap = {};
     if (Array.isArray(a.reviewList) && a.reviewList.length) {
       a.reviewList.forEach(function (rv) {
@@ -2911,19 +2911,7 @@ export class KalzoLogic extends DCLogic {
           .sort(function (x, y) {
             return y.count - x.count;
           })
-      : a.reviews > 0
-        ? TAGS.map(function (t, i) {
-            return {
-              label: t,
-              count: Math.max(
-                1,
-                Math.round(a.reviews * tf[i] * (0.75 + ((a.seed >>> (i * 2)) % 5) / 10)),
-              ),
-            };
-          }).sort(function (x, y) {
-            return y.count - x.count;
-          })
-        : [];
+      : [];
     var who = [
       ["ANKIT S.", "BIRTHDAY", "2 WEEKS AGO"],
       ["POOJA M.", "SANGEET", "LAST MONTH"],
@@ -2950,8 +2938,8 @@ export class KalzoLogic extends DCLogic {
     var primaryVideoUrl = a.sample ? sampleReel.url : primaryReelUrl || a.faceVideoUrl || "";
     var reelList = a.sample ? [sampleReel.url, sampleReel.url] : (a.reelUrls && a.reelUrls.length ? a.reelUrls : (primaryReelUrl ? [primaryReelUrl] : []));
     var showreelTime =
-      (self.mediaDurations && liveFaceVideoUrl && self.mediaDurations[liveFaceVideoUrl]) ||
       (self.mediaDurations && primaryVideoUrl && self.mediaDurations[primaryVideoUrl]) ||
+      (self.mediaDurations && liveFaceVideoUrl && self.mediaDurations[liveFaceVideoUrl]) ||
       "";
     var catIdx = CATS.indexOf(a.cat);
     var artImg =
@@ -2959,7 +2947,81 @@ export class KalzoLogic extends DCLogic {
       (catIdx >= 0 && ART[catIdx]) ||
       ART[0] ||
       artistPhoto(a);
+    // Attribute pills: patrons' own review tags first, then facts from the profile.
+    var PICON = {
+      music: "M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+      pin: "M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+      plane: "M17.8 19.2 16 11l3.500-3.500a2.100 2.100 0 0 0-3-3L13 8 4.800 6.200l-1.300 1.300L10 11l-3.500 3.500-2.500-.5-1 1 3.500 2 2 3.500 1-1-.5-2.500L12.500 13.500l3.500 7z",
+      globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z",
+      star: "m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z",
+      shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4",
+      video: "M3 6h12v12H3z M15 10l6-3v10l-6-3",
+      car: "M4 16h16 M5 16l1.500-6h11l1.500 6 M4 16v3h3v-2h10v2h3v-3 M8 13h.01 M16 13h.01",
+    };
+    var travelTerms = a.sample
+      ? ""
+      : a.travelSetting === "excluding"
+        ? "Travel from " +
+          rupees((a.pricing && a.pricing.travel_charge_inr) || 0) +
+          " · stay from " +
+          rupees((a.pricing && a.pricing.stay_charge_inr) || 0)
+        : a.travelSetting === "none"
+          ? ""
+          : "Travel & stay included";
+    var traits = top3.slice(0, 3).map(function (t) {
+      return { label: t.label, icon: PICON.star };
+    });
+    if (!a.sample) {
+      if (a.faceVideoUrl) traits.push({ label: "Verified on live video", icon: PICON.video });
+      if (a.travelSetting === "none") traits.push({ label: "Performs locally", icon: PICON.pin });
+      else if (a.travelSetting !== "excluding")
+        traits.push({ label: "Travel & stay included", icon: PICON.car });
+      if (reelList.length)
+        traits.push({
+          label: reelList.length + (reelList.length === 1 ? " reel to watch" : " reels to watch"),
+          icon: PICON.music,
+        });
+    }
+    var detail = (self.artistDetails && self.artistDetails[a.id]) || null;
+    var detailFailed = !a.sample && !detail && !!(self.detailErrors && self.detailErrors[a.id]);
+    var detailLoading = !a.sample && !detail && !detailFailed;
+    var reviewRows = Array.isArray(a.reviewList) ? a.reviewList : [];
+    var hasDist = Object.keys(a.ratingBreakdown || {}).some(function (k) {
+      return Number(a.ratingBreakdown[k]) > 0;
+    });
+    var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
     var sel = {
+      artForm: a.cat,
+      catLine: a.cat.toUpperCase(),
+      hasPhoto: !!artistPhoto(a),
+      noPhoto: !artistPhoto(a),
+      photoPoster: artistPhoto(a) || undefined,
+      initial: a.name.trim().charAt(0).toUpperCase(),
+      // Long names step down a size so they stay within two or three lines.
+      nameClass: "kprofile-name" + (a.name.length > 28 || /\S{15,}/.test(a.name) ? " is-long" : ""),
+      hasRating: a.reviews > 0,
+      unrated: !(a.reviews > 0),
+      reviewsText: a.reviews + (a.reviews === 1 ? " review" : " reviews"),
+      statusLabel: a.sample ? "SAMPLE PROFILE" : "VERIFIED ARTIST",
+      hasTravelTerms: !!travelTerms,
+      travelTerms: travelTerms,
+      coverVideoOn: s.media === "video" && !!primaryVideoUrl,
+      coverPhotoOn: !(s.media === "video" && !!primaryVideoUrl),
+      canPlay: s.media !== "video" && !!primaryVideoUrl,
+      hasLiveVideo: !!liveFaceVideoUrl,
+      noLiveVideo: !liveFaceVideoUrl,
+      hasReels: reelList.length > 0,
+      reelsLoading: !reelList.length && detailLoading,
+      reelsEmpty: !reelList.length && !detailLoading && !detailFailed,
+      reelsFailed: !reelList.length && detailFailed,
+      hasReviewRows: reviewRows.length > 0,
+      reviewsLoading: !reviewRows.length && detailLoading,
+      reviewsEmpty: !reviewRows.length && !detailLoading && !detailFailed && !(detail && detail.reviewsFailed),
+      reviewsFailed: !reviewRows.length && (detailFailed || !!(detail && detail.reviewsFailed)),
+      reviewsEmptyText: a.reviews
+        ? "Patrons have rated " + aFirst + ", but no written reviews yet."
+        : "No reviews yet. The first patron’s words will appear here.",
+      hasDist: hasDist,
       photo: artistPhoto(a),
       art: artImg,
       artPhoto: artImg,
@@ -2969,8 +3031,8 @@ export class KalzoLogic extends DCLogic {
       videoPoster: "",
       showreelTime: showreelTime,
       showreelCaption:
-        "SHOWREEL · " +
-        (showreelTime || (a.sample ? "3:12" : "0:09")) +
+        "SHOWREEL" +
+        (showreelTime ? " · " + showreelTime : "") +
         " · RECORDED BY " +
         aFirst.toUpperCase(),
       onLiveMeta: function (ev) {
@@ -3009,17 +3071,33 @@ export class KalzoLogic extends DCLogic {
       reviews: a.reviews,
       starStr: starStr(a.rating),
       starItems: starItems(a.rating),
+      // Only what we really know: a field with no value is left out.
       facts: [
-        { k: "DISCIPLINE", v: a.cat.replace(/s$/, "") + " — " + a.craft },
-        { k: "BASED IN", v: a.city + ", " + a.state },
-        { k: "TRAVELS TO", v: a.travels.length ? a.travels.join(", ") : "Anywhere in " + a.state },
-        { k: "LANGUAGES", v: a.langs },
-        { k: "RATING", v: a.rating.toFixed(1) + " ★ from " + a.reviews + " patrons" },
+        { k: "Discipline", v: a.cat.replace(/s$/, "") + (a.craft && a.craft !== a.cat ? " – " + a.craft : ""), icon: PICON.music },
+        { k: "Based in", v: [a.city, a.state].filter(Boolean).join(", "), icon: PICON.pin },
         {
-          k: "IDENTITY",
-          v: a.sample ? "Sample only · not identity verified" : "Identity verified",
+          k: "Travels to",
+          v: a.travels.length ? a.travels.join(", ") : a.state ? "Anywhere in " + a.state : "",
+          icon: PICON.plane,
         },
-      ],
+        { k: "Languages", v: a.langs, icon: PICON.globe },
+        {
+          k: "Rating",
+          v: a.reviews
+            ? a.rating.toFixed(1) + " ★ from " + a.reviews + (a.reviews === 1 ? " patron" : " patrons")
+            : "",
+          icon: PICON.star,
+        },
+        {
+          k: "Identity",
+          v: a.sample ? "Sample only · not identity verified" : "Identity verified",
+          icon: PICON.shield,
+        },
+      ].filter(function (f) {
+        return !!f.v;
+      }),
+      traits: traits,
+      hasTraits: traits.length > 0,
       topTags: top3.slice(0, 3).map(function (t) {
         return t.label;
       }),
@@ -3056,7 +3134,8 @@ export class KalzoLogic extends DCLogic {
           video: url,
           // Never use the profile photo as a reel poster — let the video show its own frame.
           poster: "",
-          n: ["I", "II", "III", "IV"][i],
+          n: ROMAN[i] || String(i + 1),
+          primary: i === a.primaryReel,
           title: i === a.primaryReel ? "Primary reel" : "Reel " + (i + 1),
           len: "",
           thumb: "",
@@ -3087,13 +3166,30 @@ export class KalzoLogic extends DCLogic {
     };
     var tabs = [
       ["about", "Reels"],
-      ["avail", "The diary"],
-      ["reviews", "Reviews"],
-    ].map(function (t) {
+      ["avail", "The Diary"],
+      ["reviews", a.reviews ? "Reviews (" + a.reviews + ")" : "Reviews"],
+    ].map(function (t, ti, allTabs) {
       var on = s.tab === t[0];
       return {
+        id: "kprofile-tab-" + t[0],
+        panel: "kprofile-panel-" + t[0],
+        focus: on ? 0 : -1,
+        icon: {
+          about: "M4 4h16v16H4z M10 9l5 3-5 3z",
+          avail: "M3 5c3-1.500 6-1 9 1 3-2 6-2.500 9-1v14c-3-1.500-6-1-9 1-3-2-6-2.500-9-1z M12 6v14",
+          reviews: PICON.star,
+        }[t[0]],
         label: t[1],
         on: on,
+        keys: function (ev) {
+          var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+          if (!step) return;
+          ev.preventDefault();
+          var next = allTabs[(ti + step + allTabs.length) % allTabs.length][0];
+          self.setState({ tab: next });
+          var el = document.getElementById("kprofile-tab-" + next);
+          if (el) el.focus();
+        },
         pick: function () {
           self.setState({ tab: t[0] });
         },
@@ -3654,6 +3750,8 @@ export class KalzoLogic extends DCLogic {
     return {
       isHome: s.screen === "home",
       isProfile: s.screen === "profile",
+      pageClass: s.screen === "profile" ? "kroot kroot-profile" : "kroot",
+      mediaClass: "kprofile-media" + (s.media === "video" ? " is-video" : ""),
       isBook: s.screen === "book",
       isPay: s.screen === "pay",
       isDone: s.screen === "done",
@@ -3928,6 +4026,17 @@ export class KalzoLogic extends DCLogic {
       bookedDatesSummary: bookedDatesList.join(" · "),
       pickedText: picked,
       selIsFav: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited),
+      selFavText: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
+        ? "SAVED TO FAVOURITES"
+        : "SAVE TO FAVOURITES",
+      bookDisabled: !!a.sample,
+      inviteLabel: a.sample ? "NOT BOOKABLE" : "SEND AN INVITATION",
+      inviteTitle: a.sample
+        ? "Sample profile: booking is not available"
+        : "Send an invitation to " + a.name,
+      retryDetail: function () {
+        if (self.retryDetail) self.retryDetail();
+      },
       selFavLabel: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
         ? "♥ ON YOUR FAVOURITES LIST"
         : "♡ SAVE TO FAVOURITES",
@@ -4145,8 +4254,26 @@ export class KalzoLogic extends DCLogic {
       },
       tabAvail: function () {
         self.setState({ tab: "avail" });
+        // On small screens the tabs sit away from the booking panel: bring them into view.
+        if (typeof window !== "undefined")
+          setTimeout(function () {
+            var el = document.getElementById("kprofile-tab-avail");
+            if (el) {
+              // Leave the page alone when the diary is already well in view.
+              var top = el.getBoundingClientRect().top;
+              if (top < 0 || top > window.innerHeight * 0.35)
+                el.scrollIntoView({
+                  block: "start",
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+                });
+              el.focus({ preventScroll: true });
+            }
+          }, 0);
       },
       goBook: function () {
+        if (a.sample) return;
         if (dayOff(a, s.bDay) && firstOpenDayIdx >= 0) {
           self.setState({ screen: "book", bDay: firstOpenDayIdx, slot: null });
         } else {

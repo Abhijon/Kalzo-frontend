@@ -1,0 +1,1477 @@
+/*
+ * Artist profile page — "Royal Vintage", shares the --rv-* tokens with the artist card.
+ * Everything here is scoped to the profile screen (.kroot-profile / .kprofile) except the
+ * brand band and site footer at the end, which every screen of the home route shares.
+ */
+
+.kroot-profile {
+  isolation: isolate;
+  /* clip, not hidden: hidden would stop the booking plaque from sticking */
+  overflow-x: clip;
+  background-color: var(--rv-page);
+  background-image:
+    radial-gradient(ellipse at 18% 6%, rgb(255 250 238 / 0.85), transparent 42%),
+    radial-gradient(ellipse at 84% 34%, rgb(181 138 67 / 0.1), transparent 46%),
+    radial-gradient(ellipse at 22% 78%, rgb(181 138 67 / 0.08), transparent 42%);
+}
+
+.kroot-profile::before,
+.kroot-profile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  width: 220px;
+  aspect-ratio: 300 / 270;
+  background: url("../assets/royal-vintage/corner-spray.svg") 0 0 / 100% 100% no-repeat;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.kroot-profile::before {
+  left: 0;
+}
+
+.kroot-profile::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* —— Header: same markup, text and links as every other page; only the finish is richer —— */
+.kroot-profile .kheader-nav .knav {
+  border-color: var(--rv-gold);
+  outline-color: rgb(181 138 67 / 0.45);
+  background: linear-gradient(180deg, var(--rv-ivory), #f0dfbc);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 249 237 / 0.7),
+    0 2px 0 var(--rv-burgundy),
+    0 6px 14px -8px rgb(74 40 20 / 0.5);
+}
+
+.kroot-profile .kheader-nav .knav::before,
+.kroot-profile .kheader-nav .knav::after {
+  color: var(--rv-gold);
+}
+
+.kroot-profile .kheader-nav .knav:hover {
+  background: linear-gradient(180deg, #7d3226, var(--rv-burgundy));
+  box-shadow:
+    inset 0 0 0 2px rgb(216 186 122 / 0.35),
+    0 4px 0 var(--rv-burgundy-deep),
+    0 12px 22px -10px rgb(74 40 20 / 0.6);
+}
+
+.kroot-profile .ksearch-vtg {
+  border-color: var(--rv-burgundy-deep);
+  outline-color: rgb(181 138 67 / 0.6);
+  background: radial-gradient(circle at 35% 30%, #8b3a2d, var(--rv-burgundy) 70%) !important;
+}
+
+.kroot-profile .kbrand-tag {
+  color: var(--rv-burgundy);
+}
+
+.kroot-profile .kheader-est {
+  color: var(--rv-text-muted);
+}
+
+@media (min-width: 761px) {
+  .kroot-profile .kbrand-tag {
+    font-size: 21px;
+  }
+
+  .kroot-profile .kheader-brand {
+    padding-bottom: 8px;
+  }
+
+  /* The double rule becomes a gold one with an ornament at its centre. */
+  .kroot-profile .kheader-rule {
+    height: 24px;
+    border: 0;
+    background:
+      url("../assets/royal-vintage/flourish.svg") center / 84px auto no-repeat,
+      linear-gradient(90deg, transparent, var(--rv-gold) 12%) left center / calc(50% - 50px) 1px
+        no-repeat,
+      linear-gradient(270deg, transparent, var(--rv-gold) 12%) right center / calc(50% - 50px) 1px
+        no-repeat;
+  }
+}
+
+/* —— Page grid —— */
+.kprofile {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 4px 24px 48px;
+  box-sizing: border-box;
+  color: var(--rv-text);
+  font-family: var(--rv-serif);
+}
+
+/* :where keeps this reset weaker than every component class below */
+:where(.kprofile) :is(p, h1, h2, h3, dl, dd, ul, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.kprofile button {
+  cursor: pointer;
+}
+
+.kprofile :is(button, video):focus-visible,
+.kbookbar button:focus-visible {
+  outline: 2.5px solid var(--rv-burgundy);
+  outline-offset: 3px;
+}
+
+.kplaque button:focus-visible {
+  outline-color: var(--rv-gold-light);
+}
+
+.kprofile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rv-text);
+  font: 500 16px/1 var(--rv-serif);
+  text-transform: capitalize;
+}
+
+.kprofile-back svg {
+  transition: transform var(--rv-ease);
+}
+
+.kprofile-back:hover svg {
+  transform: translateX(-3px);
+}
+
+.kprofile-grid {
+  display: grid;
+  grid-template:
+    "media info info" auto
+    "media traits plaque" 1fr
+    "content content plaque" auto
+    "actions actions plaque" 1fr
+    / 296px minmax(0, 1fr) 336px;
+  gap: 0 52px;
+  margin-top: 8px;
+}
+
+.kprofile-media {
+  grid-area: media;
+}
+
+.kprofile-info {
+  grid-area: info;
+}
+
+.kprofile-traits {
+  grid-area: traits;
+}
+
+.kprofile-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+.kprofile-actions {
+  grid-area: actions;
+  min-width: 0;
+}
+
+.kplaque-col {
+  grid-area: plaque;
+}
+
+/* —— Gallery —— */
+.kprofile-media {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kprofile-cover {
+  position: relative;
+}
+
+.kprofile-frame {
+  position: relative;
+  overflow: hidden;
+  padding: 7px;
+  border-radius: 20px;
+  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  filter: drop-shadow(0 8px 12px rgb(64 26 22 / 0.18));
+}
+
+.kprofile-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/portrait-frame.svg") 60 / 30px stretch;
+  pointer-events: none;
+}
+
+.kprofile-frame > :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--rv-page-deep), var(--rv-ivory));
+  color: transparent;
+  object-fit: cover;
+}
+
+.kprofile-frame > img {
+  transition: transform 0.6s ease;
+}
+
+.kprofile-frame:hover > img {
+  transform: scale(1.03);
+}
+
+.kprofile-frame > video {
+  background: #1a120e;
+}
+
+.kprofile-crest {
+  position: absolute;
+  z-index: 2;
+  top: -9px;
+  left: 50%;
+  width: 56px;
+  height: 21px;
+  background: url("../assets/royal-vintage/crest.svg") center / contain no-repeat;
+  transform: translateX(-50%);
+}
+
+.kprofile-play {
+  position: absolute;
+  z-index: 2;
+  right: 22px;
+  bottom: 22px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid var(--rv-gold-light);
+  border-radius: 50%;
+  background: rgb(51 27 20 / 0.72);
+  color: var(--rv-ivory);
+  transition:
+    background-color var(--rv-ease),
+    transform var(--rv-ease);
+}
+
+.kprofile-play:hover {
+  background: var(--rv-burgundy);
+  transform: scale(1.06);
+}
+
+.kprofile-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.kprofile-caption span:first-child {
+  color: var(--rv-text-muted);
+  font: 500 11.5px/1.5 var(--rv-mono);
+  letter-spacing: 0.1em;
+}
+
+.kprofile-caption strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kprofile-star {
+  color: #c27c12;
+}
+
+.kprofile-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--rv-gold);
+  border-radius: 14px;
+  background: var(--rv-ivory);
+}
+
+.kprofile-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--rv-text);
+  font: 500 16px/1 var(--rv-serif);
+  transition: background-color var(--rv-ease);
+}
+
+.kprofile-toggle button:not([aria-pressed="true"]):hover {
+  background: var(--rv-page);
+}
+
+.kprofile-toggle [aria-pressed="true"] {
+  background: var(--rv-burgundy);
+  color: var(--rv-ivory);
+  box-shadow: inset 0 0 0 1px var(--rv-burgundy-deep);
+}
+
+.kprofile-second {
+  padding-inline: 12px;
+  animation: kprofile-fade 0.3s ease both;
+}
+
+.kprofile-second .kprofile-frame {
+  aspect-ratio: 3 / 2;
+}
+
+.kprofile-initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--rv-page-deep), var(--rv-ivory));
+  color: var(--rv-burgundy);
+  font-size: 120px;
+  line-height: 1;
+}
+
+.kprofile-cover .kprofile-cover-img {
+  object-position: center 22%;
+}
+
+.kprofile-live {
+  display: grid;
+  gap: 8px;
+}
+
+@keyframes kprofile-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* —— Who they are —— */
+.kprofile-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  align-items: end;
+  gap: 24px;
+}
+
+.kprofile-eyebrow {
+  color: var(--rv-burgundy);
+  font: 500 13px/1.4 var(--rv-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kprofile-name {
+  margin-top: 12px;
+  color: var(--rv-text);
+  font-size: clamp(42px, 4.6vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.kprofile-name.is-long {
+  font-size: clamp(32px, 3vw, 42px);
+  line-height: 1.12;
+}
+
+.kprofile-tick {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 14px;
+  border-radius: 50%;
+  background: var(--rv-green);
+  color: var(--rv-ivory);
+  vertical-align: 0.24em;
+}
+
+.kprofile-craft {
+  margin-top: 10px;
+  color: var(--rv-burgundy);
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.kprofile-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.kprofile-rating strong {
+  font-weight: 600;
+}
+
+.kprofile-dot {
+  color: var(--rv-gold);
+  font-weight: 700;
+}
+
+.kprofile-dot:has(+ .kprofile-status) {
+  display: none;
+}
+
+.kprofile-status {
+  padding: 5px 14px 4px;
+  border: 1px solid var(--rv-green);
+  border-radius: var(--rv-radius-pill);
+  background: var(--rv-green-soft);
+  color: var(--rv-green);
+  font: 500 12px/1.4 var(--rv-mono);
+  letter-spacing: 0.08em;
+}
+
+.kprofile-art .kartist-artwork {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.kprofile-art .kartist-artwork picture {
+  display: contents;
+}
+
+.kprofile-art .kartist-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: none;
+}
+
+.kprofile-bio {
+  max-width: 46em;
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* —— Specifications —— */
+.kprofile-specs {
+  position: relative;
+  margin-top: 40px;
+  padding: 26px 24px 12px;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/panel-frame.svg") 40 fill / 22px stretch;
+}
+
+.kprofile-specs-title {
+  position: absolute;
+  top: -17px;
+  left: 34px;
+  min-height: 34px;
+  padding: 8px 18px;
+  box-sizing: border-box;
+  border: 1px solid var(--rv-burgundy-deep);
+  border-radius: 9px;
+  background: var(--rv-burgundy);
+  box-shadow:
+    inset 0 0 0 2px var(--rv-burgundy),
+    inset 0 0 0 3px rgb(216 185 121 / 0.5);
+  color: var(--rv-ivory);
+  font: 500 13px/1.3 var(--rv-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kprofile-specs-title::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 1px);
+  width: 62px;
+  height: 18px;
+  background: url("../assets/royal-vintage/flourish.svg") center / contain no-repeat;
+  transform: translateY(-50%);
+}
+
+.kprofile-fact {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.kprofile-fact + .kprofile-fact {
+  border-top: 1px solid var(--rv-line);
+}
+
+.kprofile-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--rv-burgundy);
+  font: 500 12.5px/1.3 var(--rv-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kprofile-fact dt svg {
+  flex: none;
+  color: var(--rv-burgundy-deep);
+}
+
+.kprofile-fact dd {
+  padding: 12px 0 12px 22px;
+  border-left: 1px solid var(--rv-line);
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* —— Attribute pills —— */
+.kprofile-traits ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.kprofile-traits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border: 1px solid var(--rv-gold);
+  border-radius: var(--rv-radius-pill);
+  background: rgb(255 249 237 / 0.7);
+  font-size: 16.5px;
+  font-style: italic;
+  line-height: 1.3;
+  transition: background-color var(--rv-ease);
+}
+
+.kprofile-traits li:hover {
+  background: var(--rv-ivory);
+}
+
+.kprofile-traits svg {
+  flex: none;
+  color: var(--rv-burgundy);
+}
+
+/* —— Tabs —— */
+.kprofile-content {
+  padding-top: 36px;
+}
+
+.kprofile-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  border-bottom: 1.5px solid var(--rv-burgundy);
+  scrollbar-width: none;
+}
+
+.kprofile-tabs button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: var(--rv-text);
+  font: 500 18px/1 var(--rv-serif);
+  white-space: nowrap;
+  transition: background-color var(--rv-ease);
+}
+
+.kprofile-tabs button:not([aria-selected="true"]):hover {
+  background: rgb(181 138 67 / 0.14);
+}
+
+.kprofile-tabs button {
+  scroll-margin-top: 84px;
+}
+
+.kprofile-tabs button:focus-visible {
+  outline-offset: -4px;
+}
+
+.kprofile-tabs [aria-selected="true"] {
+  background: var(--rv-burgundy);
+  color: var(--rv-ivory);
+}
+
+.kprofile-tabs [aria-selected="true"]:focus-visible {
+  outline-color: var(--rv-gold-light);
+}
+
+.kprofile-tabpanel {
+  padding-top: 26px;
+  animation: kprofile-fade 0.3s ease both;
+}
+
+/* —— Reels —— */
+.kprofile-reels,
+.kprofile-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.kreel-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 2px solid var(--rv-gold);
+  border-radius: 14px;
+  background: #1a120e;
+  box-shadow:
+    0 0 0 3px var(--rv-ivory),
+    0 0 0 4px var(--rv-line),
+    0 8px 16px rgb(64 26 22 / 0.18);
+}
+
+.kreel-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.kreel-frame video[controls] {
+  object-fit: contain;
+}
+
+.kreel-frame:hover video:not([controls]) {
+  transform: scale(1.03);
+}
+
+.kreel[data-status="loading"] .kreel-frame::before,
+.kprofile-skeleton i {
+  background: linear-gradient(100deg, transparent 30%, rgb(255 249 237 / 0.35) 50%, transparent 70%)
+    0 0 / 300% 100%;
+  animation: kprofile-shimmer 1.6s linear infinite;
+}
+
+.kreel[data-status="loading"] .kreel-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@keyframes kprofile-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.kreel-play {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 0;
+  background: linear-gradient(transparent 55%, rgb(26 18 14 / 0.75));
+  color: var(--rv-ivory);
+}
+
+.kreel-play span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: rgb(26 18 14 / 0.45);
+  transition: background-color var(--rv-ease);
+}
+
+.kreel-play:hover span {
+  background: var(--rv-burgundy);
+}
+
+.kprofile .kreel-play:focus-visible {
+  outline-color: var(--rv-gold-light);
+  outline-offset: -6px;
+}
+
+.kreel-play time {
+  padding-bottom: 4px;
+  font: 500 15px/1 var(--rv-mono);
+}
+
+.kreel-failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--rv-page);
+  font-size: 16px;
+  font-style: italic;
+  text-align: center;
+}
+
+.kprofile .kreel-no {
+  margin-top: 14px;
+  color: var(--rv-burgundy);
+  font: 500 12px/1.4 var(--rv-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kreel-title {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* —— Loading, empty and failed —— */
+.kprofile-skeleton i {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background-color: var(--rv-page-deep);
+}
+
+.kprofile-skeleton.is-lines {
+  grid-template-columns: 1fr;
+}
+
+.kprofile-skeleton.is-lines i {
+  height: 110px;
+  aspect-ratio: auto;
+}
+
+.kprofile-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 30px 20px;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background: rgb(255 249 237 / 0.5);
+  font-size: 18px;
+  font-style: italic;
+  text-align: center;
+}
+
+.kprofile-state-gem {
+  color: var(--rv-gold);
+  font-size: 22px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.kprofile-textbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--rv-burgundy);
+  font: 600 16px/1 var(--rv-serif);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kprofile .krev-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Undrawn corner marks: as flex items they left a blank strip above the stars. */
+.kprofile .krev-card > .kf-corner,
+.kprofile .krev-tags-summary:empty {
+  display: none;
+}
+
+.kprofile .krev-summary-grid:not(:has(.krev-dist-box)) {
+  display: block;
+}
+
+/* —— Booking plaque —— */
+.kplaque {
+  position: sticky;
+  top: 20px;
+  margin-top: 14px;
+  padding: 54px 30px 36px;
+  border: 1px solid transparent;
+  border-image: url("../assets/royal-vintage/booking-plaque.svg") 136 60 60 60 fill / 67px 29.5px
+    29.5px 29.5px stretch;
+  color: var(--rv-ivory);
+  filter: drop-shadow(0 14px 18px rgb(51 27 20 / 0.28));
+  text-align: center;
+}
+
+.kplaque-eyebrow {
+  color: #ecd3a0;
+  font: 500 12px/1.4 var(--rv-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.kplaque-brand {
+  margin-top: 2px;
+  color: #ecd3a0;
+  font-size: 23px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.kprofile .kplaque-price {
+  margin-top: 12px;
+  font-size: clamp(46px, 4.4vw, 58px);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.kprofile .kplaque-unit {
+  margin-top: 6px;
+  font-size: 18px;
+  font-style: italic;
+}
+
+.kprofile .kplaque-terms {
+  margin-top: 4px;
+  color: #dccfb4;
+  font-size: 15px;
+}
+
+.kplaque-rule {
+  display: block;
+  height: 22px;
+  margin: 12px 0 10px;
+  background:
+    url("../assets/royal-vintage/flourish.svg") center / 66px auto no-repeat,
+    linear-gradient(rgb(216 185 121 / 0.55), rgb(216 185 121 / 0.55)) left center / calc(50% - 38px)
+      1px no-repeat,
+    linear-gradient(rgb(216 185 121 / 0.55), rgb(216 185 121 / 0.55)) right center /
+      calc(50% - 38px) 1px no-repeat;
+}
+
+.kprofile .kplaque-hour {
+  margin-top: 4px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.kplaque-diary {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--rv-ivory);
+  font: italic 500 17px/1 var(--rv-serif);
+  text-decoration: underline;
+  text-decoration-color: var(--rv-gold-light);
+  text-underline-offset: 5px;
+}
+
+.kplaque-invite,
+.kplaque-fav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font: 500 14px/1.2 var(--rv-mono);
+  letter-spacing: 0.06em;
+  transition:
+    background-color var(--rv-ease),
+    box-shadow var(--rv-ease),
+    transform var(--rv-ease);
+}
+
+.kplaque-invite {
+  margin-top: 8px;
+  border: 1px solid #f1dba6;
+  background: linear-gradient(#efcf8d, #d9ab58);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 249 237 / 0.35),
+    0 3px 8px rgb(0 0 0 / 0.25);
+  color: #321b14;
+}
+
+.kplaque-invite:not(:disabled):hover {
+  background: linear-gradient(#f6dca3, #e3b867);
+  transform: translateY(-1px);
+}
+
+.kplaque-invite:not(:disabled):active {
+  transform: none;
+}
+
+.kprofile .kplaque-invite:disabled {
+  border-color: rgb(216 185 121 / 0.5);
+  background: rgb(255 249 237 / 0.1);
+  box-shadow: none;
+  color: #dccfb4;
+  cursor: not-allowed;
+}
+
+.kplaque-fav {
+  min-height: 46px;
+  margin-top: 12px;
+  border: 1px solid var(--rv-gold-light);
+  background: none;
+  color: var(--rv-ivory);
+  font-size: 13px;
+}
+
+.kplaque-fav:hover {
+  background: rgb(255 249 237 / 0.1);
+}
+
+.kplaque-fav[aria-pressed="true"] {
+  background: var(--rv-burgundy);
+}
+
+.kplaque-fav[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.kprofile .kplaque-safe {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  color: #eadfc8;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.kplaque-safe svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--rv-gold-light);
+}
+
+/* —— Quick actions —— */
+.kprofile-actions {
+  padding-top: 34px;
+}
+
+.kprofile-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kprofile .kprofile-contact button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  height: auto;
+  padding: 0 20px;
+  border: 1px solid var(--rv-gold);
+  border-radius: 12px;
+  background: var(--rv-ivory);
+  box-shadow: var(--rv-shadow-sm);
+  color: var(--rv-text);
+  font: 500 16px/1 var(--rv-serif);
+  transition:
+    background-color var(--rv-ease),
+    box-shadow var(--rv-ease);
+}
+
+.kprofile .kprofile-contact button:hover {
+  background: var(--rv-page);
+  box-shadow: var(--rv-shadow-md);
+}
+
+.kprofile .kprofile-contact :is(.is-main, [aria-pressed="true"]) {
+  border-color: var(--rv-burgundy-deep);
+  background: var(--rv-burgundy);
+  color: var(--rv-ivory);
+}
+
+.kprofile .kprofile-contact .is-main:hover {
+  background: var(--rv-burgundy-deep);
+}
+
+.kprofile .kprofile-contact button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* —— Phone / tablet booking bar —— */
+.kbookbar {
+  display: none;
+}
+
+/* —— Brand band and footer (shared) —— */
+.kbrandfoot {
+  position: relative;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.kbrandfoot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 20px 32px;
+  padding: 34px 0 42px;
+  border-top: 1px solid var(--rv-gold);
+}
+
+.kword-royal {
+  filter: brightness(0.62) saturate(1.15) hue-rotate(-14deg);
+}
+
+.kbrandfoot-divider {
+  width: 13px;
+  height: 92px;
+  background:
+    radial-gradient(circle, var(--rv-gold) 3px, transparent 3.5px) center / 13px 13px no-repeat,
+    linear-gradient(transparent, var(--rv-gold), transparent) center / 1px 100% no-repeat;
+}
+
+.kbrandfoot-copy {
+  max-width: 440px;
+}
+
+.kbrandfoot-copy p {
+  margin: 0;
+}
+
+.kbrandfoot-tag {
+  color: var(--rv-burgundy);
+  font-size: 27px;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.kbrandfoot-copy .kbrandfoot-desc {
+  margin-top: 8px;
+  color: var(--rv-text-muted);
+  font: 500 11.5px/1.7 var(--rv-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* —— Laptop and tablet landscape —— */
+@media (max-width: 1180px) {
+  .kprofile-grid {
+    grid-template-columns: 260px minmax(0, 1fr) 312px;
+    column-gap: 34px;
+  }
+
+  .kprofile-head {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+
+  .kprofile-fact {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+
+  .kprofile-reels,
+  .kprofile-skeleton {
+    gap: 18px;
+  }
+
+  .kprofile-contact {
+    gap: 8px;
+  }
+
+  .kprofile .kprofile-contact button {
+    gap: 7px;
+    padding-inline: 12px;
+    font-size: 15.5px;
+  }
+}
+
+/* —— Tablet: the plaque joins the page and the booking bar takes over —— */
+@media (max-width: 960px) {
+  .kprofile-grid {
+    grid-template:
+      "media info" auto
+      "media traits" 1fr
+      "content content" auto
+      "plaque plaque" auto
+      "actions actions" auto
+      / 220px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .kprofile-head {
+    grid-template-columns: 1fr;
+  }
+
+  .kprofile-art {
+    display: none;
+  }
+
+  .kbrandfoot-row {
+    flex-wrap: nowrap;
+  }
+
+  .kplaque {
+    position: static;
+    max-width: 440px;
+    margin: 36px auto 0;
+  }
+
+  .kprofile-specs {
+    padding-inline: 20px;
+  }
+
+  .kprofile-fact {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+
+  .kprofile-fact dd {
+    padding-left: 16px;
+    font-size: 17px;
+  }
+
+  .kbookbar {
+    position: fixed;
+    z-index: 55;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--rv-gold);
+    background: #1f4231;
+    box-shadow: 0 -8px 20px rgb(51 27 20 / 0.28);
+    color: var(--rv-ivory);
+    font-family: var(--rv-serif);
+    transition:
+      transform 0.28s ease,
+      visibility 0.28s;
+  }
+
+  .kbookbar[data-hidden="true"] {
+    transform: translateY(105%);
+    visibility: hidden;
+  }
+
+  .kbookbar p {
+    min-width: 0;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .kbookbar strong {
+    font-size: 24px;
+    font-variant-numeric: lining-nums;
+    font-weight: 600;
+  }
+
+  .kbookbar em {
+    font-size: 15px;
+  }
+
+  .kbookbar span {
+    display: block;
+    margin-top: 2px;
+    color: #dccfb4;
+    font-size: 13.5px;
+  }
+
+  .kbookbar .kplaque-invite {
+    flex: none;
+    width: auto;
+    min-height: 48px;
+    margin: 0;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+
+  /* Room for the bar under the footer, and the help button above it. */
+  body:has(.kbookbar) .kf {
+    padding-bottom: 104px;
+  }
+
+  body:has(.kbookbar:not([data-hidden="true"])) .kf-fab {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+/* —— Phone: one column, both photos side by side so the name comes early —— */
+@media (max-width: 700px) {
+  .kroot-profile::before,
+  .kroot-profile::after {
+    width: 110px;
+  }
+
+  .kprofile {
+    padding: 0 16px 40px;
+  }
+
+  .kprofile-grid {
+    grid-template:
+      "media" auto
+      "info" auto
+      "traits" auto
+      "content" auto
+      "plaque" auto
+      "actions" auto
+      / minmax(0, 1fr);
+    margin-top: 6px;
+  }
+
+  .kprofile-media {
+    display: grid;
+    grid-template:
+      "cover second" auto
+      "caption toggle" auto
+      / minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kprofile-cover {
+    grid-area: cover;
+  }
+
+  .kprofile-media > .kprofile-caption {
+    grid-area: caption;
+  }
+
+  .kprofile-toggle {
+    grid-area: toggle;
+  }
+
+  .kprofile-second {
+    grid-area: second;
+    align-self: end;
+    padding: 0;
+  }
+
+  .kprofile-second .kprofile-frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  .kprofile-second .kprofile-frame::after {
+    border-image-width: 22px;
+  }
+
+  .kprofile-toggle button {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .kprofile-play {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  /* Watching: the reel gets the whole width. */
+  .kprofile-media.is-video {
+    grid-template:
+      "cover cover" auto
+      "caption toggle" auto
+      "second second" auto
+      / minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .is-video .kprofile-frame,
+  .is-video .kprofile-second .kprofile-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .kprofile-info {
+    margin-top: 26px;
+  }
+
+  .kprofile-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .kprofile-art {
+    display: block;
+    order: -1;
+    width: min(100%, 300px);
+    margin-inline: auto;
+  }
+
+  .kprofile-name {
+    font-size: clamp(36px, 11vw, 48px);
+  }
+
+  .kprofile-name.is-long {
+    font-size: clamp(27px, 7.8vw, 34px);
+  }
+
+  .kprofile-tick {
+    width: 22px;
+    height: 22px;
+    margin-left: 10px;
+  }
+
+  .kprofile-craft {
+    font-size: 21px;
+  }
+
+  .kprofile-bio {
+    font-size: 18px;
+  }
+
+  .kprofile-specs {
+    margin-top: 36px;
+    padding: 24px 16px 8px;
+  }
+
+  .kprofile-specs-title {
+    left: 20px;
+  }
+
+  .kprofile-fact {
+    grid-template-columns: 1fr;
+    padding: 10px 0;
+  }
+
+  .kprofile-fact dt {
+    font-size: 12px;
+  }
+
+  .kprofile-fact dd {
+    padding: 2px 0 0 30px;
+    border: 0;
+  }
+
+  .kprofile-content {
+    padding-top: 30px;
+  }
+
+  .kprofile-tabs {
+    gap: 0;
+  }
+
+  .kprofile-tabs button {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 7px;
+    padding-inline: 12px;
+    font-size: 16.5px;
+  }
+
+  .kprofile-reels,
+  .kprofile-skeleton {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  /* The featured reel leads. */
+  .kreel:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .kreel:first-child .kreel-frame {
+    aspect-ratio: 16 / 10;
+  }
+
+  .kplaque {
+    padding-inline: 26px;
+  }
+
+  .kprofile-contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kprofile .kprofile-contact button {
+    justify-content: center;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+
+  .kbrandfoot-divider {
+    display: none;
+  }
+
+  .kbrandfoot-row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+/* The header stays in view here, so jumps to the tabs must stop below it. */
+@media (max-width: 760px) {
+  .kprofile-tabs button {
+    scroll-margin-top: 146px;
+  }
+}
+
+/* Small phones: the bar keeps the price and the button only. */
+@media (max-width: 360px) {
+  .kbookbar span {
+    display: none;
+  }
+
+  .kbookbar .kplaque-invite {
+    padding-inline: 10px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .kbookbar em {
+    display: block;
+  }
+
+  .kprofile-tabs svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprofile *,
+  .kprofile *::before,
+  .kbookbar {
+    animation: none;
+    transition: none;
+  }
+}

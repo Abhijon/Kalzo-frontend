@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { MessageSquare, Video, Heart, Calendar, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MessageSquare, Video, Heart, CalendarDays, X } from "lucide-react";
 import { favoriteArtist } from "@/lib/patron.functions";
 import { api, getAuthToken, getStoredUser, unwrapData } from "@/lib/api";
 import { PatronGate } from "./PatronGate";
@@ -17,8 +16,10 @@ export function ArtistContact({
 }) {
   const favorite = useServerFn(favoriteArtist),
     nav = useNavigate();
-  const [error, setError] = useState(""),
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null),
     [busy, setBusy] = useState(false);
+  const setDone = (text: string) => setNotice({ text, ok: true });
+  const setError = (text: string) => setNotice(text ? { text, ok: false } : null);
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [askAuth, setAskAuth] = useState(false);
   const [pendingAction, setPendingAction] = useState<"chat" | "call" | "look" | "book" | null>(null);
@@ -88,11 +89,11 @@ export function ArtistContact({
       void chat();
     } else if (act === "look") {
       void favorite({ data: { artist, list: "look" } })
-        .then(() => setError("Saved to look later."))
+        .then(() => setDone("Saved to look later."))
         .catch((e) => setError(e.message));
     } else if (act === "book") {
       void favorite({ data: { artist, list: "book" } })
-        .then(() => setError("Saved to book later."))
+        .then(() => setDone("Saved to book later."))
         .catch((e) => setError(e.message));
     }
   }, [isUserAuthed, pendingAction]);
@@ -147,12 +148,12 @@ export function ArtistContact({
     if (nextState) {
       void api.favorites
         .add(artist)
-        .then(() => setError("Saved to favourites."))
+        .then(() => setDone("Saved to favourites."))
         .catch((e) => setError(e.message));
     } else {
       void api.favorites
         .remove(artist)
-        .then(() => setError("Removed from favourites."))
+        .then(() => setDone("Removed from favourites."))
         .catch((e) => setError(e.message));
     }
   };
@@ -164,14 +165,14 @@ export function ArtistContact({
       return;
     }
     void favorite({ data: { artist, list: "book" } })
-      .then(() => setError("Saved to book later."))
+      .then(() => setDone("Saved to book later."))
       .catch((e) => setError(e.message));
   };
 
   return (
-    <div className="kl-account !min-h-0 !p-4">
+    <div>
       {askAuth && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="kl-account fixed inset-0 z-50 flex items-center justify-center !bg-black/60 p-4 backdrop-blur-sm">
           <div className="relative max-h-[92vh] w-full max-w-[640px] overflow-y-auto">
             <PatronGate
               onBack={() => {
@@ -182,35 +183,41 @@ export function ArtistContact({
           </div>
         </div>
       )}
-      <div className="kl-actions">
-        <Button disabled={busy} onClick={() => handleChat("chat")}>
-          <MessageSquare size={16} />
-          Chat with artist
-        </Button>
-        <Button variant="outline" disabled={busy} onClick={() => handleChat("call")}>
-          <Video size={16} />
-          Virtual call · Zoom
-        </Button>
-        <Button
-          variant={isSaved ? "default" : "outline"}
-          onClick={handleLook}
-          className={isSaved ? "!bg-[#9C3A22] !text-[#F7EFDC] !border-[#9C3A22]" : ""}
+      <div className="kprofile-contact">
+        <button
+          type="button"
+          className="is-main"
+          disabled={busy}
+          onClick={() => handleChat("chat")}
         >
-          <Heart size={16} className={isSaved ? "fill-[#F7EFDC] text-[#F7EFDC]" : ""} />
+          <MessageSquare size={17} aria-hidden="true" />
+          Chat with artist
+        </button>
+        <button type="button" disabled={busy} onClick={() => handleChat("call")}>
+          <Video size={17} aria-hidden="true" />
+          Virtual call · Zoom
+        </button>
+        <button type="button" aria-pressed={isSaved} onClick={handleLook}>
+          <Heart size={17} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
           {isSaved ? "Saved in favourites" : "To look later"}
-        </Button>
-        <Button variant="outline" onClick={handleBook}>
+        </button>
+        <button type="button" onClick={handleBook}>
+          <CalendarDays size={17} aria-hidden="true" />
           To book
-        </Button>
+        </button>
       </div>
-      {error && (
-        <div className="kl-alert-banner kl-alert-banner-error" role="status" style={{ margin: "10px 0" }}>
-          <span>{error}</span>
+      {notice && (
+        <div
+          className={`kl-alert-banner kl-alert-banner-${notice.ok ? "success" : "error"}`}
+          role="status"
+          style={{ margin: "14px 0 0" }}
+        >
+          <span>{notice.text}</span>
           <button
             type="button"
             className="kl-alert-close-btn"
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label="Dismiss message"
           >
             <X size={14} aria-hidden="true" />
           </button>
