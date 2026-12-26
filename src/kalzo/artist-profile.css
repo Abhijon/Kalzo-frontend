@@ -6,6 +6,11 @@
 
 .kroot-profile {
   isolation: isolate;
+  /* isolation makes this page its own layer, which would trap the hamburger menu (z 95) and
+     the booking bar inside it, letting the site footer (rendered after it) paint on top.
+     Lifting the whole layer above the footer keeps the menu and bar on top, as on main. */
+  position: relative;
+  z-index: 1;
   /* clip, not hidden: hidden would stop the booking plaque from sticking */
   overflow-x: clip;
   background-color: var(--rv-page);
@@ -237,6 +242,16 @@
 
 .kprofile-frame > video {
   background: #1a120e;
+}
+
+/* Top frame playing the primary reel: full width like the face video below, 3:4, and the
+   whole reel is shown (contain) so heads and feet are never cut off. */
+.kprofile-media.is-video .kprofile-cover .kprofile-frame {
+  aspect-ratio: 3 / 4;
+}
+
+.kprofile-media.is-video .kprofile-cover .kprofile-frame > video {
+  object-fit: contain;
 }
 
 .kprofile-crest {
@@ -633,25 +648,30 @@
   animation: kprofile-fade 0.3s ease both;
 }
 
-/* —— Reels —— */
+/* —— Reels —— (same portrait shape as main: 9:16 cards, thin gold border) */
 .kprofile-reels,
 .kprofile-skeleton {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.kreel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 .kreel-frame {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  border: 2px solid var(--rv-gold);
-  border-radius: 14px;
+  aspect-ratio: 9 / 16;
+  max-height: min(420px, 62vh);
+  border: 1.5px solid #c8902a;
+  border-radius: 10px;
   background: #1a120e;
-  box-shadow:
-    0 0 0 3px var(--rv-ivory),
-    0 0 0 4px var(--rv-line),
-    0 8px 16px rgb(64 26 22 / 0.18);
+  box-shadow: 0 8px 18px rgba(42, 29, 24, 0.14);
 }
 
 .kreel-frame video {
@@ -746,25 +766,29 @@
 }
 
 .kprofile .kreel-no {
-  margin-top: 14px;
-  color: var(--rv-burgundy);
-  font: 500 12px/1.4 var(--rv-mono);
-  letter-spacing: 0.12em;
+  margin-top: 0;
+  color: #9c3a22;
+  font: 500 11px/1.4 "DM Mono", monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.kreel-title {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.3;
+.kprofile .kreel-title {
+  margin: 0;
+  font-family: Newsreader, serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #2a1d18;
 }
 
 /* —— Loading, empty and failed —— */
 .kprofile-skeleton i {
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 9 / 16;
+  max-height: min(420px, 62vh);
   border: 1px solid var(--rv-line);
-  border-radius: 14px;
+  border-radius: 10px;
   background-color: var(--rv-page-deep);
 }
 
@@ -1026,7 +1050,7 @@
   color: var(--rv-ivory);
 }
 
-.kprofile .kprofile-contact .is-main:hover {
+.kprofile .kprofile-contact :is(.is-main, [aria-pressed="true"]):hover {
   background: var(--rv-burgundy-deep);
 }
 
@@ -1314,9 +1338,13 @@
       / minmax(0, 1.5fr) minmax(0, 1fr);
   }
 
-  .is-video .kprofile-frame,
+  /* Face video keeps its current shape; the primary reel above stays portrait 3:4 (as on main). */
   .is-video .kprofile-second .kprofile-frame {
     aspect-ratio: 4 / 3;
+  }
+
+  .kprofile-media.is-video .kprofile-cover .kprofile-frame {
+    aspect-ratio: 3 / 4;
   }
 
   .kprofile-info {
@@ -1398,19 +1426,17 @@
     font-size: 16.5px;
   }
 
+  /* Two portrait reels per row, as on main — no full-width featured reel. */
   .kprofile-reels,
   .kprofile-skeleton {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 16px;
+    gap: 12px;
   }
 
-  /* The featured reel leads. */
-  .kreel:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .kreel:first-child .kreel-frame {
-    aspect-ratio: 16 / 10;
+  .kreel-frame,
+  .kprofile-skeleton i {
+    max-height: min(360px, 58vh);
+    border-radius: 8px;
   }
 
   .kplaque {

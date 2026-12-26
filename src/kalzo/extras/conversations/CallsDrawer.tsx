@@ -32,6 +32,13 @@ function isUpcoming(m: DrawerMeeting, now = Date.now()) {
   return OPEN.has(m.status) && endsAt(m) > now;
 }
 
+/** A pending request or a confirmed call that hasn't ended (failed setups don't count). */
+export function hasActiveCall(meetings: DrawerMeeting[], now = Date.now()) {
+  return meetings.some(
+    (m) => (m.status === "pending" || m.status === "scheduled") && endsAt(m) > now,
+  );
+}
+
 /** Counts for the header button: open calls, and invites waiting on me. */
 export function callCounts(meetings: DrawerMeeting[]) {
   const now = Date.now();

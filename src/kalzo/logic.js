@@ -23,6 +23,8 @@ import { getStoredUser, getAuthToken, api, unwrapData } from "@/lib/api";
 import { openArtistCannotBookModal, openArtistCannotFavoriteModal, openGuestBookingModal, openGuestFavoriteModal } from "./extras/JoinArtistModal";
 
 var SAVED_KEY = "kalzo-saved";
+/** The mounted engine; only it answers favourite requests. */
+var activeEngine = null;
 export function loadSaved() {
   try {
     if (typeof window === "undefined") return {};
@@ -104,9 +106,25 @@ export class KalzoLogic extends DCLogic {
     };
     this.tx = null;
     this.artistPortraits = new Map();
-    if (typeof window !== "undefined") {
-      window.addEventListener("kalzo:booked", () =>
-        this.setState({
+    /** Window listeners live in attach(), so an engine that is unmounted stops listening. */
+    this._detach = null;
+    this.syncFavoritesFromApi();
+  }
+
+  /**
+   * Connect this engine to window events; returns the cleanup. Called from Kalzo's
+   * useEffect, so each mount listens exactly once and an unmounted engine never acts —
+   * otherwise every visit to the page left one more engine answering every event
+   * (e.g. one favourite tap sending several POSTs).
+   */
+  attach() {
+    if (typeof window === "undefined") return function () { };
+    if (this._detach) return this._detach;
+    var self = this;
+    activeEngine = this;
+    var handlers = {
+      "kalzo:booked": function () {
+        self.setState({
           screen: "done",
           esc: 0,
           otpIn: "",
@@ -117,32 +135,47 @@ export class KalzoLogic extends DCLogic {
           payBusy: false,
           payErr: "",
           payRetry: false,
-        }),
-      );
-      window.addEventListener("kalzo:book-failed", (e) =>
-        this.setState({
+        });
+      },
+      "kalzo:book-failed": function (e) {
+        self.setState({
           payBusy: false,
           payRetry: Boolean(e.detail && e.detail.canRetry !== false),
-          payErr:
-            (e.detail && e.detail.reason) ||
-            "Booking failed. Please try again.",
-        }),
-      );
-      window.addEventListener("kalzo:favorites-cleared", () => {
-        this.setState({ saved: {} });
-        if (this._notify) this._notify();
-      });
-      window.addEventListener("storage", (e) => {
+          payErr: (e.detail && e.detail.reason) || "Booking failed. Please try again.",
+        });
+      },
+      "kalzo:favorites-cleared": function () {
+        self.setState({ saved: {} });
+        self.publishSaved(null);
+      },
+      // Components (e.g. the profile contact buttons) ask the engine to change a favourite
+      // instead of touching storage or the API — one owner, always in sync.
+      "kalzo:favorite-request": function (e) {
+        if (activeEngine !== self) return; // only the live engine may call the API
+        var d = (e && e.detail) || {};
+        if (d.id) self.setFavorite(String(d.id), !!d.saved, d.source);
+      },
+      storage: function (e) {
         if (e && e.key === SAVED_KEY) {
           try {
             var updated = JSON.parse(e.newValue || "{}") || {};
-            this.setState({ saved: updated });
-            if (this._notify) this._notify();
+            self.setState({ saved: updated });
+            self.publishSaved(null);
           } catch { }
         }
+      },
+    };
+    Object.keys(handlers).forEach(function (type) {
+      window.addEventListener(type, handlers[type]);
+    });
+    this._detach = function () {
+      Object.keys(handlers).forEach(function (type) {
+        window.removeEventListener(type, handlers[type]);
       });
-    }
-    this.syncFavoritesFromApi();
+      if (activeEngine === self) activeEngine = null;
+      self._detach = null;
+    };
+    return this._detach;
   }
 
   /**
@@ -171,17 +204,110 @@ export class KalzoLogic extends DCLogic {
                 ? raw.favoriteArtistIds
                 : [];
         if (Array.isArray(ids)) {
+          var cur = self.state.saved || {};
           var newSaved = {};
           ids.forEach(function (id) {
-            newSaved[id] = "look";
+            // Keep the existing list mark ("look" / "book") when the server agrees.
+            newSaved[id] = cur[id] || "look";
+          });
+          // A tap still on its way to the server wins over this (older) server snapshot.
+          var pending = self._favPending || {};
+          Object.keys(pending).forEach(function (id) {
+            if (!pending[id]) return;
+            if (cur[id]) newSaved[id] = cur[id];
+            else delete newSaved[id];
           });
           persistSaved(newSaved);
           self.setState({ saved: newSaved });
-          if (self._notify) self._notify();
+          self.publishSaved(null);
         }
       })
       .catch(function (err) {
         console.warn("syncFavoritesFromApi error:", err);
+      });
+  }
+
+  /**
+   * Tell every listener (header heart count, booking plaque, profile contact buttons)
+   * the current favourites. id = the artist that changed, or null for a full refresh.
+   */
+  publishSaved(id, extra) {
+    if (typeof window === "undefined") return;
+    var saved = this.state.saved || {};
+    try {
+      window.dispatchEvent(
+        new CustomEvent("kalzo:favorite-toggled", {
+          detail: Object.assign({ id: id, isAdded: id ? !!saved[id] : false, saved: saved }, extra || {}),
+        }),
+      );
+    } catch (e) { }
+  }
+
+  /** Save (true) or remove (false) an artist, whatever list it is on. */
+  setFavorite(id, want, source) {
+    var user = getStoredUser();
+    var role = (user && user.role ? String(user.role) : "").toUpperCase();
+    if (!getAuthToken() || !user) {
+      openGuestFavoriteModal();
+      this.publishSaved(id, { source: source });
+      return;
+    }
+    if (role === "ARTIST") {
+      openArtistCannotFavoriteModal();
+      this.publishSaved(id, { source: source });
+      return;
+    }
+    var cur = this.state.saved || {};
+    if (!!cur[id] === want) {
+      this.publishSaved(id, { source: source, synced: want });
+      return;
+    }
+    var f = Object.assign({}, cur);
+    if (want) f[id] = "look";
+    else delete f[id];
+    this.commitSaved(id, f, source);
+  }
+
+  /**
+   * The only place favourites change: state + storage + listeners at once (instant UI),
+   * then the API, queued per artist so rapid taps can't race. A failed call rolls back.
+   */
+  commitSaved(id, f, source) {
+    var self = this;
+    persistSaved(f);
+    this.setState({ saved: f });
+    this.publishSaved(id, { source: source });
+
+    if (!this._favSyncChain) this._favSyncChain = {};
+    if (!this._favPending) this._favPending = {};
+    this._favPending[id] = (this._favPending[id] || 0) + 1;
+    var prev = this._favSyncChain[id] || Promise.resolve();
+    this._favSyncChain[id] = prev
+      .then(function () {
+        var want = !!(self.state.saved || {})[id];
+        return (want ? api.favorites.add(id) : api.favorites.remove(id))
+          .then(function (res) {
+            if (res && res.error) throw new Error(res.error.message || "Could not update favourites.");
+            self.publishSaved(id, { source: source, synced: want });
+          })
+          .catch(function (err) {
+            console.warn("Favorite API sync failed:", err);
+            // Undo only if nothing newer changed this artist meanwhile.
+            var now = Object.assign({}, self.state.saved || {});
+            if (!!now[id] === want) {
+              if (want) delete now[id];
+              else now[id] = "look";
+              persistSaved(now);
+              self.setState({ saved: now });
+            }
+            self.publishSaved(id, {
+              source: source,
+              error: (err && err.message) || "Could not update favourites. Please try again.",
+            });
+          });
+      })
+      .finally(function () {
+        self._favPending[id] = Math.max(0, (self._favPending[id] || 1) - 1);
       });
   }
 
@@ -3028,6 +3154,8 @@ export class KalzoLogic extends DCLogic {
       video: primaryVideoUrl,
       primaryReelVideo: primaryVideoUrl,
       liveVideo: liveFaceVideoUrl,
+      // "#t=0.1" makes phones paint the first frame instead of a black box before play.
+      liveVideoSrc: liveFaceVideoUrl ? liveFaceVideoUrl + "#t=0.1" : "",
       videoPoster: "",
       showreelTime: showreelTime,
       showreelCaption:
@@ -3655,35 +3783,8 @@ export class KalzoLogic extends DCLogic {
         openArtistCannotFavoriteModal();
         return;
       }
-      var f = nextSaved(s.saved, id, want);
-      var isAdded = !!f[id];
-      persistSaved(f);
-      self.setState({ saved: f });
-      if (self._notify) self._notify();
-
-      if (typeof window !== "undefined") {
-        try {
-          window.dispatchEvent(
-            new CustomEvent("kalzo:favorite-toggled", { detail: { id: id, isAdded: isAdded } }),
-          );
-        } catch (e) { }
-      }
-
-      // Always sync with backend API for authenticated patrons
-      if (!self._favSyncChain) self._favSyncChain = {};
-      var prevPromise = self._favSyncChain[id] || Promise.resolve();
-      self._favSyncChain[id] = prevPromise
-        .then(function () {
-          var curWanted = !!self.state.saved[id];
-          if (curWanted) {
-            return api.favorites.add(id);
-          } else {
-            return api.favorites.remove(id);
-          }
-        })
-        .catch(function (err) {
-          console.warn("Favorite API sync warning:", err);
-        });
+      // Read the live state, not this render's snapshot, so taps from other buttons count.
+      self.commitSaved(id, nextSaved(self.state.saved || {}, id, want));
     }
     var isFromFav = Boolean(
       s.fromFavorites ||

@@ -832,6 +832,12 @@ export const api = {
         method: "POST",
         body: data,
       }),
+    /** PATCH /bookings/:id/review — patron edits their review (allowed for 15 days) */
+    update: (bookingId: string, data: { rating: number; body: string; tags?: string[] }) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/review`, {
+        method: "PATCH",
+        body: data,
+      }),
     /** GET /bookings/:id/review */
     forBooking: (bookingId: string) =>
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/review`),

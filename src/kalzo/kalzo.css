@@ -4511,35 +4511,39 @@ input:focus {
   box-shadow: 0 2px 0 #4A2A16, 0 8px 18px -8px rgba(0, 0, 0, .55)
 }
 
-.kmenu-btn.is-open .kmenu-bars i {
-  background: #FBF3E2
+.kmenu-btn.is-open .kmenu-bars rect {
+  fill: #FBF3E2
+}
+
+.kmenu-btn.is-open .kmenu-bars {
+  shape-rendering: geometricPrecision
 }
 
 .kmenu-bars {
-  display: grid;
-  gap: 4px;
-  width: 16px
-}
-
-.kmenu-bars i {
   display: block;
-  height: 1.5px;
-  border-radius: 2px;
-  background: #5C3A1E;
-  transition: transform .28s ease, opacity .2s ease, width .2s ease
+  width: 16px;
+  height: 14px;
+  overflow: visible;
+  shape-rendering: crispEdges
 }
 
-.kmenu-btn.is-open .kmenu-bars i:nth-child(1) {
-  transform: translateY(5.5px) rotate(45deg)
+.kmenu-bars rect {
+  fill: #5C3A1E;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .28s ease, opacity .2s ease
 }
 
-.kmenu-btn.is-open .kmenu-bars i:nth-child(2) {
-  opacity: 0;
-  width: 0
+.kmenu-btn.is-open .kmenu-bars rect:nth-child(1) {
+  transform: translateY(6px) rotate(45deg)
 }
 
-.kmenu-btn.is-open .kmenu-bars i:nth-child(3) {
-  transform: translateY(-5.5px) rotate(-45deg)
+.kmenu-btn.is-open .kmenu-bars rect:nth-child(2) {
+  opacity: 0
+}
+
+.kmenu-btn.is-open .kmenu-bars rect:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg)
 }
 
 .kmenu-scrim {
@@ -4709,7 +4713,7 @@ input:focus {
   right: 6px
 }
 
-.kmenu-link:hover,
+/* Keyboard focus always highlights. */
 .kmenu-link:focus-visible {
   transform: translateY(-1px);
   background: linear-gradient(180deg, #9A6B3F, #6B4226);
@@ -4718,11 +4722,26 @@ input:focus {
   outline-color: rgba(232, 190, 132, .55)
 }
 
-.kmenu-link:hover::before,
-.kmenu-link:hover::after,
 .kmenu-link:focus-visible::before,
 .kmenu-link:focus-visible::after {
   color: #E8BE84
+}
+
+/* Hover only on real pointers: on touch screens a tap leaves a "sticky" hover, which made
+   a link look selected when the menu reopened (e.g. after logout). */
+@media (hover: hover) and (pointer: fine) {
+  .kmenu-link:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, #9A6B3F, #6B4226);
+    color: #FBF3E2 !important;
+    box-shadow: 0 3px 0 #4A2A16, 0 10px 16px -10px rgba(74, 40, 20, .7);
+    outline-color: rgba(232, 190, 132, .55)
+  }
+
+  .kmenu-link:hover::before,
+  .kmenu-link:hover::after {
+    color: #E8BE84
+  }
 }
 
 .kmenu-profile {
@@ -4752,11 +4771,13 @@ input:focus {
   color: #3B2418 !important
 }
 
-.kmenu-profile .knav.k-profile-entry:hover {
-  background: linear-gradient(180deg, #9A6B3F, #6B4226) !important;
-  color: #FBF3E2 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #4A2A16, 0 10px 16px -10px rgba(74, 40, 20, .7) !important
+@media (hover: hover) and (pointer: fine) {
+  .kmenu-profile .knav.k-profile-entry:hover {
+    background: linear-gradient(180deg, #9A6B3F, #6B4226) !important;
+    color: #FBF3E2 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 #4A2A16, 0 10px 16px -10px rgba(74, 40, 20, .7) !important
+  }
 }
 
 .kmenu-profile .knav::before,
@@ -4934,7 +4955,7 @@ input:focus {
 @media (prefers-reduced-motion: reduce) {
   .kmenu-panel,
   .kmenu-scrim,
-  .kmenu-bars i,
+  .kmenu-bars rect,
   .kmenu-link {
     transition: none
   }

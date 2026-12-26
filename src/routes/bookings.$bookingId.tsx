@@ -31,6 +31,7 @@ function Room() {
   const { b, err, loading, reload } = useBookingById(bookingId);
   const [payBusy, setPayBusy] = useState(false);
   const [payErr, setPayErr] = useState("");
+  const [editingReview, setEditingReview] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => void reload(), 15000);
@@ -97,6 +98,20 @@ function Room() {
     <BookingDetailView
       booking={b}
       audience="patron"
+      onEditReview={() => setEditingReview(true)}
+      reviewEditor={
+        editingReview && b.review ? (
+          <CompletionReview
+            booking={b.id}
+            existing={b.review}
+            onCancel={() => setEditingReview(false)}
+            onSaved={() => {
+              setEditingReview(false);
+              void reload();
+            }}
+          />
+        ) : undefined
+      }
       actions={
         needsPayment ? (
           <div className="kb-pay-action-card">

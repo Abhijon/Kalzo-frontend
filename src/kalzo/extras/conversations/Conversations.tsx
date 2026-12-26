@@ -33,7 +33,8 @@ import {
   type ChatSocketMessage,
 } from "@/lib/chatSocket";
 import { ScheduledCalls } from "./ScheduledCalls";
-import { CallsDrawer, callCounts } from "./CallsDrawer";
+import { CallsDrawer, callCounts, hasActiveCall } from "./CallsDrawer";
+import { CallNudgeDialog, useCallNudge } from "./CallNudge";
 
 /** Await a Kalzo API call and throw its friendly message on failure. */
 async function callApi<T>(p: Promise<{ data: T; error: { message: string } | null }>) {
@@ -626,6 +627,11 @@ export function ConversationRoom({
     d?.conversation?.artist_name?.trim() ||
     "Participant";
   const calls = callCounts(d?.meetings ?? []);
+  // Skip the popup while this chat has a pending request or a confirmed call not yet ended.
+  const nudge = useCallNudge(id, {
+    callsLoaded: d?.conversation?.id === id,
+    hasOpenCall: hasActiveCall(d?.meetings ?? []),
+  });
 
   return (
     <>
@@ -913,6 +919,15 @@ export function ConversationRoom({
           </p>
         </section>
       </div>
+      <CallNudgeDialog
+        open={nudge.show}
+        participantName={participantLabel}
+        onDismiss={nudge.close}
+        onSchedule={() => {
+          nudge.close();
+          setOpen(true);
+        }}
+      />
       <CallsDrawer
         open={callsOpen}
         onOpenChange={setCallsOpen}

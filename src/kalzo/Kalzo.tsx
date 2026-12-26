@@ -124,6 +124,7 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
         key={key}
         artist={String(scope["selectedArtistId"] ?? "")}
         signed={Boolean(scope["isSigned"])}
+        onBook={scope["goBook"] as (() => void) | undefined}
       />
     );
   if (n.t === "kalzo-profile-entry") return <ProfileEntry key={key} />;
@@ -372,6 +373,8 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
       ref.current.syncFavoritesFromApi();
     }
   }, [signed]);
+  // Engine listens to window events only while mounted (cleanup on unmount / StrictMode).
+  useEffect(() => ref.current?.attach(), []);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleFavToggled = () => {

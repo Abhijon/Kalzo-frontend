@@ -4201,7 +4201,7 @@
                                   {
                                     "t": "video",
                                     "a": {
-                                      "src": "{{ sel.liveVideo }}",
+                                      "src": "{{ sel.primaryReelVideo }}",
                                       "class": "kprofile-cover-video",
                                       "controls": "{{ mediaControls }}",
                                       "sc-camel-plays-inline": "{{ mediaControls }}",
@@ -4451,13 +4451,13 @@
                                       {
                                         "t": "video",
                                         "a": {
-                                          "src": "{{ sel.primaryReelVideo }}",
+                                          "src": "{{ sel.liveVideoSrc }}",
                                           "class": "kprofile-reel-video",
                                           "poster": "{{ sel.art }}",
                                           "controls": "{{ mediaControls }}",
                                           "sc-camel-plays-inline": "{{ mediaControls }}",
                                           "preload": "metadata",
-                                          "aria-label": "{{ sel.name }} — primary showreel"
+                                          "aria-label": "{{ sel.name }} — live video"
                                         },
                                         "c": []
                                       }

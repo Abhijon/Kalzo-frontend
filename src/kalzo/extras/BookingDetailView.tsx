@@ -19,7 +19,18 @@ export type BookingReview = {
   body: string;
   tags: string[];
   createdAt: string;
+  /** Backend: true while the 15-day edit window is open. */
+  canEdit: boolean;
+  editDeadlineAt: string | null;
 };
+
+/** Edit button shows only while the backend allows it and the deadline hasn't passed on this open page. */
+export function reviewIsEditable(r: BookingReview | null | undefined): boolean {
+  if (!r || !r.canEdit) return false;
+  if (!r.editDeadlineAt) return true;
+  const deadline = Date.parse(r.editDeadlineAt);
+  return Number.isNaN(deadline) || Date.now() < deadline;
+}
 
 export type BookingDto = {
   id: string;
@@ -123,6 +134,11 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
             ? raw.review.tags.map((t: unknown) => String(t)).filter(Boolean)
             : [],
           createdAt: String(raw.review.createdAt ?? raw.review.created_at ?? ""),
+          canEdit: Boolean(raw.review.canEdit ?? raw.review.can_edit),
+          editDeadlineAt:
+            raw.review.editDeadlineAt ?? raw.review.edit_deadline_at
+              ? String(raw.review.editDeadlineAt ?? raw.review.edit_deadline_at)
+              : null,
         }
       : null,
     artist: {
@@ -233,10 +249,16 @@ export function BookingDetailView({
   audience,
   actions,
   foot,
+  onEditReview,
+  reviewEditor,
 }: {
   booking: BookingDto;
   audience: "patron" | "artist";
   actions?: ReactNode;
+  /** Patron only: shows "Edit review" while the edit window is open. */
+  onEditReview?: () => void;
+  /** When set, replaces the saved review (the edit form). */
+  reviewEditor?: ReactNode;
   /** Pass `null` to hide the footer. Artist back links live above the card. */
   foot?: ReactNode | null;
 }) {
@@ -488,7 +510,9 @@ export function BookingDetailView({
         </p>
       </div>
 
-      {b.review ? (
+      {reviewEditor ? (
+        reviewEditor
+      ) : b.review ? (
         <div className="kb-detail-review" aria-label="Your review">
           <p className="kb-detail-review-stars">{"★".repeat(b.review.rating)}{"☆".repeat(5 - b.review.rating)}</p>
           {b.review.tags.length ? (
@@ -501,6 +525,24 @@ export function BookingDetailView({
             </div>
           ) : null}
           <p className="kb-detail-review-body">“{b.review.body}”</p>
+          {audience === "patron" && onEditReview && reviewIsEditable(b.review) ? (
+            <div className="kb-detail-review-edit">
+              <button type="button" className="kb-review-edit-btn" onClick={onEditReview}>
+                Edit review
+              </button>
+              {b.review.editDeadlineAt ? (
+                <span>
+                  You can edit until{" "}
+                  {new Date(b.review.editDeadlineAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata",
+                  })}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
