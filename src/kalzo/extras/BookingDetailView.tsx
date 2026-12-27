@@ -19,7 +19,18 @@ export type BookingReview = {
   body: string;
   tags: string[];
   createdAt: string;
+  /** Backend: true while the 15-day edit window is open. */
+  canEdit: boolean;
+  editDeadlineAt: string | null;
 };
+
+/** Edit button shows only while the backend allows it and the deadline hasn't passed on this open page. */
+export function reviewIsEditable(r: BookingReview | null | undefined): boolean {
+  if (!r || !r.canEdit) return false;
+  if (!r.editDeadlineAt) return true;
+  const deadline = Date.parse(r.editDeadlineAt);
+  return Number.isNaN(deadline) || Date.now() < deadline;
+}
 
 export type BookingDto = {
   id: string;
@@ -123,6 +134,11 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
             ? raw.review.tags.map((t: unknown) => String(t)).filter(Boolean)
             : [],
           createdAt: String(raw.review.createdAt ?? raw.review.created_at ?? ""),
+          canEdit: Boolean(raw.review.canEdit ?? raw.review.can_edit),
+          editDeadlineAt:
+            raw.review.editDeadlineAt ?? raw.review.edit_deadline_at
+              ? String(raw.review.editDeadlineAt ?? raw.review.edit_deadline_at)
+              : null,
         }
       : null,
     artist: {
@@ -145,7 +161,7 @@ export function normalizeBookingDetail(raw: any): BookingDto | null {
 const PATRON_NOTES: Record<string, string> = {
   payment_pending: "Payment is pending. Complete payment to send this invitation to the artist.",
   pending:
-    "Waiting for the artist to accept your request. Your payment stays 100% secured — switch artists or claim an instant full refund anytime below.",
+    "Waiting for the artist to accept your request. Your payment stays protected — switch artists or claim a full refund anytime below.",
   accepted: "Your artist accepted. On the day, they will confirm arrival and ask for your OTP.",
   rejected:
     "This artist declined. Your payment stays secured — pick another artist or take an instant full refund below.",
@@ -233,10 +249,16 @@ export function BookingDetailView({
   audience,
   actions,
   foot,
+  onEditReview,
+  reviewEditor,
 }: {
   booking: BookingDto;
   audience: "patron" | "artist";
   actions?: ReactNode;
+  /** Patron only: shows "Edit review" while the edit window is open. */
+  onEditReview?: () => void;
+  /** When set, replaces the saved review (the edit form). */
+  reviewEditor?: ReactNode;
   /** Pass `null` to hide the footer. Artist back links live above the card. */
   foot?: ReactNode | null;
 }) {
@@ -333,10 +355,10 @@ export function BookingDetailView({
               {b.status === "rejected" ? "Artist declined" : "Artist unavailable for this date"}
             </strong>
             <p>
-              Your payment of{" "}
+              Your paid balance of{" "}
               <strong>₹{patronTotal.toLocaleString("en-IN")}</strong>{" "}
-              is 100% secure with Kalzo. Pick another available artist below, or cancel for an
-              instant full refund.
+              remains protected under Kalzo policy. Pick another available artist below, or cancel for
+              a full refund.
             </p>
             {b.refundStatus === "partial_refunded" && Number(b.refundAmountInr || 0) > 0 ? (
               <p style={{ margin: "4px 0 0", fontSize: "13px", opacity: 0.9, fontStyle: "italic" }}>
@@ -457,7 +479,7 @@ export function BookingDetailView({
             </div>
             {fee > 0 ? (
               <div className="kb-detail-fare-row">
-                <span className="kb-detail-fare-label">Kalzo service fee</span>
+                <span className="kb-detail-fare-label">Handling fee</span>
                 <strong>₹{fee.toLocaleString("en-IN")}</strong>
               </div>
             ) : null}
@@ -488,7 +510,9 @@ export function BookingDetailView({
         </p>
       </div>
 
-      {b.review ? (
+      {reviewEditor ? (
+        reviewEditor
+      ) : b.review ? (
         <div className="kb-detail-review" aria-label="Your review">
           <p className="kb-detail-review-stars">{"★".repeat(b.review.rating)}{"☆".repeat(5 - b.review.rating)}</p>
           {b.review.tags.length ? (
@@ -501,6 +525,24 @@ export function BookingDetailView({
             </div>
           ) : null}
           <p className="kb-detail-review-body">“{b.review.body}”</p>
+          {audience === "patron" && onEditReview && reviewIsEditable(b.review) ? (
+            <div className="kb-detail-review-edit">
+              <button type="button" className="kb-review-edit-btn" onClick={onEditReview}>
+                Edit review
+              </button>
+              {b.review.editDeadlineAt ? (
+                <span>
+                  You can edit until{" "}
+                  {new Date(b.review.editDeadlineAt).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata",
+                  })}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 

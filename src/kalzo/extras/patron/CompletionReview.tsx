@@ -5,17 +5,42 @@ import { VintageFilterSelect } from "../VintageFilterSelect";
 import "../vintage-dropdowns.css";
 import { REVIEW_TAGS, collectReviewTags } from "./reviewTags";
 
+type ExistingReview = { rating: number; body: string; tags: string[] };
+
+const PRESET = new Set<string>(REVIEW_TAGS.map((t) => t.toLowerCase()));
+
+/** Split saved tags into preset toggles + custom ones (first goes in the box, the rest are kept). */
+function splitTags(tags: string[]) {
+  const selected: Record<string, boolean> = {};
+  const custom: string[] = [];
+  for (const t of tags) {
+    const preset = REVIEW_TAGS.find((p) => p.toLowerCase() === t.toLowerCase());
+    if (preset) selected[preset] = true;
+    else if (!PRESET.has(t.toLowerCase())) custom.push(t);
+  }
+  return { selected, first: custom[0] ?? "", rest: custom.slice(1) };
+}
+
 export function CompletionReview({
   booking,
   onSaved,
+  existing,
+  onCancel,
 }: {
   booking: string;
   onSaved: () => void;
+  /** Set to edit a saved review (PATCH) instead of creating one. */
+  existing?: ExistingReview;
+  onCancel?: () => void;
 }) {
-  const [rating, setRating] = useState("");
-  const [body, setBody] = useState("");
-  const [rTags, setRTags] = useState<Record<string, boolean>>({});
-  const [customTag, setCustomTag] = useState("");
+  const isEdit = !!existing;
+  const initial = splitTags(existing?.tags ?? []);
+  const [rating, setRating] = useState(existing ? String(existing.rating) : "");
+  const [body, setBody] = useState(existing?.body ?? "");
+  const [rTags, setRTags] = useState<Record<string, boolean>>(initial.selected);
+  const [customTag, setCustomTag] = useState(initial.first);
+  // Extra custom tags from the saved review that don't fit the single box — kept as-is.
+  const [extraTags] = useState<string[]>(initial.rest);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -27,23 +52,30 @@ export function CompletionReview({
         setBusy(true);
         setError("");
         try {
-          const tags = collectReviewTags(rTags, customTag);
-          const res = await api.reviews.create(booking, {
-            rating: Number(rating),
-            body: body.trim(),
-            tags,
-          });
+          const tags = [...collectReviewTags(rTags, customTag), ...extraTags]
+            .filter((t, i, all) => all.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i)
+            .slice(0, 12);
+          const payload = { rating: Number(rating), body: body.trim(), tags };
+          const res = isEdit
+            ? await api.reviews.update(booking, payload)
+            : await api.reviews.create(booking, payload);
           if (res.error) throw new Error(res.error.message);
           unwrapData(res.data);
           onSaved();
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Could not save review.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : isEdit
+                ? "Could not update your review."
+                : "Could not save review.",
+          );
         } finally {
           setBusy(false);
         }
       }}
     >
-      <h3>One final bow · rating &amp; review required</h3>
+      <h3>{isEdit ? "Edit your review" : "One final bow · rating & review required"}</h3>
       <label>
         Your rating *
         <VintageFilterSelect
@@ -104,9 +136,16 @@ export function CompletionReview({
           placeholder="How was the performance?"
         />
       </label>
-      <Button disabled={busy || !rating || !body.trim()} type="submit">
-        {busy ? "Saving…" : "Complete your review"}
-      </Button>
+      <div className="kb-review-actions">
+        <Button disabled={busy || !rating || !body.trim()} type="submit">
+          {busy ? "Saving…" : isEdit ? "Save changes" : "Complete your review"}
+        </Button>
+        {isEdit && onCancel ? (
+          <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : null}
+      </div>
       {error ? (
         <p role="alert" className="kl-error">
           {error}

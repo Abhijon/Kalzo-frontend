@@ -19,6 +19,9 @@ export default defineConfig({
   },
   vite: {
     server: {
+         allowedHosts: [
+        "238c-2409-40d4-4002-8079-6888-851d-1d6-64a4.ngrok-free.app",
+      ],
       // Same-origin /api/* in the browser → local Node API (avoids CORS on LAN/network URL).
       proxy: {
         "/api": {

@@ -1,0 +1,162 @@
+/* "Want to have a quick call?" — centred vintage card shown after 2 minutes in a chat */
+.kcn-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(42, 29, 24, 0.45);
+  backdrop-filter: blur(1.5px);
+  animation: kcn-fade 200ms ease-out;
+}
+
+.kcn-card {
+  position: fixed;
+  z-index: 71;
+  top: 50%;
+  left: 50%;
+  width: min(400px, calc(100vw - 32px));
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 24px 22px;
+  border: 4px double var(--artist-gold-deep, #8b7355);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 250, 238, 0.95), transparent 60%),
+    linear-gradient(180deg, #fbf1dc, #f1e1c2);
+  box-shadow:
+    inset 0 0 0 1px rgba(253, 246, 230, 0.8),
+    0 22px 50px rgba(42, 29, 24, 0.3);
+  color: #2a1d18;
+  text-align: center;
+  font-family: "DM Sans", system-ui, sans-serif;
+  animation: kcn-rise 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kcn-card:focus {
+  outline: none;
+}
+
+/* Close (×) in the top-right corner */
+.kcn-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #c8a870;
+  background: rgba(253, 246, 230, 0.9);
+  color: #5c4737;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.kcn-close:hover {
+  background: #2a1d18;
+  border-color: #2a1d18;
+  color: #f4e6c8;
+}
+
+.kcn-close:focus-visible {
+  outline: 2px solid #9c3a22;
+  outline-offset: 2px;
+}
+
+.kcn-seal {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 3px double #c8a870;
+  background: #2a1d18;
+  color: #e8b877;
+}
+
+.kcn-title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kcn-desc {
+  margin: 0 0 8px;
+  font: italic 400 15px/1.45 Newsreader, Georgia, serif;
+  color: #5c4737;
+}
+
+.kcn-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.kcn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #c8a870;
+  background: rgba(253, 246, 230, 0.95);
+  color: #2a1d18;
+  font: 600 13.5px/1.2 "DM Sans", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.kcn-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(42, 29, 24, 0.14);
+}
+
+.kcn-btn--primary {
+  border-color: #7a4a1f;
+  background: linear-gradient(180deg, #e8b877, #b87333);
+  color: #2a1d16;
+  font-weight: 700;
+}
+
+.kcn-btn:focus-visible {
+  outline: 2px solid #9c3a22;
+  outline-offset: 2px;
+}
+
+@keyframes kcn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kcn-rise {
+  from {
+    opacity: 0;
+    translate: -50% calc(-50% + 10px);
+  }
+}
+
+@media (max-width: 420px) {
+  .kcn-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .kcn-btn--primary {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kcn-overlay,
+  .kcn-card {
+    animation: none;
+  }
+}

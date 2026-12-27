@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Scheduled Calls tab — one gilt box per call (vintage appointment register)
+   ========================================================================== */
+.ksc {
+  max-width: 860px;
+  margin: 0 0 32px;
+  scroll-margin-top: 16px;
+}
+
+.ksc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Each call is its own gilt box (same double-rule frame as the conversation cards) */
+.ksc-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  border: 1.5px solid #c8a870;
+  outline: 1px solid rgba(176, 141, 87, 0.28);
+  outline-offset: -5px;
+  background:
+    radial-gradient(circle at 8% 15%, rgba(255, 252, 242, 0.98), transparent 60%),
+    linear-gradient(180deg, #fdfbf5 0%, #f7efdc 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(42, 29, 24, 0.06),
+    inset 0 1px 2px rgba(176, 141, 87, 0.1);
+  color: #2a1d18;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ksc-row:not(.ksc-row--skeleton):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px rgba(42, 29, 24, 0.11),
+    inset 0 1px 3px rgba(176, 141, 87, 0.14);
+}
+
+/* Closed calls: soften the details only — Open chat stays fully active */
+.ksc-row--declined .ksc-date,
+.ksc-row--cancelled .ksc-date,
+.ksc-row--completed .ksc-date,
+.ksc-row--expired .ksc-date {
+  background: #6b5a4c;
+  box-shadow: none;
+}
+
+.ksc-row--declined .ksc-info,
+.ksc-row--cancelled .ksc-info,
+.ksc-row--completed .ksc-info,
+.ksc-row--expired .ksc-info {
+  opacity: 0.72;
+}
+
+/* ---------- Date stub ---------- */
+.ksc-date {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  border-radius: 6px;
+  background: #2a1d18;
+  color: #fbf5e7;
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.18);
+}
+
+.ksc-date-month,
+.ksc-date-weekday {
+  font: 700 9.5px/1 "DM Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ksc-date-month {
+  color: #dfb76c;
+}
+
+.ksc-date-day {
+  margin: 3px 0 2px;
+  font: 600 21px/1 Newsreader, Georgia, serif;
+}
+
+.ksc-date-weekday {
+  color: rgba(251, 245, 231, 0.68);
+}
+
+/* ---------- Info ---------- */
+.ksc-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ksc-name {
+  margin: 0 0 4px;
+  font: 600 17px/1.25 Newsreader, Georgia, serif;
+  color: #2a1d18;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ksc-meta {
+  margin: 0;
+  font: 600 12px/1.3 "DM Mono", monospace;
+  letter-spacing: 0.02em;
+  color: #7a4e16;
+}
+
+.ksc-sep {
+  margin: 0 7px;
+  color: #b08d57;
+}
+
+/* ---------- Status stamp + action ---------- */
+.ksc-side {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ksc-stamp {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font: 700 10.5px/1 "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid rgba(176, 141, 87, 0.45);
+  background: rgba(176, 141, 87, 0.12);
+  color: #7a4e16;
+}
+
+.ksc-stamp--scheduled {
+  border-color: rgba(31, 111, 67, 0.4);
+  background: rgba(31, 159, 84, 0.1);
+  color: #1f6f43;
+}
+
+.ksc-stamp--pending {
+  border-color: #e3b866;
+  background: #fbe9c8;
+  color: #8a4b0c;
+}
+
+.ksc-stamp--declined,
+.ksc-stamp--cancelled,
+.ksc-stamp--setup_failed {
+  border-color: rgba(140, 50, 40, 0.35);
+  background: rgba(160, 60, 45, 0.08);
+  color: #8c3a2b;
+}
+
+.ksc-stamp--completed,
+.ksc-stamp--expired {
+  color: #5c4737;
+}
+
+.ksc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1.5px solid #c8a870;
+  background: #2a1d18;
+  color: #fbf5e7;
+  font: 700 11px/1 "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(42, 29, 24, 0.14);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ksc-open:hover {
+  background: #3d281a;
+  border-color: #dfb76c;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.ksc-open:focus-visible,
+.ksc-pager-btn:focus-visible {
+  outline: 2px solid #9c6e26;
+  outline-offset: 2px;
+}
+
+.ksc-open-arrow {
+  color: #dfb76c;
+  transition: transform 0.18s ease;
+}
+
+.ksc-open:hover .ksc-open-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Loading rows ---------- */
+.ksc-row--skeleton .ksc-date {
+  background: rgba(176, 141, 87, 0.22);
+  box-shadow: none;
+}
+
+.ksc-skel-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ksc-skel-lines span {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(176, 141, 87, 0.2);
+  animation: ksc-fade 1.2s ease-in-out infinite alternate;
+}
+
+.ksc-skel-lines span:first-child {
+  width: 38%;
+  height: 15px;
+}
+
+.ksc-skel-lines span:last-child {
+  width: 56%;
+}
+
+@keyframes ksc-fade {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+/* ---------- Empty ---------- */
+.ksc-empty {
+  margin: 4px 0 32px;
+  font: italic 400 15px/1.45 Newsreader, Georgia, serif;
+  color: #6b5442;
+}
+
+/* ---------- Pagination ---------- */
+.ksc-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.ksc-pager-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #c8a870;
+  background: #fdfbf7;
+  color: #4a3625;
+  font: 600 12px/1 "DM Mono", monospace;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(42, 29, 24, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ksc-pager-btn:hover:not(:disabled) {
+  background: #f5eedf;
+  border-color: #9c6e26;
+  color: #2a1d18;
+}
+
+.ksc-pager-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ksc-pager-status {
+  font: italic 400 14px/1 Newsreader, Georgia, serif;
+  color: #5c4737;
+}
+
+/* ==========================================================================
+   Mobile: stack each row, full-width Open chat button
+   ========================================================================== */
+@media (max-width: 600px) {
+  .ksc-row {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .ksc-date {
+    width: 46px;
+    height: 52px;
+  }
+
+  .ksc-date-day {
+    font-size: 19px;
+  }
+
+  .ksc-info {
+    flex: 1 1 calc(100% - 60px);
+  }
+
+  .ksc-name {
+    font-size: 16px;
+  }
+
+  .ksc-side {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .ksc-open {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .ksc-pager {
+    gap: 10px;
+  }
+
+  .ksc-pager-btn {
+    padding: 8px 11px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ksc-skel-lines span {
+    animation: none;
+  }
+
+  .ksc-row,
+  .ksc-row:not(.ksc-row--skeleton):hover {
+    transition: none;
+    transform: none;
+  }
+}

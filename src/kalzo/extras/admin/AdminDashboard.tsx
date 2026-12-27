@@ -106,6 +106,50 @@ function textMessage(v: unknown): { role: string; text: string } {
       : (m.content ?? ""),
   };
 }
+/** Map a backend booking DTO onto the row shape the admin tables use. */
+function bookingRowFrom(b: any) {
+  const paid = b.paymentStatus === "paid";
+  const stage = b.status === "rejected" ? "declined" : String(b.status ?? "");
+  return {
+    id: b.id as string,
+    patron_id: b.customerUserId as string,
+    patron_name: (b.customer?.fullName || b.customer?.email || "") as string,
+    artist_name: (b.artist?.stageName || "Artist") as string,
+    event_date: b.eventDate as string,
+    slot: (b.eventTime || "—") as string,
+    address: (b.address || "") as string,
+    note: (b.note || "") as string,
+    amount_inr: Number(b.totalPaidInr || b.customerPaysInr || b.amountInr || 0),
+    artist_amount_inr: Number(b.amountInr || 0),
+    platform_fee_inr: Number(b.platformFeeInr || 0),
+    status: paid ? "paid" : "awaiting_payment",
+    workflow_stage: stage,
+    payout_status: String(b.payoutStatus ?? "not_applicable"),
+    refund_status: String(b.refundStatus ?? "none"),
+    refund_razorpay_id: b.refundRazorpayId ?? undefined,
+    refund_amount_inr: b.refundAmountInr ?? 0,
+    created_at: new Date(b.createdAt).toISOString(),
+  };
+}
+/** Split a booking row into artist amount and Kalzo handling fee. */
+function bookingFee(b: { amount_inr: number }) {
+  const row = b as { amount_inr: number; artist_amount_inr?: number; platform_fee_inr?: number };
+  const fee = Number(row.platform_fee_inr || 0);
+  const artist = row.artist_amount_inr ?? Math.max(0, Number(row.amount_inr) - fee);
+  return { artist, fee };
+}
+async function loadAllBookings() {
+  const rows: ReturnType<typeof bookingRowFrom>[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await api.admin.listBookings({ page, limit: 100 });
+    if (res.error) break;
+    const d = unwrapData(res.data) as any;
+    const list = Array.isArray(d?.bookings) ? d.bookings : [];
+    rows.push(...list.map(bookingRowFrom));
+    if (!d?.pagination?.hasNextPage) break;
+  }
+  return rows;
+}
 export function AdminDashboard() {
   const read = useServerFn(adminData),
     history = useServerFn(adminSupportHistory);
@@ -264,14 +308,18 @@ export function AdminDashboard() {
     let ok = true;
     try {
       const base = await read();
-      const artistsRes = await api.admin.listArtists({ page: 1, limit: 100 });
+      const [artistsRes, bookings] = await Promise.all([
+        api.admin.listArtists({ page: 1, limit: 100 }),
+        loadAllBookings(),
+      ]);
+      const withBookings = { ...base, bookings } as Data;
       if (artistsRes.error) {
         // Keep dashboard shell data; surface artist-list failure separately.
         setError(artistsRes.error.message);
-        setData(base);
+        setData(withBookings);
         ok = false;
       } else {
-        setData({ ...base, artists: artistListFrom(artistsRes.data) as Data["artists"] });
+        setData({ ...withBookings, artists: artistListFrom(artistsRes.data) as Data["artists"] });
       }
       await loadWallet();
       await loadDeskTickets();
@@ -916,7 +964,20 @@ export function AdminDashboard() {
                         </div>
                         <strong>{money(paidRevenue(data.bookings))}</strong>
                       </div>
-                      <small>Total verified booking payments, not Kalzo earnings.</small>
+                      <div className="kd-action-row">
+                        <div>
+                          <strong>Handling fees collected</strong>
+                          <p>Kalzo's fee on payment-confirmed bookings</p>
+                        </div>
+                        <strong>
+                          {money(
+                            data.bookings
+                              .filter((b) => b.status === "paid" && b.refund_status !== "refunded")
+                              .reduce((s, b) => s + bookingFee(b).fee, 0),
+                          )}
+                        </strong>
+                      </div>
+                      <small>Total booking payments include the handling fee, shown separately.</small>
                     </section>
                     <section className="kd-section">
                       <div className="kd-section-head">
@@ -1057,6 +1118,7 @@ export function AdminDashboard() {
                               <strong>{b.artist_name}</strong>
                               <small>
                                 {data.patrons.find((p) => p.id === b.patron_id)?.full_name ||
+                                  (b as { patron_name?: string }).patron_name ||
                                   "Registered patron"}
                               </small>
                               <small>{b.id.slice(0, 8)}</small>
@@ -1068,7 +1130,11 @@ export function AdminDashboard() {
                               <small>{b.address}</small>
                               {b.note && <small>{b.note}</small>}
                             </td>
-                            <td>{money(b.amount_inr)}</td>
+                            <td>
+                              <strong>{money(b.amount_inr)}</strong>
+                              <small>Artist: {money(bookingFee(b).artist)}</small>
+                              <small>Handling fee: {money(bookingFee(b).fee)}</small>
+                            </td>
                             <td>
                               <Status value={b.status} />
                               <small>{human(b.workflow_stage)}</small>
@@ -1220,9 +1286,9 @@ export function AdminDashboard() {
                           icon: IndianRupee,
                         },
                         {
-                          label: "Platform fees collected",
+                          label: "Handling fees collected",
                           value: money(walletStats.totalPlatformFeeInr),
-                          note: "Kalzo service fee",
+                          note: "Kalzo handling fee",
                           icon: IndianRupee,
                         },
                         {
@@ -1746,7 +1812,9 @@ export function AdminDashboard() {
             <p>{booking.event_date} · {booking.slot}</p>
             <p>{booking.address}</p>
             <dl>
-              <div><dt>Paid amount</dt><dd>{money(booking.amount_inr)}</dd></div>
+              <div><dt>Artist amount</dt><dd>{money(bookingFee(booking).artist)}</dd></div>
+              <div><dt>Handling fee</dt><dd>{money(bookingFee(booking).fee)}</dd></div>
+              <div><dt>Total paid</dt><dd>{money(booking.amount_inr)}</dd></div>
               <div><dt>Status</dt><dd>{human(booking.workflow_stage)}</dd></div>
               <div><dt>Refund status</dt><dd>{human(booking.refund_status)}</dd></div>
               {(booking as { refund_razorpay_id?: string }).refund_razorpay_id ? (

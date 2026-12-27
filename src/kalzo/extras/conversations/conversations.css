@@ -1142,3 +1142,10 @@
     animation: none;
   }
 }
+
+/* Calls moved to the header drawer: one centred conversation column. */
+.kc-room-grid--solo {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 920px;
+  margin-inline: auto;
+}

@@ -84,13 +84,15 @@ function pathFromPushData(data) {
       var data = unwrapData(payload.data || {});
       // Ensure deep-link fields survive into notificationclick
       data.url = pathFromPushData(data);
-      var tag = data.ticketId
-        ? "kalzo-support-" + data.ticketId
-        : data.bookingId
-          ? "kalzo-booking-" + data.bookingId
-          : data.conversationId
-            ? "kalzo-chat-" + data.conversationId
-            : "kalzo-push";
+      var tag =
+        data.tag ||
+        (data.ticketId
+          ? "kalzo-support-" + data.ticketId
+          : data.bookingId
+            ? "kalzo-booking-" + data.bookingId
+            : data.conversationId
+              ? "kalzo-chat-" + data.conversationId
+              : "kalzo-push");
       self.registration.showNotification(title, {
         body: body,
         data: data,

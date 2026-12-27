@@ -6,6 +6,8 @@ import { Fragment, createElement, useEffect, useReducer, useRef, type ReactNode 
 import { KalzoLogic } from "./logic.js";
 import template from "./template.json";
 import "./kalzo.css";
+import "./artist-card.css";
+import "./artist-profile.css";
 import { KalzoTalk, KalzoFees, type FlowInfo } from "./extras/Extras";
 import { PatronGate } from "./extras/PatronGate";
 import { startDirectBooking } from "./extras/bookingClick";
@@ -22,6 +24,9 @@ import { loadArtForms } from "./extras/artist/artFormsCatalog";
 import { loadLocations } from "./extras/artist/locationsCatalog";
 import { VintageFilterSelect, type VintageOption } from "./extras/VintageFilterSelect";
 import "./extras/vintage-dropdowns.css";
+import { DecorativeArtistArtwork } from "./extras/DecorativeArtistArtwork";
+import { ArtistReel } from "./extras/ArtistReel";
+import { ProfileBookingBar } from "./extras/ProfileBookingBar";
 import { JoinArtistButton } from "./extras/JoinArtistModal";
 
 type Node = string | { t: string; a: Record<string, string>; c: Node[] };
@@ -119,6 +124,7 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
         key={key}
         artist={String(scope["selectedArtistId"] ?? "")}
         signed={Boolean(scope["isSigned"])}
+        onBook={scope["goBook"] as (() => void) | undefined}
       />
     );
   if (n.t === "kalzo-profile-entry") return <ProfileEntry key={key} />;
@@ -155,6 +161,41 @@ function render(n: Node, scope: Scope, key: string | number): ReactNode {
     return <KalzoWord key={key} size={n.a["size"] ?? "1em"} tone={n.a["tone"] ?? "bronze"} />;
   if (n.t === "kalzo-saved")
     return <SavedList key={key} items={(scope["savedItems"] as SavedItem[]) ?? []} />;
+  if (n.t === "kalzo-artwork")
+    return (
+      <DecorativeArtistArtwork
+        key={key}
+        artForm={String(val(n.a["art-form"] ?? "", scope) ?? "")}
+        speciality={String(val(n.a["speciality"] ?? "", scope) ?? "")}
+      />
+    );
+  if (n.t === "kalzo-reel") {
+    const src = String(val(n.a["src"] ?? "", scope) ?? "");
+    return (
+      <ArtistReel
+        key={src || key}
+        src={src}
+        numeral={String(val(n.a["n"] ?? "", scope) ?? "")}
+        title={String(val(n.a["title"] ?? "", scope) ?? "")}
+        primary={Boolean(val(n.a["primary"] ?? "", scope))}
+        artist={String(val(n.a["artist"] ?? "", scope) ?? "")}
+      />
+    );
+  }
+  if (n.t === "kalzo-bookbar") {
+    const sel = scope["sel"] as { rateText: string; unitLong: string };
+    return (
+      <ProfileBookingBar
+        key={key}
+        price={sel.rateText}
+        unit={sel.unitLong}
+        chosen={String(scope["pickedText"] ?? "")}
+        disabled={Boolean(scope["bookDisabled"])}
+        label={String(scope["inviteLabel"] ?? "")}
+        onInvite={scope["goBook"] as () => void}
+      />
+    );
+  }
   if (n.t === "kalzo-bookingroom") return <BookingRoom key={key} />;
   if (n.t === "kalzo-join-artist")
     return (
@@ -332,6 +373,8 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
       ref.current.syncFavoritesFromApi();
     }
   }, [signed]);
+  // Engine listens to window events only while mounted (cleanup on unmount / StrictMode).
+  useEffect(() => ref.current?.attach(), []);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleFavToggled = () => {
@@ -388,17 +431,33 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
   const profileArtistId =
     vals["isProfile"] && !vals["selectedIsSample"] ? String(vals["selectedArtistId"] ?? "") : "";
   // Watch Reel / profile: load full GET /artists/:id so live video, reels, and photo are complete.
+  const detailAskedFor = useRef("");
+  ref.current.retryDetail = () => {
+    if (ref.current) ref.current.detailErrors = {};
+    detailAskedFor.current = "";
+    force();
+  };
+  // Deliberately without a dependency list: on a direct link (/?artist=…) the artist is chosen
+  // while the page is still hydrating, and React then drops the "dependency changed" run, so
+  // the details were never requested. The ref keeps it to one request per opened profile.
   useEffect(() => {
+    if (detailAskedFor.current === profileArtistId) return;
+    detailAskedFor.current = profileArtistId;
     if (!profileArtistId) return;
-    let cancelled = false;
+    const failed = () => {
+      if (!ref.current) return;
+      ref.current.detailErrors = { ...ref.current.detailErrors, [profileArtistId]: true };
+      force();
+    };
     Promise.all([
       api.artists.getById(profileArtistId),
       api.availability.forArtist(profileArtistId),
       api.reviews.forArtist(profileArtistId, { page: 1, limit: 20 }),
     ]).then(([res, availRes, reviewsRes]) => {
-        if (cancelled || res.error || !ref.current) return;
+        if (!ref.current) return;
+        if (res.error) return failed();
         const detail = artistFrom(res.data);
-        if (!detail?.id) return;
+        if (!detail?.id) return failed();
         const availData = !availRes.error ? unwrapData(availRes.data) : null;
         const weekAvailability = Array.isArray((availData as { days?: unknown[] } | null)?.days)
           ? (availData as { days: unknown[] }).days
@@ -481,6 +540,7 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
           })(),
           reviewList,
           ratingBreakdown,
+          reviewsFailed: !!reviewsRes.error,
         };
         ref.current.artistDetails = {
           ...(ref.current.artistDetails || {}),
@@ -497,11 +557,9 @@ export function Kalzo({ initialArtists }: { initialArtists?: unknown[] } = {}) {
         }
         force();
       },
+      failed,
     );
-    return () => {
-      cancelled = true;
-    };
-  }, [profileArtistId]);
+  });
   const liveVideoUrl =
     vals["isProfile"] && vals["sel"] && typeof (vals["sel"] as Scope)["liveVideo"] === "string"
       ? String((vals["sel"] as Scope)["liveVideo"] ?? "")

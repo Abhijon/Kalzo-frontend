@@ -23,6 +23,8 @@ import { getStoredUser, getAuthToken, api, unwrapData } from "@/lib/api";
 import { openArtistCannotBookModal, openArtistCannotFavoriteModal, openGuestBookingModal, openGuestFavoriteModal } from "./extras/JoinArtistModal";
 
 var SAVED_KEY = "kalzo-saved";
+/** The mounted engine; only it answers favourite requests. */
+var activeEngine = null;
 export function loadSaved() {
   try {
     if (typeof window === "undefined") return {};
@@ -46,6 +48,7 @@ export class KalzoLogic extends DCLogic {
     super(props);
     this.publicArtists = [];
     this.artistDetails = {};
+    this.detailErrors = {};
     this._verifiedReqId = 0;
     this.mediaDurations = {};
     /** GET /art-forms map: { Type: subtypes[] } — finder uses main types only. */
@@ -103,9 +106,25 @@ export class KalzoLogic extends DCLogic {
     };
     this.tx = null;
     this.artistPortraits = new Map();
-    if (typeof window !== "undefined") {
-      window.addEventListener("kalzo:booked", () =>
-        this.setState({
+    /** Window listeners live in attach(), so an engine that is unmounted stops listening. */
+    this._detach = null;
+    this.syncFavoritesFromApi();
+  }
+
+  /**
+   * Connect this engine to window events; returns the cleanup. Called from Kalzo's
+   * useEffect, so each mount listens exactly once and an unmounted engine never acts —
+   * otherwise every visit to the page left one more engine answering every event
+   * (e.g. one favourite tap sending several POSTs).
+   */
+  attach() {
+    if (typeof window === "undefined") return function () { };
+    if (this._detach) return this._detach;
+    var self = this;
+    activeEngine = this;
+    var handlers = {
+      "kalzo:booked": function () {
+        self.setState({
           screen: "done",
           esc: 0,
           otpIn: "",
@@ -116,32 +135,47 @@ export class KalzoLogic extends DCLogic {
           payBusy: false,
           payErr: "",
           payRetry: false,
-        }),
-      );
-      window.addEventListener("kalzo:book-failed", (e) =>
-        this.setState({
+        });
+      },
+      "kalzo:book-failed": function (e) {
+        self.setState({
           payBusy: false,
           payRetry: Boolean(e.detail && e.detail.canRetry !== false),
-          payErr:
-            (e.detail && e.detail.reason) ||
-            "Booking failed. Please try again.",
-        }),
-      );
-      window.addEventListener("kalzo:favorites-cleared", () => {
-        this.setState({ saved: {} });
-        if (this._notify) this._notify();
-      });
-      window.addEventListener("storage", (e) => {
+          payErr: (e.detail && e.detail.reason) || "Booking failed. Please try again.",
+        });
+      },
+      "kalzo:favorites-cleared": function () {
+        self.setState({ saved: {} });
+        self.publishSaved(null);
+      },
+      // Components (e.g. the profile contact buttons) ask the engine to change a favourite
+      // instead of touching storage or the API — one owner, always in sync.
+      "kalzo:favorite-request": function (e) {
+        if (activeEngine !== self) return; // only the live engine may call the API
+        var d = (e && e.detail) || {};
+        if (d.id) self.setFavorite(String(d.id), !!d.saved, d.source);
+      },
+      storage: function (e) {
         if (e && e.key === SAVED_KEY) {
           try {
             var updated = JSON.parse(e.newValue || "{}") || {};
-            this.setState({ saved: updated });
-            if (this._notify) this._notify();
+            self.setState({ saved: updated });
+            self.publishSaved(null);
           } catch { }
         }
+      },
+    };
+    Object.keys(handlers).forEach(function (type) {
+      window.addEventListener(type, handlers[type]);
+    });
+    this._detach = function () {
+      Object.keys(handlers).forEach(function (type) {
+        window.removeEventListener(type, handlers[type]);
       });
-    }
-    this.syncFavoritesFromApi();
+      if (activeEngine === self) activeEngine = null;
+      self._detach = null;
+    };
+    return this._detach;
   }
 
   /**
@@ -170,17 +204,110 @@ export class KalzoLogic extends DCLogic {
                 ? raw.favoriteArtistIds
                 : [];
         if (Array.isArray(ids)) {
+          var cur = self.state.saved || {};
           var newSaved = {};
           ids.forEach(function (id) {
-            newSaved[id] = "look";
+            // Keep the existing list mark ("look" / "book") when the server agrees.
+            newSaved[id] = cur[id] || "look";
+          });
+          // A tap still on its way to the server wins over this (older) server snapshot.
+          var pending = self._favPending || {};
+          Object.keys(pending).forEach(function (id) {
+            if (!pending[id]) return;
+            if (cur[id]) newSaved[id] = cur[id];
+            else delete newSaved[id];
           });
           persistSaved(newSaved);
           self.setState({ saved: newSaved });
-          if (self._notify) self._notify();
+          self.publishSaved(null);
         }
       })
       .catch(function (err) {
         console.warn("syncFavoritesFromApi error:", err);
+      });
+  }
+
+  /**
+   * Tell every listener (header heart count, booking plaque, profile contact buttons)
+   * the current favourites. id = the artist that changed, or null for a full refresh.
+   */
+  publishSaved(id, extra) {
+    if (typeof window === "undefined") return;
+    var saved = this.state.saved || {};
+    try {
+      window.dispatchEvent(
+        new CustomEvent("kalzo:favorite-toggled", {
+          detail: Object.assign({ id: id, isAdded: id ? !!saved[id] : false, saved: saved }, extra || {}),
+        }),
+      );
+    } catch (e) { }
+  }
+
+  /** Save (true) or remove (false) an artist, whatever list it is on. */
+  setFavorite(id, want, source) {
+    var user = getStoredUser();
+    var role = (user && user.role ? String(user.role) : "").toUpperCase();
+    if (!getAuthToken() || !user) {
+      openGuestFavoriteModal();
+      this.publishSaved(id, { source: source });
+      return;
+    }
+    if (role === "ARTIST") {
+      openArtistCannotFavoriteModal();
+      this.publishSaved(id, { source: source });
+      return;
+    }
+    var cur = this.state.saved || {};
+    if (!!cur[id] === want) {
+      this.publishSaved(id, { source: source, synced: want });
+      return;
+    }
+    var f = Object.assign({}, cur);
+    if (want) f[id] = "look";
+    else delete f[id];
+    this.commitSaved(id, f, source);
+  }
+
+  /**
+   * The only place favourites change: state + storage + listeners at once (instant UI),
+   * then the API, queued per artist so rapid taps can't race. A failed call rolls back.
+   */
+  commitSaved(id, f, source) {
+    var self = this;
+    persistSaved(f);
+    this.setState({ saved: f });
+    this.publishSaved(id, { source: source });
+
+    if (!this._favSyncChain) this._favSyncChain = {};
+    if (!this._favPending) this._favPending = {};
+    this._favPending[id] = (this._favPending[id] || 0) + 1;
+    var prev = this._favSyncChain[id] || Promise.resolve();
+    this._favSyncChain[id] = prev
+      .then(function () {
+        var want = !!(self.state.saved || {})[id];
+        return (want ? api.favorites.add(id) : api.favorites.remove(id))
+          .then(function (res) {
+            if (res && res.error) throw new Error(res.error.message || "Could not update favourites.");
+            self.publishSaved(id, { source: source, synced: want });
+          })
+          .catch(function (err) {
+            console.warn("Favorite API sync failed:", err);
+            // Undo only if nothing newer changed this artist meanwhile.
+            var now = Object.assign({}, self.state.saved || {});
+            if (!!now[id] === want) {
+              if (want) delete now[id];
+              else now[id] = "look";
+              persistSaved(now);
+              self.setState({ saved: now });
+            }
+            self.publishSaved(id, {
+              source: source,
+              error: (err && err.message) || "Could not update favourites. Please try again.",
+            });
+          });
+      })
+      .finally(function () {
+        self._favPending[id] = Math.max(0, (self._favPending[id] || 1) - 1);
       });
   }
 
@@ -236,6 +363,13 @@ export class KalzoLogic extends DCLogic {
     }
     function rupees(n) {
       return "₹" + n.toLocaleString("en-IN");
+    }
+    /** Five stars, each filled 0-100% to match the rating. */
+    function starItems(rating) {
+      return [0, 1, 2, 3, 4].map(function (i) {
+        var fill = Math.round(Math.max(0, Math.min(1, (rating || 0) - i)) * 100);
+        return { style: "--kstar-fill: " + fill + "%" };
+      });
     }
     function starStr(n) {
       var r = Math.round(n),
@@ -1244,8 +1378,12 @@ export class KalzoLogic extends DCLogic {
     function unitWord(a) {
       return a.unit === "plate" ? "/ plate" : a.unit === "event" ? "/ event" : "/ hr";
     }
+    // An art form this build does not know yet still gets a neutral medallion.
+    function medGroup(cat) {
+      return GROUPS[CGROUP[cat]] || GROUPS.media;
+    }
     function medStyle(cat, size) {
-      var g = GROUPS[CGROUP[cat]];
+      var g = medGroup(cat);
       return (
         "flex: none; width: " +
         size +
@@ -1265,7 +1403,7 @@ export class KalzoLogic extends DCLogic {
       );
     }
     function medInk(cat) {
-      return GROUPS[CGROUP[cat]][3];
+      return medGroup(cat)[3];
     }
 
     // ---- illustrations (animated) ----
@@ -1878,6 +2016,20 @@ export class KalzoLogic extends DCLogic {
       "Courteous",
       "Crowd Favourite",
     ];
+    // Line icons for the skill chips; category skills fall back to the artist's own icon.
+    var NOTE_ICON = "M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z";
+    var SKILL_ICONS = {
+      "Soulful Vocals": NOTE_ICON,
+      "Acoustic Mastery": NOTE_ICON,
+      "Maestro’s Choice": "M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z M5 21h14",
+      Punctual: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2",
+      "True to Demo": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M8.5 12l2.5 2.5 4.5-5",
+      "Soulful Mehfil": "M4 10v4 M8 7v10 M12 3v18 M16 7v10 M20 10v4",
+      "Commands the Room": IC.mic,
+      Courteous:
+        "M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18 14.4c2.2.8 3.5 2.7 3.5 5.6",
+      "Crowd Favourite": IC.all,
+    };
     function fmtH(h) {
       h = h % 24;
       var hh = Math.floor(h),
@@ -1995,7 +2147,11 @@ export class KalzoLogic extends DCLogic {
         (vendorish ? "Serves " : "Performs at ") +
         (PERFORMS[a.cat] || "weddings and private events") +
         ".";
-      var skills = [CATSKILL[a.cat] || "Seasoned Performer", tg[0], tg[1], tg[2]];
+      var skills = [CATSKILL[a.cat] || "Seasoned Performer", tg[0], tg[1], tg[2]].filter(
+        function (label, i, list) {
+          return list.indexOf(label) === i;
+        },
+      );
       // Rolling next 7 days from today (same window as the availability date filter).
       var week = [];
       for (var wi = 0; wi < 7; wi++) {
@@ -2006,7 +2162,11 @@ export class KalzoLogic extends DCLogic {
           dow: wi === 0 ? "TODAY" : DOW[day.d],
           num: String(day.num),
           word: ok ? "OPEN" : "BOOKED",
-          cls: "kweek-day " + (ok ? "kweek-open" : "kweek-full") + (onDay ? " kweek-on" : ""),
+          cls:
+            "kweek-day " +
+            (ok ? "kweek-open" : "kweek-full") +
+            (wi === 0 ? " kweek-today" : "") +
+            (onDay ? " kweek-on" : ""),
         });
       }
       return {
@@ -2014,9 +2174,12 @@ export class KalzoLogic extends DCLogic {
         art: a.artPhoto || ART[ci] || ART[0],
         catVars: "--cat-h: " + ((ci * 47) % 360),
         desc: desc,
-        skills: skills,
+        skills: skills.map(function (label) {
+          return { label: label, icon: SKILL_ICONS[label] || IC[a.icon] || IC.all };
+        }),
         week: week,
         starPct: "width: " + Math.round((a.rating / 5) * 100) + "%",
+        starItems: a.reviews ? starItems(a.rating) : [],
         reviewsText: a.reviews + (a.reviews === 1 ? " review" : " reviews"),
         photo: artistPhoto(a),
         status: a.sample
@@ -2059,7 +2222,10 @@ export class KalzoLogic extends DCLogic {
                       ? "Does not travel"
                       : "Travel & stay included in rate",
         availWord: a.sample ? "SAMPLE ONLY" : "VERIFIED",
-        availDot: free ? "color: #2F4A43; font-weight: 700" : "color: #8A7666",
+        // Sample profiles are for illustration only and can never start a booking.
+        bookDisabled: !!a.sample,
+        bookLabel: a.sample ? "NOT BOOKABLE" : "BOOK NOW →",
+        bookTitle: a.sample ? "Sample profile: booking is not available" : "Book " + a.name,
         showVideoMode: !!(s.cardMedia && s.cardMedia[a.id] === "video" && (a.sample ? sampleReel.url : ((a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || a.faceVideoUrl || sampleReel.url || ""))),
         showPhotoMode: !(s.cardMedia && s.cardMedia[a.id] === "video" && (a.sample ? sampleReel.url : ((a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || a.faceVideoUrl || sampleReel.url || ""))),
         reelUrl: a.sample ? sampleReel.url : ((a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || a.faceVideoUrl || sampleReel.url || ""),
@@ -2133,6 +2299,7 @@ export class KalzoLogic extends DCLogic {
         },
         book: function (ev) {
           if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (a.sample) return;
           if (typeof window !== "undefined") {
             window.scrollTo(0, 0);
           }
@@ -2147,6 +2314,9 @@ export class KalzoLogic extends DCLogic {
         hasMatch: !!loc && !!mt(a),
         name: a.name,
         craft: a.cat || a.craft,
+        // Raw catalogue values; extras/artistArtwork.ts picks the engraving from these.
+        artForm: a.cat,
+        speciality: a.craft,
         place: a.city + ", " + a.state,
         icon: IC[a.icon],
         il: ILL[a.cat],
@@ -2848,8 +3018,7 @@ export class KalzoLogic extends DCLogic {
       "Commands the room",
       "Good value",
       "Courteous",
-    ],
-      tf = [0.82, 0.71, 0.76, 0.62, 0.55, 0.6];
+    ];
     var realTagMap = {};
     if (Array.isArray(a.reviewList) && a.reviewList.length) {
       a.reviewList.forEach(function (rv) {
@@ -2868,19 +3037,7 @@ export class KalzoLogic extends DCLogic {
           .sort(function (x, y) {
             return y.count - x.count;
           })
-      : a.reviews > 0
-        ? TAGS.map(function (t, i) {
-            return {
-              label: t,
-              count: Math.max(
-                1,
-                Math.round(a.reviews * tf[i] * (0.75 + ((a.seed >>> (i * 2)) % 5) / 10)),
-              ),
-            };
-          }).sort(function (x, y) {
-            return y.count - x.count;
-          })
-        : [];
+      : [];
     var who = [
       ["ANKIT S.", "BIRTHDAY", "2 WEEKS AGO"],
       ["POOJA M.", "SANGEET", "LAST MONTH"],
@@ -2907,8 +3064,8 @@ export class KalzoLogic extends DCLogic {
     var primaryVideoUrl = a.sample ? sampleReel.url : primaryReelUrl || a.faceVideoUrl || "";
     var reelList = a.sample ? [sampleReel.url, sampleReel.url] : (a.reelUrls && a.reelUrls.length ? a.reelUrls : (primaryReelUrl ? [primaryReelUrl] : []));
     var showreelTime =
-      (self.mediaDurations && liveFaceVideoUrl && self.mediaDurations[liveFaceVideoUrl]) ||
       (self.mediaDurations && primaryVideoUrl && self.mediaDurations[primaryVideoUrl]) ||
+      (self.mediaDurations && liveFaceVideoUrl && self.mediaDurations[liveFaceVideoUrl]) ||
       "";
     var catIdx = CATS.indexOf(a.cat);
     var artImg =
@@ -2916,18 +3073,94 @@ export class KalzoLogic extends DCLogic {
       (catIdx >= 0 && ART[catIdx]) ||
       ART[0] ||
       artistPhoto(a);
+    // Attribute pills: patrons' own review tags first, then facts from the profile.
+    var PICON = {
+      music: "M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+      pin: "M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+      plane: "M17.8 19.2 16 11l3.500-3.500a2.100 2.100 0 0 0-3-3L13 8 4.800 6.200l-1.300 1.300L10 11l-3.500 3.500-2.500-.5-1 1 3.500 2 2 3.500 1-1-.5-2.500L12.500 13.500l3.500 7z",
+      globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z",
+      star: "m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z",
+      shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4",
+      video: "M3 6h12v12H3z M15 10l6-3v10l-6-3",
+      car: "M4 16h16 M5 16l1.500-6h11l1.500 6 M4 16v3h3v-2h10v2h3v-3 M8 13h.01 M16 13h.01",
+    };
+    var travelTerms = a.sample
+      ? ""
+      : a.travelSetting === "excluding"
+        ? "Travel from " +
+          rupees((a.pricing && a.pricing.travel_charge_inr) || 0) +
+          " · stay from " +
+          rupees((a.pricing && a.pricing.stay_charge_inr) || 0)
+        : a.travelSetting === "none"
+          ? ""
+          : "Travel & stay included";
+    var traits = top3.slice(0, 3).map(function (t) {
+      return { label: t.label, icon: PICON.star };
+    });
+    if (!a.sample) {
+      if (a.faceVideoUrl) traits.push({ label: "Verified on live video", icon: PICON.video });
+      if (a.travelSetting === "none") traits.push({ label: "Performs locally", icon: PICON.pin });
+      else if (a.travelSetting !== "excluding")
+        traits.push({ label: "Travel & stay included", icon: PICON.car });
+      if (reelList.length)
+        traits.push({
+          label: reelList.length + (reelList.length === 1 ? " reel to watch" : " reels to watch"),
+          icon: PICON.music,
+        });
+    }
+    var detail = (self.artistDetails && self.artistDetails[a.id]) || null;
+    var detailFailed = !a.sample && !detail && !!(self.detailErrors && self.detailErrors[a.id]);
+    var detailLoading = !a.sample && !detail && !detailFailed;
+    var reviewRows = Array.isArray(a.reviewList) ? a.reviewList : [];
+    var hasDist = Object.keys(a.ratingBreakdown || {}).some(function (k) {
+      return Number(a.ratingBreakdown[k]) > 0;
+    });
+    var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
     var sel = {
+      artForm: a.cat,
+      catLine: a.cat.toUpperCase(),
+      hasPhoto: !!artistPhoto(a),
+      noPhoto: !artistPhoto(a),
+      photoPoster: artistPhoto(a) || undefined,
+      initial: a.name.trim().charAt(0).toUpperCase(),
+      // Long names step down a size so they stay within two or three lines.
+      nameClass: "kprofile-name" + (a.name.length > 28 || /\S{15,}/.test(a.name) ? " is-long" : ""),
+      hasRating: a.reviews > 0,
+      unrated: !(a.reviews > 0),
+      reviewsText: a.reviews + (a.reviews === 1 ? " review" : " reviews"),
+      statusLabel: a.sample ? "SAMPLE PROFILE" : "VERIFIED ARTIST",
+      hasTravelTerms: !!travelTerms,
+      travelTerms: travelTerms,
+      coverVideoOn: s.media === "video" && !!primaryVideoUrl,
+      coverPhotoOn: !(s.media === "video" && !!primaryVideoUrl),
+      canPlay: s.media !== "video" && !!primaryVideoUrl,
+      hasLiveVideo: !!liveFaceVideoUrl,
+      noLiveVideo: !liveFaceVideoUrl,
+      hasReels: reelList.length > 0,
+      reelsLoading: !reelList.length && detailLoading,
+      reelsEmpty: !reelList.length && !detailLoading && !detailFailed,
+      reelsFailed: !reelList.length && detailFailed,
+      hasReviewRows: reviewRows.length > 0,
+      reviewsLoading: !reviewRows.length && detailLoading,
+      reviewsEmpty: !reviewRows.length && !detailLoading && !detailFailed && !(detail && detail.reviewsFailed),
+      reviewsFailed: !reviewRows.length && (detailFailed || !!(detail && detail.reviewsFailed)),
+      reviewsEmptyText: a.reviews
+        ? "Patrons have rated " + aFirst + ", but no written reviews yet."
+        : "No reviews yet. The first patron’s words will appear here.",
+      hasDist: hasDist,
       photo: artistPhoto(a),
       art: artImg,
       artPhoto: artImg,
       video: primaryVideoUrl,
       primaryReelVideo: primaryVideoUrl,
       liveVideo: liveFaceVideoUrl,
+      // "#t=0.1" makes phones paint the first frame instead of a black box before play.
+      liveVideoSrc: liveFaceVideoUrl ? liveFaceVideoUrl + "#t=0.1" : "",
       videoPoster: "",
       showreelTime: showreelTime,
       showreelCaption:
-        "SHOWREEL · " +
-        (showreelTime || (a.sample ? "3:12" : "0:09")) +
+        "SHOWREEL" +
+        (showreelTime ? " · " + showreelTime : "") +
         " · RECORDED BY " +
         aFirst.toUpperCase(),
       onLiveMeta: function (ev) {
@@ -2965,17 +3198,34 @@ export class KalzoLogic extends DCLogic {
       rating: a.reviews ? a.rating.toFixed(1) : "Not rated",
       reviews: a.reviews,
       starStr: starStr(a.rating),
+      starItems: starItems(a.rating),
+      // Only what we really know: a field with no value is left out.
       facts: [
-        { k: "DISCIPLINE", v: a.cat.replace(/s$/, "") + " — " + a.craft },
-        { k: "BASED IN", v: a.city + ", " + a.state },
-        { k: "TRAVELS TO", v: a.travels.length ? a.travels.join(", ") : "Anywhere in " + a.state },
-        { k: "LANGUAGES", v: a.langs },
-        { k: "RATING", v: a.rating.toFixed(1) + " ★ from " + a.reviews + " patrons" },
+        { k: "Discipline", v: a.cat.replace(/s$/, "") + (a.craft && a.craft !== a.cat ? " – " + a.craft : ""), icon: PICON.music },
+        { k: "Based in", v: [a.city, a.state].filter(Boolean).join(", "), icon: PICON.pin },
         {
-          k: "IDENTITY",
-          v: a.sample ? "Sample only · not identity verified" : "Identity verified",
+          k: "Travels to",
+          v: a.travels.length ? a.travels.join(", ") : a.state ? "Anywhere in " + a.state : "",
+          icon: PICON.plane,
         },
-      ],
+        { k: "Languages", v: a.langs, icon: PICON.globe },
+        {
+          k: "Rating",
+          v: a.reviews
+            ? a.rating.toFixed(1) + " ★ from " + a.reviews + (a.reviews === 1 ? " patron" : " patrons")
+            : "",
+          icon: PICON.star,
+        },
+        {
+          k: "Identity",
+          v: a.sample ? "Sample only · not identity verified" : "Identity verified",
+          icon: PICON.shield,
+        },
+      ].filter(function (f) {
+        return !!f.v;
+      }),
+      traits: traits,
+      hasTraits: traits.length > 0,
       topTags: top3.slice(0, 3).map(function (t) {
         return t.label;
       }),
@@ -3012,7 +3262,8 @@ export class KalzoLogic extends DCLogic {
           video: url,
           // Never use the profile photo as a reel poster — let the video show its own frame.
           poster: "",
-          n: ["I", "II", "III", "IV"][i],
+          n: ROMAN[i] || String(i + 1),
+          primary: i === a.primaryReel,
           title: i === a.primaryReel ? "Primary reel" : "Reel " + (i + 1),
           len: "",
           thumb: "",
@@ -3043,13 +3294,30 @@ export class KalzoLogic extends DCLogic {
     };
     var tabs = [
       ["about", "Reels"],
-      ["avail", "The diary"],
-      ["reviews", "Reviews"],
-    ].map(function (t) {
+      ["avail", "The Diary"],
+      ["reviews", a.reviews ? "Reviews (" + a.reviews + ")" : "Reviews"],
+    ].map(function (t, ti, allTabs) {
       var on = s.tab === t[0];
       return {
+        id: "kprofile-tab-" + t[0],
+        panel: "kprofile-panel-" + t[0],
+        focus: on ? 0 : -1,
+        icon: {
+          about: "M4 4h16v16H4z M10 9l5 3-5 3z",
+          avail: "M3 5c3-1.500 6-1 9 1 3-2 6-2.500 9-1v14c-3-1.500-6-1-9 1-3-2-6-2.500-9-1z M12 6v14",
+          reviews: PICON.star,
+        }[t[0]],
         label: t[1],
         on: on,
+        keys: function (ev) {
+          var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+          if (!step) return;
+          ev.preventDefault();
+          var next = allTabs[(ti + step + allTabs.length) % allTabs.length][0];
+          self.setState({ tab: next });
+          var el = document.getElementById("kprofile-tab-" + next);
+          if (el) el.focus();
+        },
         pick: function () {
           self.setState({ tab: t[0] });
         },
@@ -3515,35 +3783,8 @@ export class KalzoLogic extends DCLogic {
         openArtistCannotFavoriteModal();
         return;
       }
-      var f = nextSaved(s.saved, id, want);
-      var isAdded = !!f[id];
-      persistSaved(f);
-      self.setState({ saved: f });
-      if (self._notify) self._notify();
-
-      if (typeof window !== "undefined") {
-        try {
-          window.dispatchEvent(
-            new CustomEvent("kalzo:favorite-toggled", { detail: { id: id, isAdded: isAdded } }),
-          );
-        } catch (e) { }
-      }
-
-      // Always sync with backend API for authenticated patrons
-      if (!self._favSyncChain) self._favSyncChain = {};
-      var prevPromise = self._favSyncChain[id] || Promise.resolve();
-      self._favSyncChain[id] = prevPromise
-        .then(function () {
-          var curWanted = !!self.state.saved[id];
-          if (curWanted) {
-            return api.favorites.add(id);
-          } else {
-            return api.favorites.remove(id);
-          }
-        })
-        .catch(function (err) {
-          console.warn("Favorite API sync warning:", err);
-        });
+      // Read the live state, not this render's snapshot, so taps from other buttons count.
+      self.commitSaved(id, nextSaved(self.state.saved || {}, id, want));
     }
     var isFromFav = Boolean(
       s.fromFavorites ||
@@ -3610,6 +3851,8 @@ export class KalzoLogic extends DCLogic {
     return {
       isHome: s.screen === "home",
       isProfile: s.screen === "profile",
+      pageClass: s.screen === "profile" ? "kroot kroot-profile" : "kroot",
+      mediaClass: "kprofile-media" + (s.media === "video" ? " is-video" : ""),
       isBook: s.screen === "book",
       isPay: s.screen === "pay",
       isDone: s.screen === "done",
@@ -3884,6 +4127,17 @@ export class KalzoLogic extends DCLogic {
       bookedDatesSummary: bookedDatesList.join(" · "),
       pickedText: picked,
       selIsFav: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited),
+      selFavText: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
+        ? "SAVED TO FAVOURITES"
+        : "SAVE TO FAVOURITES",
+      bookDisabled: !!a.sample,
+      inviteLabel: a.sample ? "NOT BOOKABLE" : "SEND AN INVITATION",
+      inviteTitle: a.sample
+        ? "Sample profile: booking is not available"
+        : "Send an invitation to " + a.name,
+      retryDetail: function () {
+        if (self.retryDetail) self.retryDetail();
+      },
       selFavLabel: Boolean(s.saved[a.id] || a.isFavorited || a.is_favorited)
         ? "♥ ON YOUR FAVOURITES LIST"
         : "♡ SAVE TO FAVOURITES",
@@ -4101,8 +4355,26 @@ export class KalzoLogic extends DCLogic {
       },
       tabAvail: function () {
         self.setState({ tab: "avail" });
+        // On small screens the tabs sit away from the booking panel: bring them into view.
+        if (typeof window !== "undefined")
+          setTimeout(function () {
+            var el = document.getElementById("kprofile-tab-avail");
+            if (el) {
+              // Leave the page alone when the diary is already well in view.
+              var top = el.getBoundingClientRect().top;
+              if (top < 0 || top > window.innerHeight * 0.35)
+                el.scrollIntoView({
+                  block: "start",
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+                });
+              el.focus({ preventScroll: true });
+            }
+          }, 0);
       },
       goBook: function () {
+        if (a.sample) return;
         if (dayOff(a, s.bDay) && firstOpenDayIdx >= 0) {
           self.setState({ screen: "book", bDay: firstOpenDayIdx, slot: null });
         } else {

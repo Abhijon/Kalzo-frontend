@@ -8,6 +8,8 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
+    "start:local": "srvx --prod --port 8080 --static ../../static .vercel/output/functions/__server.func/index.mjs",
+    "build:local": "npm run build && npm run start:local",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",

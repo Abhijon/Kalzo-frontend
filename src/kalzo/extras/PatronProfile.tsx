@@ -420,7 +420,7 @@ export function PatronProfile({ initialTab }: { initialTab?: string | undefined 
                                   </strong>
                                 </div>
                                 <p className="ki-invite-unavailable-lead">
-                                  Your payment of <strong>₹{Number(x.amount_inr || 0).toLocaleString("en-IN")}</strong> is 100% secure with Kalzo. Pick another available artist or get an instant full refund.
+                                  Your paid balance of <strong>₹{Number(x.amount_inr || 0).toLocaleString("en-IN")}</strong> remains protected under Kalzo policy. Pick another available artist or claim a full refund.
                                 </p>
                                 <span className="ki-invite-unavailable-cta">
                                   Tap to pick artist or claim refund →

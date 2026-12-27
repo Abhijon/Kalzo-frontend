@@ -737,9 +737,21 @@ export const api = {
         method: "POST",
         body: { code },
       }),
-    /** Patron — replacement artists after artist_unavailable / rejected */
-    alternatives: (id: string, params?: { q?: string; discipline?: string }) =>
-      req(`${API_V1}/bookings/${encodeURIComponent(id)}/alternatives`, { params }),
+    /** Patron — replacement artists (pending / artist_unavailable / rejected) */
+    alternatives: (
+      id: string,
+      params?: {
+        q?: string;
+        discipline?: string;
+        city?: string;
+        state?: string;
+        tier?: string;
+        minRate?: number;
+        maxRate?: number;
+        minRating?: number;
+        sort?: string;
+      },
+    ) => req(`${API_V1}/bookings/${encodeURIComponent(id)}/alternatives`, { params }),
     /** Patron — reassign (auto partial refund when cheaper) */
     reassign: (id: string, targetArtistProfileId: string) =>
       req(`${API_V1}/bookings/${encodeURIComponent(id)}/reassign`, {
@@ -820,6 +832,12 @@ export const api = {
         method: "POST",
         body: data,
       }),
+    /** PATCH /bookings/:id/review — patron edits their review (allowed for 15 days) */
+    update: (bookingId: string, data: { rating: number; body: string; tags?: string[] }) =>
+      req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/review`, {
+        method: "PATCH",
+        body: data,
+      }),
     /** GET /bookings/:id/review */
     forBooking: (bookingId: string) =>
       req(`${API_V1}/bookings/${encodeURIComponent(bookingId)}/review`),
@@ -875,6 +893,31 @@ export const api = {
       }),
   },
 
+  /** Zoom calls between a patron and an artist (Kalzo hosts every meeting). */
+  meetings: {
+    /** GET /meetings — my calls across all conversations, paginated */
+    list: (params?: { page?: number; limit?: number; scope?: "upcoming" | "past" }) =>
+      req(`${API_V1}/meetings`, { params }),
+    /** POST /conversations/:id/meetings — request a call */
+    request: (
+      conversationId: string,
+      body: { eventAt: string; durationMinutes?: number; recordingConsent?: boolean },
+    ) =>
+      req(`${API_V1}/conversations/${encodeURIComponent(conversationId)}/meetings`, {
+        method: "POST",
+        body,
+      }),
+    /** POST /meetings/:id/decision — accept (creates the Zoom meeting) or decline */
+    decide: (id: string, accept: boolean) =>
+      req(`${API_V1}/meetings/${encodeURIComponent(id)}/decision`, {
+        method: "POST",
+        body: { accept },
+      }),
+    /** POST /meetings/:id/cancel */
+    cancel: (id: string) =>
+      req(`${API_V1}/meetings/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+  },
+
   favorites: {
     /** List all favorited artists — GET /favorites */
     list: () => req(`${API_V1}/favorites`),
@@ -922,6 +965,14 @@ export const api = {
     /** GET /support/tickets/:id */
     getTicket: (id: string) =>
       req(`${API_V1}/support/tickets/${encodeURIComponent(id)}`),
+    /**
+     * POST /support/assistant/chat — Kalzo Desk AI assistant (works logged in or out).
+     * Answers only (never creates tickets). Response: { success, data: { reply } }
+     */
+    assistantChat: (body: {
+      messages: { role: "user" | "assistant"; content: string }[];
+      page?: string;
+    }) => req(`${API_V1}/support/assistant/chat`, { method: "POST", body }),
   },
 
   admin: {

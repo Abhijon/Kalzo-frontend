@@ -95,6 +95,68 @@
   align-items: center;
 }
 
+.ksag-search-city-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(165px, 0.85fr);
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .ksag-search-city-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ksag-city-slot {
+  width: 100%;
+}
+
+.ksag-discover-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(176, 141, 87, 0.45);
+  background: rgba(255, 253, 248, 0.72);
+  align-items: end;
+}
+
+.ksag-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ksag-filter-label {
+  font: 500 10.5px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b5246;
+}
+
+.ksag-filter-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(176, 141, 87, 0.7);
+  background: #fffdf8;
+  color: #7d2615;
+  font: 600 12px/1 "DM Mono", ui-monospace, monospace;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.ksag-filter-reset:hover {
+  background: #f6ebd6;
+  border-color: #9c3a22;
+}
+
 .ksag-pill {
   padding: 6px 13px;
   border-radius: 999px;

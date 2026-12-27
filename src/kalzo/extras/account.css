@@ -2699,3 +2699,48 @@
     justify-content: center;
   }
 }
+
+/* Edit review — patron, within the 15-day window */
+.kb-detail-review-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 4px;
+}
+
+.kb-review-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 16px;
+  border: 1.5px solid #c8a870;
+  border-radius: 8px;
+  background: rgba(253, 246, 230, 0.9);
+  color: #2a1d18;
+  font: 600 13px/1 "DM Sans", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.kb-review-edit-btn:hover {
+  transform: translateY(-1px);
+  border-color: #9c3a22;
+  box-shadow: 0 3px 8px rgba(42, 29, 24, 0.14);
+}
+
+.kb-review-edit-btn:focus-visible {
+  outline: 2px solid #9c3a22;
+  outline-offset: 2px;
+}
+
+.kb-detail-review-edit span {
+  font: italic 400 14px/1.3 Newsreader, Georgia, serif;
+  color: #6b5a4c;
+}
+
+.kb-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

@@ -5,9 +5,11 @@ import { kalzoHead } from "@/lib/routeHead";
 
 export const Route = createFileRoute("/conversations/$conversationId")({
   staticData: { sitemap: false },
-  validateSearch: (s: Record<string, unknown>): { from?: string; artist?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { from?: string; artist?: string; calls?: 1 } => ({
     from: typeof s["from"] === "string" ? s["from"] : undefined,
     artist: typeof s["artist"] === "string" ? s["artist"] : undefined,
+    // ?calls=1 — call reminder push: open the calls panel with the join link
+    ...(String(s["calls"]) === "1" ? { calls: 1 as const } : {}),
   }),
   head: () =>
     kalzoHead(
@@ -39,6 +41,19 @@ function Room() {
     void nav({ to: "/artist/chats" });
   };
 
+  // Drop ?calls=1 once used, so tapping a later reminder opens the panel again.
+  const clearCallsParam = () => {
+    void nav({
+      to: "/conversations/$conversationId",
+      params: { conversationId },
+      search: {
+        ...(search.from ? { from: search.from } : {}),
+        ...(search.artist ? { artist: search.artist } : {}),
+      },
+      replace: true,
+    });
+  };
+
   const backLabel =
     search.from === "profile" ? "← Back to artist profile" : "← Back to chats";
 
@@ -68,7 +83,12 @@ function Room() {
         </button>
       }
     >
-      <ConversationRoom id={conversationId} onBack={handleBack} />
+      <ConversationRoom
+        id={conversationId}
+        onBack={handleBack}
+        openCalls={search.calls === 1}
+        onCallsOpened={clearCallsParam}
+      />
     </AccountShell>
   );
 }

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
   MessageSquare,
   Video,
@@ -33,7 +32,37 @@ import {
   stopTyping,
   type ChatSocketMessage,
 } from "@/lib/chatSocket";
-import { scheduleMeeting, decideMeeting } from "@/lib/patron.functions";
+import { ScheduledCalls } from "./ScheduledCalls";
+import { CallsDrawer, callCounts, hasActiveCall } from "./CallsDrawer";
+import { CallNudgeDialog, useCallNudge } from "./CallNudge";
+import { Toaster, toast } from "sonner";
+import "./chat-toast.css";
+
+/** Friendlier copy for messages the chat blocks; anything else is shown as sent by the API. */
+function chatErrorText(msg: string) {
+  if (/phone number/i.test(msg))
+    return {
+      title: "Phone numbers can't be shared",
+      description: "Keep bookings and payments on Kalzo — it's how you stay protected.",
+    };
+  return { title: msg || "Something went wrong. Please try again.", description: undefined };
+}
+
+function showChatError(msg: string) {
+  const { title, description } = chatErrorText(msg);
+
+  toast.error(title, {
+    ...(description ? { description } : {}),
+    duration: 2000, // 2 seconds
+  });
+}
+
+/** Await a Kalzo API call and throw its friendly message on failure. */
+async function callApi<T>(p: Promise<{ data: T; error: { message: string } | null }>) {
+  const res = await p;
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
 
 type ConversationRow = {
   id: string;
@@ -108,7 +137,24 @@ export function ConversationList() {
   const [conversations, setConversations] = useState<ConversationRow[]>([]);
   const [error, setError] = useState("");
   const [view, setView] = useState("chats");
+  const [callsTotal, setCallsTotal] = useState<number | null>(null);
   const unreadTotal = conversations.reduce((n, c) => n + Number(c.unread_count || 0), 0);
+
+  // Tab badge total for Scheduled Calls (upcoming calls across all chats).
+  useEffect(() => {
+    let cancelled = false;
+    api.meetings
+      .list({ page: 1, limit: 1 })
+      .then((res) => {
+        if (cancelled || res.error) return;
+        const data = unwrapData(res.data) as { pagination?: { totalCount?: number } };
+        setCallsTotal(Number(data?.pagination?.totalCount ?? 0));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,12 +228,14 @@ export function ConversationList() {
           <Video size={14} aria-hidden="true" />
           <span>Scheduled Calls</span>
           <span className="kc-tab-badge">
-            {conversations.filter((c) => c.next_meeting).length}
+            {callsTotal ?? conversations.filter((c) => c.next_meeting).length}
           </span>
         </button>
       </nav>
 
-      {conversations.length ? (
+      {view === "calls" ? (
+        <ScheduledCalls onTotalChange={setCallsTotal} />
+      ) : conversations.length ? (
         <div className="ka-chat-list">
           {conversations
             .filter((c) => view === "chats" || c.next_meeting)
@@ -330,9 +378,18 @@ export function ConversationList() {
   );
 }
 
-export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => void }) {
-  const schedule = useServerFn(scheduleMeeting);
-  const decide = useServerFn(decideMeeting);
+export function ConversationRoom({
+  id,
+  onBack,
+  openCalls = false,
+  onCallsOpened,
+}: {
+  id: string;
+  onBack?: () => void;
+  /** Open the calls panel straight away (call reminder push). */
+  openCalls?: boolean;
+  onCallsOpened?: () => void;
+}) {
   const [d, setD] = useState<RoomData | null>(null);
   const [text, setText] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
@@ -347,6 +404,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [callsOpen, setCallsOpen] = useState(false);
   const [day, setDay] = useState<Date>();
   const [hour, setHour] = useState("10");
   const [minute, setMinute] = useState("00");
@@ -423,6 +481,16 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
     void load().catch((e) => setError(e instanceof Error ? e.message : "Could not load chat."));
     void markSeenNow();
   }, [load, markSeenNow]);
+
+  // From a call reminder: show the panel, and refetch in case this chat was already open.
+  useEffect(() => {
+    if (!openCalls) return;
+    setCallsOpen(true);
+    void load().catch(() => {});
+    onCallsOpened?.();
+    // onCallsOpened is a fresh closure each render; only react to the flag.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openCalls, load]);
 
   // Pin chat pane to latest message after load / new messages only (not on typing ticks).
   useEffect(() => {
@@ -548,12 +616,13 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
 
   async function act(f: () => Promise<unknown>) {
     setBusy(true);
-    setError("");
     try {
       await f();
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save.");
+      // Action errors (send, media, calls) → red toast; the typed text stays in the box.
+      showChatError(e instanceof Error ? e.message : "Could not save.");
+      setUploadPct(null);
     } finally {
       setBusy(false);
     }
@@ -564,9 +633,13 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
     const h = (Number(hour) % 12) + (period === "PM" ? 12 : 0);
     const local = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}T${String(h).padStart(2, "0")}:${minute}:00+05:30`;
     await act(async () => {
-      await schedule({
-        data: { id, event_at: new Date(local).toISOString(), duration: 30, consent: true },
-      });
+      await callApi(
+        api.meetings.request(id, {
+          eventAt: new Date(local).toISOString(),
+          durationMinutes: 5, // TODO: TESTING ONLY, change back to 30
+          recordingConsent: consent,
+        }),
+      );
       setOpen(false);
     });
   }
@@ -575,6 +648,12 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
     d?.conversation?.participant_name?.trim() ||
     d?.conversation?.artist_name?.trim() ||
     "Participant";
+  const calls = callCounts(d?.meetings ?? []);
+  // Skip the popup while this chat has a pending request or a confirmed call not yet ended.
+  const nudge = useCallNudge(id, {
+    callsLoaded: d?.conversation?.id === id,
+    hasOpenCall: hasActiveCall(d?.meetings ?? []),
+  });
 
   return (
     <>
@@ -594,7 +673,7 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
           {error}
         </p>
       )}
-      <div className="kl-form kc-room-grid">
+      <div className="kl-form kc-room-grid kc-room-grid--solo">
         <section className="kc-room-main">
           <h2>Conversation</h2>
           <div className="kc-chat-shell">
@@ -611,6 +690,21 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
                   </small>
                 </div>
               </div>
+              <button
+                type="button"
+                className="kc-calls-btn"
+                onClick={() => setCallsOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={`Calls, ${calls.upcoming} upcoming${calls.incoming ? `, ${calls.incoming} new invite${calls.incoming > 1 ? "s" : ""}` : ""}`}
+              >
+                <Video size={14} aria-hidden="true" />
+                Calls <span className="kc-calls-count">({calls.upcoming})</span>
+                {calls.incoming > 0 && (
+                  <span className="kc-calls-badge" aria-hidden="true">
+                    {calls.incoming}
+                  </span>
+                )}
+              </button>
 
             </div>
             <div
@@ -846,65 +940,37 @@ export function ConversationRoom({ id, onBack }: { id: string; onBack?: () => vo
             blocked.
           </p>
         </section>
-        <section className="kc-room-side">
-          <h2>Scheduled calls & recordings</h2>
-          <p>
-            {d?.meetings.filter((m) => m.status !== "declined").length ?? 0} call invitations ·{" "}
-            {d?.meetings.filter((m) => !!m.recording_url).length ?? 0} recordings
-          </p>
-          {d?.meetings.map((m) => (
-            <article className="ka-booking" key={m.id}>
-              <Clock size={20} />
-              <h3>
-                {new Date(m.event_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST
-              </h3>
-              <p>
-                {m.duration_minutes} minutes · Zoom · {String(m.status).replaceAll("_", " ")}
-              </p>
-              {m.status === "pending" && d.conversation?.artist_owner_id === d.userId && (
-                <div className="kl-actions">
-                  <Button
-                    disabled={busy}
-                    onClick={() => void act(() => decide({ data: { id: m.id, accept: true } }))}
-                  >
-                    Accept invitation
-                  </Button>
-                  <Button
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => void act(() => decide({ data: { id: m.id, accept: false } }))}
-                  >
-                    Decline
-                  </Button>
-                </div>
-              )}
-              {m.status === "accepted_setup_required" && (
-                <p>
-                  Accepted. Kalzo’s Zoom connection is still required before a meeting link can be
-                  issued.
-                </p>
-              )}
-              {m.join_url && (
-                <a href={m.join_url} target="_blank" rel="noreferrer">
-                  Join Zoom call
-                </a>
-              )}
-              {m.recording_url && (
-                <a href={m.recording_url} target="_blank" rel="noreferrer">
-                  View meeting recording
-                </a>
-              )}
-            </article>
-          ))}
-          {!d?.meetings.length && <p>No scheduled calls.</p>}
-        </section>
       </div>
+      <Toaster
+        position="top-center"
+        closeButton
+        duration={4500}
+        toastOptions={{ unstyled: true, classNames: { toast: "kc-toast", title: "kc-toast-title", description: "kc-toast-desc", icon: "kc-toast-icon", closeButton: "kc-toast-close" } }}
+      />
+      <CallNudgeDialog
+        open={nudge.show}
+        participantName={participantLabel}
+        onDismiss={nudge.close}
+        onSchedule={() => {
+          nudge.close();
+          setOpen(true);
+        }}
+      />
+      <CallsDrawer
+        open={callsOpen}
+        onOpenChange={setCallsOpen}
+        meetings={d?.meetings ?? []}
+        participantName={participantLabel}
+        busy={busy}
+        onDecide={(mid, accept) => void act(() => callApi(api.meetings.decide(mid, accept)))}
+        onCancel={(mid) => void act(() => callApi(api.meetings.cancel(mid)))}
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogTitle>Schedule a Zoom call</DialogTitle>
           <DialogDescription>
-            A 30-minute invitation hosted by Kalzo. Zoom connection is pending; the artist can
-            accept the request.
+            A 30-minute Zoom call hosted by Kalzo. Once the other person accepts, the join link
+            appears here in your chat.
           </DialogDescription>
           <Popover>
             <PopoverTrigger asChild>
