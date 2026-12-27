@@ -636,7 +636,7 @@ export function ConversationRoom({
       await callApi(
         api.meetings.request(id, {
           eventAt: new Date(local).toISOString(),
-          durationMinutes: 5, // TODO: TESTING ONLY, change back to 30
+          durationMinutes: 30,
           recordingConsent: consent,
         }),
       );

@@ -4,9 +4,7 @@ import { Video, X } from "lucide-react";
 import "./call-nudge.css";
 
 /** Time after opening a conversation before the call popup appears. */
-//For testing we kept this 10 secs
-const NUDGE_AFTER_MS = 10 * 1000;
-//const NUDGE_AFTER_MS = 2 * 60_000;
+const NUDGE_AFTER_MS = 2 * 60_000;
 /**
  * Shows the call popup exactly NUDGE_AFTER_MS after a conversation is opened — every time
  * it's opened, whatever the person is doing (typing included). The one exception: this
