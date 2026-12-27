@@ -35,6 +35,27 @@ import {
 import { ScheduledCalls } from "./ScheduledCalls";
 import { CallsDrawer, callCounts, hasActiveCall } from "./CallsDrawer";
 import { CallNudgeDialog, useCallNudge } from "./CallNudge";
+import { Toaster, toast } from "sonner";
+import "./chat-toast.css";
+
+/** Friendlier copy for messages the chat blocks; anything else is shown as sent by the API. */
+function chatErrorText(msg: string) {
+  if (/phone number/i.test(msg))
+    return {
+      title: "Phone numbers can't be shared",
+      description: "Keep bookings and payments on Kalzo — it's how you stay protected.",
+    };
+  return { title: msg || "Something went wrong. Please try again.", description: undefined };
+}
+
+function showChatError(msg: string) {
+  const { title, description } = chatErrorText(msg);
+
+  toast.error(title, {
+    ...(description ? { description } : {}),
+    duration: 2000, // 2 seconds
+  });
+}
 
 /** Await a Kalzo API call and throw its friendly message on failure. */
 async function callApi<T>(p: Promise<{ data: T; error: { message: string } | null }>) {
@@ -595,12 +616,13 @@ export function ConversationRoom({
 
   async function act(f: () => Promise<unknown>) {
     setBusy(true);
-    setError("");
     try {
       await f();
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save.");
+      // Action errors (send, media, calls) → red toast; the typed text stays in the box.
+      showChatError(e instanceof Error ? e.message : "Could not save.");
+      setUploadPct(null);
     } finally {
       setBusy(false);
     }
@@ -919,6 +941,12 @@ export function ConversationRoom({
           </p>
         </section>
       </div>
+      <Toaster
+        position="top-center"
+        closeButton
+        duration={4500}
+        toastOptions={{ unstyled: true, classNames: { toast: "kc-toast", title: "kc-toast-title", description: "kc-toast-desc", icon: "kc-toast-icon", closeButton: "kc-toast-close" } }}
+      />
       <CallNudgeDialog
         open={nudge.show}
         participantName={participantLabel}
