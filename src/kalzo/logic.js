@@ -72,7 +72,6 @@ export class KalzoLogic extends DCLogic {
       saved: loadSaved(),
       onlySaved: false,
       artistId: "a1",
-      tab: "about",
       bDay: 0,
       calOpen: false,
       calY: null,
@@ -2235,7 +2234,6 @@ export class KalzoLogic extends DCLogic {
           self.setState({
             screen: "profile",
             artistId: a.id,
-            tab: "about",
             bDay: fd >= 0 ? fd : 0,
             slot: null,
             media: "video",
@@ -2328,7 +2326,6 @@ export class KalzoLogic extends DCLogic {
           self.setState({
             screen: "profile",
             artistId: a.id,
-            tab: "about",
             bDay: fd >= 0 ? fd : 0,
             slot: null,
             media: "photo",
@@ -3236,44 +3233,6 @@ export class KalzoLogic extends DCLogic {
         };
       }),
     };
-    var tabs = [
-      ["about", "Reels"],
-      ["avail", "The Diary"],
-      ["reviews", a.reviews ? "Reviews (" + a.reviews + ")" : "Reviews"],
-    ].map(function (t, ti, allTabs) {
-      var on = s.tab === t[0];
-      return {
-        id: "kprofile-tab-" + t[0],
-        panel: "kprofile-panel-" + t[0],
-        focus: on ? 0 : -1,
-        icon: {
-          about: "M4 4h16v16H4z M10 9l5 3-5 3z",
-          avail: "M3 5c3-1.500 6-1 9 1 3-2 6-2.500 9-1v14c-3-1.500-6-1-9 1-3-2-6-2.500-9-1z M12 6v14",
-          reviews: PICON.star,
-        }[t[0]],
-        label: t[1],
-        on: on,
-        keys: function (ev) {
-          var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
-          if (!step) return;
-          ev.preventDefault();
-          var next = allTabs[(ti + step + allTabs.length) % allTabs.length][0];
-          self.setState({ tab: next });
-          var el = document.getElementById("kprofile-tab-" + next);
-          if (el) el.focus();
-        },
-        pick: function () {
-          self.setState({ tab: t[0] });
-        },
-        style:
-          "background: none; border: none; border-bottom: 2px solid " +
-          (on ? INK : "transparent") +
-          "; margin-bottom: -1px; padding: 8px 2px; min-height: 44px; font-family: Newsreader, serif; font-size: clamp(19px, 5vw, 30px); white-space: nowrap; flex-shrink: 0; font-style: " +
-          (on ? "italic" : "normal") +
-          "; color: " +
-          (on ? INK : MUTE),
-      };
-    });
     // Booking date picker keeps calendar dates (separate from the finder THIS WEEK strip).
     var bookedDateItems = dates
       .slice(0, STRIP_DAYS)
@@ -3760,7 +3719,6 @@ export class KalzoLogic extends DCLogic {
           self.setState({
             screen: "profile",
             artistId: a.id,
-            tab: "about",
             bDay: 0,
             slot: null,
             media: "photo",
@@ -4015,10 +3973,7 @@ export class KalzoLogic extends DCLogic {
       topHeaderTitle: topHeaderTitle,
       promise: promise,
       sel: sel,
-      tabs: tabs,
-      tabAboutOn: s.tab === "about",
-      tabAvailOn: s.tab === "avail",
-      tabReviewsOn: s.tab === "reviews",
+      reviewsTitle: a.reviews ? "Reviews (" + a.reviews + ")" : "Reviews",
       dateL: dateList(false),
       dateD: dateList(false),
       slotL: slotList(false),
@@ -4298,13 +4253,12 @@ export class KalzoLogic extends DCLogic {
         self.setState({ screen: "home", onlySaved: false, fromFavorites: false });
       },
       tabAvail: function () {
-        self.setState({ tab: "avail" });
-        // On small screens the tabs sit away from the booking panel: bring them into view.
+        // The calendar can sit away from the booking panel: bring it into view.
         if (typeof window !== "undefined")
           setTimeout(function () {
-            var el = document.getElementById("kprofile-tab-avail");
+            var el = document.getElementById("kprofile-calendar");
             if (el) {
-              // Leave the page alone when the diary is already well in view.
+              // Leave the page alone when the calendar is already well in view.
               var top = el.getBoundingClientRect().top;
               if (top < 0 || top > window.innerHeight * 0.35)
                 el.scrollIntoView({
