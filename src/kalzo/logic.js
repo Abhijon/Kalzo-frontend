@@ -1986,26 +1986,6 @@ export class KalzoLogic extends DCLogic {
       Caterers: "weddings, parties and corporate lunches",
       "Event planners": "weddings, birthdays and corporate events",
     };
-    var CATSKILL = {
-      "Folk singers": "Soulful Vocals",
-      Musicians: "Acoustic Mastery",
-      "Band baja": "Baraat Energy",
-      DJs: "Seamless Mixing",
-      Dancers: "Graceful Footwork",
-      Poets: "Way with Words",
-      Comedians: "Quick Wit",
-      Magicians: "Sleight of Hand",
-      "Special acts": "Showstopper",
-      Artists: "Fast Live Sketch",
-      Artisans: "Hands-on Teaching",
-      "Mehendi artists": "Fine Detailing",
-      Puppeteers: "Storytelling",
-      Influencers: "Viral Reels",
-      Models: "Ramp Presence",
-      Anchors: "Bilingual Hosting",
-      Caterers: "Hygienic Kitchen",
-      "Event planners": "Flawless Planning",
-    };
     var ROWTAGS = [
       "Maestro’s Choice",
       "Punctual",
@@ -2016,20 +1996,6 @@ export class KalzoLogic extends DCLogic {
       "Courteous",
       "Crowd Favourite",
     ];
-    // Line icons for the skill chips; category skills fall back to the artist's own icon.
-    var NOTE_ICON = "M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z";
-    var SKILL_ICONS = {
-      "Soulful Vocals": NOTE_ICON,
-      "Acoustic Mastery": NOTE_ICON,
-      "Maestro’s Choice": "M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z M5 21h14",
-      Punctual: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2",
-      "True to Demo": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M8.5 12l2.5 2.5 4.5-5",
-      "Soulful Mehfil": "M4 10v4 M8 7v10 M12 3v18 M16 7v10 M20 10v4",
-      "Commands the Room": IC.mic,
-      Courteous:
-        "M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18 14.4c2.2.8 3.5 2.7 3.5 5.6",
-      "Crowd Favourite": IC.all,
-    };
     function fmtH(h) {
       h = h % 24;
       var hh = Math.floor(h),
@@ -2147,39 +2113,17 @@ export class KalzoLogic extends DCLogic {
         (vendorish ? "Serves " : "Performs at ") +
         (PERFORMS[a.cat] || "weddings and private events") +
         ".";
-      var skills = [CATSKILL[a.cat] || "Seasoned Performer", tg[0], tg[1], tg[2]].filter(
-        function (label, i, list) {
-          return list.indexOf(label) === i;
-        },
-      );
-      // Rolling next 7 days from today (same window as the availability date filter).
-      var week = [];
-      for (var wi = 0; wi < 7; wi++) {
-        var day = dates[wi];
-        var ok = freeOn(a, wi);
-        var onDay = fd === wi;
-        week.push({
-          dow: wi === 0 ? "TODAY" : DOW[day.d],
-          num: String(day.num),
-          word: ok ? "OPEN" : "BOOKED",
-          cls:
-            "kweek-day " +
-            (ok ? "kweek-open" : "kweek-full") +
-            (wi === 0 ? " kweek-today" : "") +
-            (onDay ? " kweek-on" : ""),
-        });
-      }
       return {
         // Small circle under the poster: live art photo when present.
         art: a.artPhoto || ART[ci] || ART[0],
         catVars: "--cat-h: " + ((ci * 47) % 360),
         desc: desc,
-        skills: skills.map(function (label) {
-          return { label: label, icon: SKILL_ICONS[label] || IC[a.icon] || IC.all };
-        }),
-        week: week,
         starPct: "width: " + Math.round((a.rating / 5) * 100) + "%",
         starItems: a.reviews ? starItems(a.rating) : [],
+        hasReviews: !!a.reviews,
+        noReviews: !a.reviews,
+        isVerified: !a.sample,
+        isSample: !!a.sample,
         reviewsText: a.reviews + (a.reviews === 1 ? " review" : " reviews"),
         photo: artistPhoto(a),
         status: a.sample
@@ -2224,7 +2168,7 @@ export class KalzoLogic extends DCLogic {
         availWord: a.sample ? "SAMPLE ONLY" : "VERIFIED",
         // Sample profiles are for illustration only and can never start a booking.
         bookDisabled: !!a.sample,
-        bookLabel: a.sample ? "NOT BOOKABLE" : "BOOK NOW →",
+        bookLabel: a.sample ? "NOT BOOKABLE" : "BOOK NOW ↗",
         bookTitle: a.sample ? "Sample profile: booking is not available" : "Book " + a.name,
         showVideoMode: !!(s.cardMedia && s.cardMedia[a.id] === "video" && (a.sample ? sampleReel.url : ((a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || a.faceVideoUrl || sampleReel.url || ""))),
         showPhotoMode: !(s.cardMedia && s.cardMedia[a.id] === "video" && (a.sample ? sampleReel.url : ((a.reelUrls && a.reelUrls[a.primaryReel]) || (a.reelUrls && a.reelUrls[0]) || a.faceVideoUrl || sampleReel.url || ""))),
