@@ -576,6 +576,7 @@
           {
             "t": "section",
             "a": {
+              "class": "ktrust",
               "aria-label": "Why Kalzo",
               "style": "max-width: 1320px; margin: -34px auto 0; padding: 0 24px 34px"
             },

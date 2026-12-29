@@ -5816,16 +5816,17 @@ video.kartist-art {
     margin: 0 -14px
   }
 
-  /* Hero: show the stage photo crisply inside the arch */
+  /* Hero: a taller stage with both pillars and wall lamps still in view */
   .kart-stage {
-    height: clamp(300px, 78vw, 420px) !important;
-    margin-left: -8px !important;
-    margin-right: -8px !important;
-    border-radius: 48% 48% 0 0 / 22% 22% 0 0
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    margin-left: -34px !important;
+    margin-right: -34px !important
   }
 
   .kart-bg {
-    background-position: center 42% !important;
+    /* Drawn a little taller than the photo; "cover" would crop the pillars */
+    background-size: 108% 100% !important;
     filter: brightness(.92) sepia(.12) saturate(.95);
     animation: kartLightMobile 3.2s cubic-bezier(.3, .7, .3, 1) .2s both
   }
@@ -5851,13 +5852,46 @@ video.kartist-art {
   }
 
   .krise {
-    padding-bottom: 28px !important
+    padding-bottom: 7vw !important
+  }
+
+  /* Sized to sit between the pillars */
+  .krise .kword {
+    height: 12vw !important
   }
 
   .krise .kart-house {
     margin-right: 0 !important;
     align-self: center !important;
-    font-size: clamp(22px, 6.2vw, 32px) !important
+    font-size: 6.4vw !important
+  }
+
+  /* Promises: one left-aligned list, centred as a block */
+  .ktrust > div {
+    display: grid !important;
+    justify-content: center;
+    justify-items: start;
+    gap: 12px !important;
+    font-size: min(10.5px, 3vw) !important;
+    letter-spacing: .06em !important
+  }
+
+  .knote .knote-gold {
+    font-size: clamp(16px, 5.8vw, 26px) !important
+  }
+
+  .ktrust svg {
+    flex: none
+  }
+}
+
+@media (max-width: 360px) {
+  .knote {
+    padding-inline: 14px !important
+  }
+
+  .knote .knote-gold {
+    font-size: 5.2vw !important
   }
 }
 
