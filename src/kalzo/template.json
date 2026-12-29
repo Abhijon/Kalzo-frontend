@@ -3998,14 +3998,6 @@
                                 ]
                               }
                             ]
-                          },
-                          {
-                            "t": "span",
-                            "a": {
-                              "class": "kprofile-crest",
-                              "aria-hidden": "true"
-                            },
-                            "c": []
                           }
                         ]
                       },
@@ -4729,7 +4721,7 @@
                               "sc-camel-on-click": "{{ tabAvail }}"
                             },
                             "c": [
-                              "Open the diary"
+                              "Open the calendar"
                             ]
                           },
                           {
@@ -4852,107 +4844,424 @@
                     },
                     "c": [
                       {
-                        "t": "div",
+                        "t": "section",
                         "a": {
-                          "role": "tablist",
-                          "aria-label": "About {{ sel.name }}",
-                          "class": "kprofile-tabs"
+                          "class": "kprofile-section",
+                          "aria-labelledby": "kprofile-calendar"
                         },
                         "c": [
                           {
-                            "t": "sc-for",
+                            "t": "h2",
                             "a": {
-                              "list": "{{ tabs }}",
-                              "as": "t"
+                              "id": "kprofile-calendar",
+                              "tabindex": "-1",
+                              "class": "kprofile-heading"
                             },
                             "c": [
-                              {
-                                "t": "button",
-                                "a": {
-                                  "type": "button",
-                                  "role": "tab",
-                                  "id": "{{ t.id }}",
-                                  "aria-selected": "{{ t.on }}",
-                                  "aria-controls": "{{ t.panel }}",
-                                  "tabindex": "{{ t.focus }}",
-                                  "sc-camel-on-click": "{{ t.pick }}",
-                                  "sc-camel-on-key-down": "{{ t.keys }}"
-                                },
-                                "c": [
-                                  {
-                                    "t": "svg",
-                                    "a": {
-                                      "aria-hidden": "true",
-                                      "width": "18",
-                                      "height": "18",
-                                      "sc-camel-view-box": "0 0 24 24",
-                                      "fill": "none",
-                                      "stroke": "currentColor",
-                                      "stroke-width": "1.6",
-                                      "stroke-linecap": "round",
-                                      "stroke-linejoin": "round"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "path",
-                                        "a": {
-                                          "d": "{{ t.icon }}"
-                                        },
-                                        "c": []
-                                      }
-                                    ]
-                                  },
-                                  "{{ t.label }}"
-                                ]
-                              }
+                              "Calendar"
                             ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "sc-if",
-                        "a": {
-                          "value": "{{ tabAboutOn }}"
-                        },
-                        "c": [
+                          },
                           {
                             "t": "div",
                             "a": {
-                              "role": "tabpanel",
-                              "id": "kprofile-panel-about",
-                              "aria-labelledby": "kprofile-tab-about",
-                              "class": "kprofile-tabpanel"
+                              "class": "kdiary",
+                              "style": "display: flex; flex-direction: column; gap: 14px"
                             },
                             "c": [
                               {
-                                "t": "sc-if",
+                                "t": "span",
                                 "a": {
-                                  "value": "{{ sel.hasReels }}"
+                                  "class": "kdiary-hint",
+                                  "style": "font-style: italic; color: #6B5246"
+                                },
+                                "c": [
+                                  "Choose a date. A filled dot means open hours; a hollow one, a full diary."
+                                ]
+                              },
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kdiary-dates-row"
                                 },
                                 "c": [
                                   {
                                     "t": "div",
                                     "a": {
-                                      "class": "kprofile-reels"
+                                      "class": "kdiary-dates",
+                                      "style": "display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch"
                                     },
                                     "c": [
                                       {
                                         "t": "sc-for",
                                         "a": {
-                                          "list": "{{ sel.demos }}",
-                                          "as": "d"
+                                          "list": "{{ dateL }}",
+                                          "as": "d",
+                                          "hint-placeholder-count": "14"
                                         },
                                         "c": [
                                           {
-                                            "t": "kalzo-reel",
+                                            "t": "button",
                                             "a": {
-                                              "src": "{{ d.video }}",
-                                              "n": "{{ d.n }}",
-                                              "title": "{{ d.title }}",
-                                              "primary": "{{ d.primary }}",
-                                              "artist": "{{ sel.name }}"
+                                              "class": "kdiary-date",
+                                              "sc-camel-on-click": "{{ d.pick }}",
+                                              "disabled": "{{ d.disabled }}",
+                                              "aria-label": "{{ d.aria }}",
+                                              "aria-pressed": "{{ d.on }}",
+                                              "style": "{{ d.style }}"
                                             },
-                                            "c": []
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
+                                                },
+                                                "c": [
+                                                  "{{ d.dow }}"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
+                                                },
+                                                "c": [
+                                                  "{{ d.num }}"
+                                                ]
+                                              },
+                                              {
+                                                "t": "sc-if",
+                                                "a": {
+                                                  "value": "{{ d.isFree }}",
+                                                  "hint-placeholder-val": "{{ true }}"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "style": "{{ d.dotStyle }}"
+                                                    },
+                                                    "c": []
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "sc-if",
+                                                "a": {
+                                                  "value": "{{ d.hasStatusTag }}",
+                                                  "hint-placeholder-val": "{{ false }}"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "style": "{{ d.tagStyle }}"
+                                                    },
+                                                    "c": [
+                                                      "{{ d.statusTag }}"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kdiary-cal"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "button",
+                                        "a": {
+                                          "type": "button",
+                                          "class": "kdiary-cal-btn",
+                                          "sc-camel-on-click": "{{ toggleCal }}",
+                                          "aria-expanded": "{{ calOpen }}",
+                                          "aria-haspopup": "dialog"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "width": "16",
+                                              "height": "16",
+                                              "viewBox": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "2",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round",
+                                              "aria-hidden": "true"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "rect",
+                                                "a": {
+                                                  "x": "3",
+                                                  "y": "4",
+                                                  "width": "18",
+                                                  "height": "18",
+                                                  "rx": "2"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "16",
+                                                  "y1": "2",
+                                                  "x2": "16",
+                                                  "y2": "6"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "8",
+                                                  "y1": "2",
+                                                  "x2": "8",
+                                                  "y2": "6"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "3",
+                                                  "y1": "10",
+                                                  "x2": "21",
+                                                  "y2": "10"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "c": [
+                                              "{{ calBtnLabel }}"
+                                            ],
+                                            "a": {}
+                                          },
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "class": "kdiary-cal-chevron",
+                                              "width": "14",
+                                              "height": "14",
+                                              "viewBox": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "2.2",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round",
+                                              "aria-hidden": "true"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "polyline",
+                                                "a": {
+                                                  "points": "6 9 12 15 18 9"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "sc-if",
+                                        "a": {
+                                          "value": "{{ calOpen }}",
+                                          "hint-placeholder-val": "{{ false }}"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "kdiary-cal-panel",
+                                              "role": "dialog",
+                                              "aria-label": "Choose a booking date"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "kdiary-cal-head"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "button",
+                                                    "a": {
+                                                      "type": "button",
+                                                      "class": "kdiary-cal-nav",
+                                                      "sc-camel-on-click": "{{ calPrev }}",
+                                                      "disabled": "{{ calPrevDisabled }}",
+                                                      "aria-label": "Previous month"
+                                                    },
+                                                    "c": [
+                                                      "‹"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "strong",
+                                                    "c": [
+                                                      "{{ calTitle }}"
+                                                    ],
+                                                    "a": {}
+                                                  },
+                                                  {
+                                                    "t": "button",
+                                                    "a": {
+                                                      "type": "button",
+                                                      "class": "kdiary-cal-nav",
+                                                      "sc-camel-on-click": "{{ calNext }}",
+                                                      "disabled": "{{ calNextDisabled }}",
+                                                      "aria-label": "Next month"
+                                                    },
+                                                    "c": [
+                                                      "›"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "kdiary-cal-dows"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Mo"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Tu"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "We"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Th"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Fr"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Sa"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {},
+                                                    "c": [
+                                                      "Su"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "kdiary-cal-grid"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "sc-for",
+                                                    "a": {
+                                                      "list": "{{ calCells }}",
+                                                      "as": "c",
+                                                      "hint-placeholder-count": "35"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "button",
+                                                        "a": {
+                                                          "type": "button",
+                                                          "class": "{{ c.cls }}",
+                                                          "sc-camel-on-click": "{{ c.pick }}",
+                                                          "disabled": "{{ c.disabled }}",
+                                                          "aria-label": "{{ c.aria }}",
+                                                          "aria-pressed": "{{ c.selected }}"
+                                                        },
+                                                        "c": [
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "class": "kdiary-cal-num"
+                                                            },
+                                                            "c": [
+                                                              "{{ c.label }}"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "t": "i",
+                                                            "a": {
+                                                              "class": "kdiary-cal-mark",
+                                                              "aria-hidden": "true"
+                                                            },
+                                                            "c": []
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "kdiary-cal-legend"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "is-open"
+                                                    },
+                                                    "c": [
+                                                      "● Open (Bookable)"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "is-closed"
+                                                    },
+                                                    "c": [
+                                                      "○ Closed (Unavailable)"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -4963,22 +5272,856 @@
                               {
                                 "t": "sc-if",
                                 "a": {
-                                  "value": "{{ sel.reelsLoading }}"
+                                  "value": "{{ hasBookedNotice }}",
+                                  "hint-placeholder-val": "{{ false }}"
                                 },
                                 "c": [
                                   {
                                     "t": "div",
                                     "a": {
-                                      "class": "kprofile-skeleton",
-                                      "role": "status",
-                                      "aria-label": "Loading reels"
+                                      "class": "kbooked-notice"
                                     },
                                     "c": [
                                       {
-                                        "t": "i",
-                                        "a": {},
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kbooked-head"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kbooked-title"
+                                            },
+                                            "c": [
+                                              "❦ ALREADY BOOKED"
+                                            ]
+                                          },
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kbooked-count"
+                                            },
+                                            "c": [
+                                              "{{ bookedDatesCount }}"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kbooked-chips"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "sc-for",
+                                            "a": {
+                                              "list": "{{ bookedDateItems }}",
+                                              "as": "bd",
+                                              "hint-placeholder-count": "3"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kbooked-chip"
+                                                },
+                                                "c": [
+                                                  "{{ bd.label }}"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "strong",
+                                "a": {
+                                  "class": "kdiary-title",
+                                  "style": "font-family: Newsreader, serif; font-weight: 400; font-size: clamp(22px, 5vw, 30px); line-height: 1.2"
+                                },
+                                "c": [
+                                  "{{ bDayLong }}"
+                                ]
+                              },
+                              {
+                                "t": "sc-if",
+                                "a": {
+                                  "value": "{{ bDayOff }}",
+                                  "hint-placeholder-val": "{{ false }}"
+                                },
+                                "c": [
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kbook-diary-notice",
+                                      "style": "margin: 4px 0 8px"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kbook-diary-notice-icon"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "svg",
+                                            "a": {
+                                              "width": "18",
+                                              "height": "18",
+                                              "viewBox": "0 0 24 24",
+                                              "fill": "none",
+                                              "stroke": "currentColor",
+                                              "stroke-width": "2",
+                                              "stroke-linecap": "round",
+                                              "stroke-linejoin": "round"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "rect",
+                                                "a": {
+                                                  "x": "3",
+                                                  "y": "4",
+                                                  "width": "18",
+                                                  "height": "18",
+                                                  "rx": "2",
+                                                  "ry": "2"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "16",
+                                                  "y1": "2",
+                                                  "x2": "16",
+                                                  "y2": "6"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "8",
+                                                  "y1": "2",
+                                                  "x2": "8",
+                                                  "y2": "6"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "line",
+                                                "a": {
+                                                  "x1": "3",
+                                                  "y1": "10",
+                                                  "x2": "21",
+                                                  "y2": "10"
+                                                },
+                                                "c": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "kbook-diary-notice-body"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kbook-diary-notice-tag"
+                                            },
+                                            "c": [
+                                              "DIARY FULL · {{ bDayLong }}"
+                                            ]
+                                          },
+                                          {
+                                            "t": "p",
+                                            "a": {
+                                              "class": "kbook-diary-notice-msg"
+                                            },
+                                            "c": [
+                                              "The artist’s diary is fully booked on this date. Kindly choose another day."
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kdiary-slots",
+                                  "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px"
+                                },
+                                "c": [
+                                  {
+                                    "t": "sc-for",
+                                    "a": {
+                                      "list": "{{ slotL }}",
+                                      "as": "s",
+                                      "hint-placeholder-count": "4"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "button",
+                                        "a": {
+                                          "class": "kdiary-slot",
+                                          "sc-camel-on-click": "{{ s.pick }}",
+                                          "aria-label": "{{ s.aria }}",
+                                          "aria-pressed": "{{ s.on }}",
+                                          "style": "{{ s.style }}"
+                                        },
+                                        "c": [
+                                          "{{ s.label }} ",
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "kdiary-slot-status",
+                                              "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-left: 6px"
+                                            },
+                                            "c": [
+                                              "{{ s.status }}"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "section",
+                        "a": {
+                          "class": "kprofile-section",
+                          "aria-labelledby": "kprofile-reels"
+                        },
+                        "c": [
+                          {
+                            "t": "h2",
+                            "a": {
+                              "id": "kprofile-reels",
+                              "tabindex": "-1",
+                              "class": "kprofile-heading"
+                            },
+                            "c": [
+                              "Reels"
+                            ]
+                          },
+                          {
+                            "t": "sc-if",
+                            "a": {
+                              "value": "{{ sel.hasReels }}"
+                            },
+                            "c": [
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kprofile-reels"
+                                },
+                                "c": [
+                                  {
+                                    "t": "sc-for",
+                                    "a": {
+                                      "list": "{{ sel.demos }}",
+                                      "as": "d"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "kalzo-reel",
+                                        "a": {
+                                          "src": "{{ d.video }}",
+                                          "n": "{{ d.n }}",
+                                          "title": "{{ d.title }}",
+                                          "primary": "{{ d.primary }}",
+                                          "artist": "{{ sel.name }}"
+                                        },
+                                        "c": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "sc-if",
+                            "a": {
+                              "value": "{{ sel.reelsLoading }}"
+                            },
+                            "c": [
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kprofile-skeleton",
+                                  "role": "status",
+                                  "aria-label": "Loading reels"
+                                },
+                                "c": [
+                                  {
+                                    "t": "i",
+                                    "a": {},
+                                    "c": []
+                                  },
+                                  {
+                                    "t": "i",
+                                    "a": {},
+                                    "c": []
+                                  },
+                                  {
+                                    "t": "i",
+                                    "a": {},
+                                    "c": []
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "sc-if",
+                            "a": {
+                              "value": "{{ sel.reelsEmpty }}"
+                            },
+                            "c": [
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kprofile-state",
+                                  "role": "status"
+                                },
+                                "c": [
+                                  {
+                                    "t": "span",
+                                    "a": {
+                                      "class": "kprofile-state-gem",
+                                      "aria-hidden": "true"
+                                    },
+                                    "c": [
+                                      "❦"
+                                    ]
+                                  },
+                                  {
+                                    "t": "p",
+                                    "a": {},
+                                    "c": [
+                                      "{{ sel.first }} has not added any reels yet."
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "sc-if",
+                            "a": {
+                              "value": "{{ sel.reelsFailed }}"
+                            },
+                            "c": [
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "kprofile-state",
+                                  "role": "status"
+                                },
+                                "c": [
+                                  {
+                                    "t": "span",
+                                    "a": {
+                                      "class": "kprofile-state-gem",
+                                      "aria-hidden": "true"
+                                    },
+                                    "c": [
+                                      "❦"
+                                    ]
+                                  },
+                                  {
+                                    "t": "p",
+                                    "a": {},
+                                    "c": [
+                                      "The reels could not be loaded."
+                                    ]
+                                  },
+                                  {
+                                    "t": "button",
+                                    "a": {
+                                      "type": "button",
+                                      "class": "kprofile-textbtn",
+                                      "sc-camel-on-click": "{{ retryDetail }}"
+                                    },
+                                    "c": [
+                                      "Try again"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "section",
+                        "a": {
+                          "class": "kprofile-section",
+                          "aria-labelledby": "kprofile-reviews"
+                        },
+                        "c": [
+                          {
+                            "t": "h2",
+                            "a": {
+                              "id": "kprofile-reviews",
+                              "tabindex": "-1",
+                              "class": "kprofile-heading"
+                            },
+                            "c": [
+                              "{{ reviewsTitle }}"
+                            ]
+                          },
+                          {
+                            "t": "div",
+                            "a": {
+                              "class": "krev-wrap"
+                            },
+                            "c": [
+                              {
+                                "t": "sc-if",
+                                "a": {
+                                  "value": "{{ sel.hasRating }}"
+                                },
+                                "c": [
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "krev-summary"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-tl",
+                                          "aria-hidden": "true"
+                                        },
                                         "c": []
                                       },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-tr",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-bl",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "kf-corner kf-br",
+                                          "aria-hidden": "true"
+                                        },
+                                        "c": []
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "krev-kicker"
+                                        },
+                                        "c": [
+                                          "❦ PATRON COMMENDATIONS · HOUSE OF KALZO ❦"
+                                        ]
+                                      },
+                                      {
+                                        "t": "div",
+                                        "a": {
+                                          "class": "krev-summary-grid"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "div",
+                                            "a": {
+                                              "class": "krev-score-box"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "strong",
+                                                "a": {
+                                                  "class": "krev-score-num"
+                                                },
+                                                "c": [
+                                                  "{{ sel.rating }}"
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kstars-row",
+                                                  "aria-label": "{{ sel.rating }} out of 5 stars",
+                                                  "style": "font-size: 26px"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "sc-for",
+                                                    "a": {
+                                                      "list": "{{ sel.starItems }}",
+                                                      "as": "st",
+                                                      "hint-placeholder-count": "5"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "span",
+                                                        "a": {
+                                                          "class": "kstar",
+                                                          "aria-hidden": "true",
+                                                          "style": "{{ st.style }}"
+                                                        },
+                                                        "c": [
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "class": "kstar-empty"
+                                                            },
+                                                            "c": [
+                                                              "★"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "krev-patron-count"
+                                                },
+                                                "c": [
+                                                  "{{ sel.reviews }} VERIFIED PATRONS"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "t": "sc-if",
+                                            "a": {
+                                              "value": "{{ sel.hasDist }}"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "krev-dist-box"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "sc-for",
+                                                    "a": {
+                                                      "list": "{{ sel.dist }}",
+                                                      "as": "r",
+                                                      "hint-placeholder-count": "5"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "div",
+                                                        "a": {
+                                                          "class": "krev-dist-row"
+                                                        },
+                                                        "c": [
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "style": "width: 28px; color: #2A1D18; font-weight: 600"
+                                                            },
+                                                            "c": [
+                                                              "{{ r.n }}★"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "t": "div",
+                                                            "a": {
+                                                              "class": "krev-dist-track"
+                                                            },
+                                                            "c": [
+                                                              {
+                                                                "t": "div",
+                                                                "a": {
+                                                                  "style": "{{ r.bar }}"
+                                                                },
+                                                                "c": []
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "style": "width: 34px; text-align: right; color: #6B5246"
+                                                            },
+                                                            "c": [
+                                                              "{{ r.countParen }}"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "div",
+                                "a": {
+                                  "class": "krev-tags-summary"
+                                },
+                                "c": [
+                                  {
+                                    "t": "sc-for",
+                                    "a": {
+                                      "list": "{{ sel.tagCounts }}",
+                                      "as": "t",
+                                      "hint-placeholder-count": "6"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "span",
+                                        "a": {
+                                          "class": "krev-summary-pill"
+                                        },
+                                        "c": [
+                                          "{{ t.label }}",
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "class": "krev-summary-pill-count"
+                                            },
+                                            "c": [
+                                              "×{{ t.count }}"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "sc-if",
+                                "a": {
+                                  "value": "{{ sel.hasReviewRows }}"
+                                },
+                                "c": [
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "krev-list"
+                                    },
+                                    "c": [
+                                      {
+                                        "t": "sc-for",
+                                        "a": {
+                                          "list": "{{ sel.reviewList }}",
+                                          "as": "r",
+                                          "hint-placeholder-count": "3"
+                                        },
+                                        "c": [
+                                          {
+                                            "t": "article",
+                                            "a": {
+                                              "class": "krev-card"
+                                            },
+                                            "c": [
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kf-corner kf-tl",
+                                                  "aria-hidden": "true"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kf-corner kf-tr",
+                                                  "aria-hidden": "true"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kf-corner kf-bl",
+                                                  "aria-hidden": "true"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "span",
+                                                "a": {
+                                                  "class": "kf-corner kf-br",
+                                                  "aria-hidden": "true"
+                                                },
+                                                "c": []
+                                              },
+                                              {
+                                                "t": "div",
+                                                "a": {
+                                                  "class": "krev-card-head"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "krev-stars-badge",
+                                                      "aria-hidden": "true"
+                                                    },
+                                                    "c": [
+                                                      "{{ r.stars }}"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "t": "span",
+                                                    "a": {
+                                                      "class": "krev-byline"
+                                                    },
+                                                    "c": [
+                                                      "{{ r.byline }}"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "t": "blockquote",
+                                                "a": {
+                                                  "class": "krev-quote"
+                                                },
+                                                "c": [
+                                                  "“{{ r.text }}”"
+                                                ]
+                                              },
+                                              {
+                                                "t": "sc-if",
+                                                "a": {
+                                                  "value": "{{ r.hasTags }}",
+                                                  "hint-placeholder-val": "{{ false }}"
+                                                },
+                                                "c": [
+                                                  {
+                                                    "t": "div",
+                                                    "a": {
+                                                      "class": "krev-card-foot"
+                                                    },
+                                                    "c": [
+                                                      {
+                                                        "t": "div",
+                                                        "a": {
+                                                          "class": "kf-filigree-divider",
+                                                          "aria-hidden": "true"
+                                                        },
+                                                        "c": [
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "class": "kf-line"
+                                                            },
+                                                            "c": []
+                                                          },
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "class": "kf-gem"
+                                                            },
+                                                            "c": [
+                                                              "❦"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "t": "span",
+                                                            "a": {
+                                                              "class": "kf-line"
+                                                            },
+                                                            "c": []
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "t": "div",
+                                                        "a": {
+                                                          "class": "kreview-tags",
+                                                          "aria-label": "Review tags"
+                                                        },
+                                                        "c": [
+                                                          {
+                                                            "t": "sc-for",
+                                                            "a": {
+                                                              "list": "{{ r.tagItems }}",
+                                                              "as": "tg",
+                                                              "hint-placeholder-count": "3"
+                                                            },
+                                                            "c": [
+                                                              {
+                                                                "t": "span",
+                                                                "a": {
+                                                                  "class": "kpill kreview-tag"
+                                                                },
+                                                                "c": [
+                                                                  "{{ tg.label }}"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "t": "sc-if",
+                                "a": {
+                                  "value": "{{ sel.reviewsLoading }}"
+                                },
+                                "c": [
+                                  {
+                                    "t": "div",
+                                    "a": {
+                                      "class": "kprofile-skeleton is-lines",
+                                      "aria-label": "Loading reviews",
+                                      "role": "status"
+                                    },
+                                    "c": [
                                       {
                                         "t": "i",
                                         "a": {},
@@ -4996,7 +6139,7 @@
                               {
                                 "t": "sc-if",
                                 "a": {
-                                  "value": "{{ sel.reelsEmpty }}"
+                                  "value": "{{ sel.reviewsEmpty }}"
                                 },
                                 "c": [
                                   {
@@ -5020,7 +6163,7 @@
                                         "t": "p",
                                         "a": {},
                                         "c": [
-                                          "{{ sel.first }} has not added any reels yet."
+                                          "{{ sel.reviewsEmptyText }}"
                                         ]
                                       }
                                     ]
@@ -5030,7 +6173,7 @@
                               {
                                 "t": "sc-if",
                                 "a": {
-                                  "value": "{{ sel.reelsFailed }}"
+                                  "value": "{{ sel.reviewsFailed }}"
                                 },
                                 "c": [
                                   {
@@ -5054,7 +6197,7 @@
                                         "t": "p",
                                         "a": {},
                                         "c": [
-                                          "The reels could not be loaded."
+                                          "The reviews could not be loaded."
                                         ]
                                       },
                                       {
@@ -5066,1212 +6209,6 @@
                                         },
                                         "c": [
                                           "Try again"
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "sc-if",
-                        "a": {
-                          "value": "{{ tabAvailOn }}"
-                        },
-                        "c": [
-                          {
-                            "t": "div",
-                            "a": {
-                              "role": "tabpanel",
-                              "id": "kprofile-panel-avail",
-                              "aria-labelledby": "kprofile-tab-avail",
-                              "class": "kprofile-tabpanel"
-                            },
-                            "c": [
-                              {
-                                "t": "div",
-                                "a": {
-                                  "class": "kdiary",
-                                  "style": "display: flex; flex-direction: column; gap: 14px"
-                                },
-                                "c": [
-                                  {
-                                    "t": "span",
-                                    "a": {
-                                      "class": "kdiary-hint",
-                                      "style": "font-style: italic; color: #6B5246"
-                                    },
-                                    "c": [
-                                      "Choose a date. A filled dot means open hours; a hollow one, a full diary."
-                                    ]
-                                  },
-                                  {
-                                    "t": "div",
-                                    "a": {
-                                      "class": "kdiary-dates-row"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kdiary-dates",
-                                          "style": "display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "sc-for",
-                                            "a": {
-                                              "list": "{{ dateL }}",
-                                              "as": "d",
-                                              "hint-placeholder-count": "14"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "button",
-                                                "a": {
-                                                  "class": "kdiary-date",
-                                                  "sc-camel-on-click": "{{ d.pick }}",
-                                                  "disabled": "{{ d.disabled }}",
-                                                  "aria-label": "{{ d.aria }}",
-                                                  "aria-pressed": "{{ d.on }}",
-                                                  "style": "{{ d.style }}"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em"
-                                                    },
-                                                    "c": [
-                                                      "{{ d.dow }}"
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "style": "font-family: Newsreader, serif; font-size: 32px; line-height: 1"
-                                                    },
-                                                    "c": [
-                                                      "{{ d.num }}"
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "sc-if",
-                                                    "a": {
-                                                      "value": "{{ d.isFree }}",
-                                                      "hint-placeholder-val": "{{ true }}"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "style": "{{ d.dotStyle }}"
-                                                        },
-                                                        "c": []
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "sc-if",
-                                                    "a": {
-                                                      "value": "{{ d.hasStatusTag }}",
-                                                      "hint-placeholder-val": "{{ false }}"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "style": "{{ d.tagStyle }}"
-                                                        },
-                                                        "c": [
-                                                          "{{ d.statusTag }}"
-                                                        ]
-                                                      }
-                                                    ]
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kdiary-cal"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "button",
-                                            "a": {
-                                              "type": "button",
-                                              "class": "kdiary-cal-btn",
-                                              "sc-camel-on-click": "{{ toggleCal }}",
-                                              "aria-expanded": "{{ calOpen }}",
-                                              "aria-haspopup": "dialog"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "svg",
-                                                "a": {
-                                                  "width": "16",
-                                                  "height": "16",
-                                                  "viewBox": "0 0 24 24",
-                                                  "fill": "none",
-                                                  "stroke": "currentColor",
-                                                  "stroke-width": "2",
-                                                  "stroke-linecap": "round",
-                                                  "stroke-linejoin": "round",
-                                                  "aria-hidden": "true"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "rect",
-                                                    "a": {
-                                                      "x": "3",
-                                                      "y": "4",
-                                                      "width": "18",
-                                                      "height": "18",
-                                                      "rx": "2"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "16",
-                                                      "y1": "2",
-                                                      "x2": "16",
-                                                      "y2": "6"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "8",
-                                                      "y1": "2",
-                                                      "x2": "8",
-                                                      "y2": "6"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "3",
-                                                      "y1": "10",
-                                                      "x2": "21",
-                                                      "y2": "10"
-                                                    },
-                                                    "c": []
-                                                  }
-                                                ]
-                                              },
-                                              {
-                                                "t": "span",
-                                                "c": [
-                                                  "{{ calBtnLabel }}"
-                                                ],
-                                                "a": {}
-                                              },
-                                              {
-                                                "t": "svg",
-                                                "a": {
-                                                  "class": "kdiary-cal-chevron",
-                                                  "width": "14",
-                                                  "height": "14",
-                                                  "viewBox": "0 0 24 24",
-                                                  "fill": "none",
-                                                  "stroke": "currentColor",
-                                                  "stroke-width": "2.2",
-                                                  "stroke-linecap": "round",
-                                                  "stroke-linejoin": "round",
-                                                  "aria-hidden": "true"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "polyline",
-                                                    "a": {
-                                                      "points": "6 9 12 15 18 9"
-                                                    },
-                                                    "c": []
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "t": "sc-if",
-                                            "a": {
-                                              "value": "{{ calOpen }}",
-                                              "hint-placeholder-val": "{{ false }}"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "div",
-                                                "a": {
-                                                  "class": "kdiary-cal-panel",
-                                                  "role": "dialog",
-                                                  "aria-label": "Choose a booking date"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "kdiary-cal-head"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "button",
-                                                        "a": {
-                                                          "type": "button",
-                                                          "class": "kdiary-cal-nav",
-                                                          "sc-camel-on-click": "{{ calPrev }}",
-                                                          "disabled": "{{ calPrevDisabled }}",
-                                                          "aria-label": "Previous month"
-                                                        },
-                                                        "c": [
-                                                          "‹"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "strong",
-                                                        "c": [
-                                                          "{{ calTitle }}"
-                                                        ],
-                                                        "a": {}
-                                                      },
-                                                      {
-                                                        "t": "button",
-                                                        "a": {
-                                                          "type": "button",
-                                                          "class": "kdiary-cal-nav",
-                                                          "sc-camel-on-click": "{{ calNext }}",
-                                                          "disabled": "{{ calNextDisabled }}",
-                                                          "aria-label": "Next month"
-                                                        },
-                                                        "c": [
-                                                          "›"
-                                                        ]
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "kdiary-cal-dows"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Mo"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Tu"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "We"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Th"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Fr"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Sa"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {},
-                                                        "c": [
-                                                          "Su"
-                                                        ]
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "kdiary-cal-grid"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "sc-for",
-                                                        "a": {
-                                                          "list": "{{ calCells }}",
-                                                          "as": "c",
-                                                          "hint-placeholder-count": "35"
-                                                        },
-                                                        "c": [
-                                                          {
-                                                            "t": "button",
-                                                            "a": {
-                                                              "type": "button",
-                                                              "class": "{{ c.cls }}",
-                                                              "sc-camel-on-click": "{{ c.pick }}",
-                                                              "disabled": "{{ c.disabled }}",
-                                                              "aria-label": "{{ c.aria }}",
-                                                              "aria-pressed": "{{ c.selected }}"
-                                                            },
-                                                            "c": [
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "class": "kdiary-cal-num"
-                                                                },
-                                                                "c": [
-                                                                  "{{ c.label }}"
-                                                                ]
-                                                              },
-                                                              {
-                                                                "t": "i",
-                                                                "a": {
-                                                                  "class": "kdiary-cal-mark",
-                                                                  "aria-hidden": "true"
-                                                                },
-                                                                "c": []
-                                                              }
-                                                            ]
-                                                          }
-                                                        ]
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "kdiary-cal-legend"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "class": "is-open"
-                                                        },
-                                                        "c": [
-                                                          "● Open (Bookable)"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "class": "is-closed"
-                                                        },
-                                                        "c": [
-                                                          "○ Closed (Unavailable)"
-                                                        ]
-                                                      }
-                                                    ]
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ hasBookedNotice }}",
-                                      "hint-placeholder-val": "{{ false }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kbooked-notice"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "kbooked-head"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "kbooked-title"
-                                                },
-                                                "c": [
-                                                  "❦ ALREADY BOOKED"
-                                                ]
-                                              },
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "kbooked-count"
-                                                },
-                                                "c": [
-                                                  "{{ bookedDatesCount }}"
-                                                ]
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "kbooked-chips"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "sc-for",
-                                                "a": {
-                                                  "list": "{{ bookedDateItems }}",
-                                                  "as": "bd",
-                                                  "hint-placeholder-count": "3"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kbooked-chip"
-                                                    },
-                                                    "c": [
-                                                      "{{ bd.label }}"
-                                                    ]
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "strong",
-                                    "a": {
-                                      "class": "kdiary-title",
-                                      "style": "font-family: Newsreader, serif; font-weight: 400; font-size: clamp(22px, 5vw, 30px); line-height: 1.2"
-                                    },
-                                    "c": [
-                                      "{{ bDayLong }}"
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ bDayOff }}",
-                                      "hint-placeholder-val": "{{ false }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kbook-diary-notice",
-                                          "style": "margin: 4px 0 8px"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "kbook-diary-notice-icon"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "svg",
-                                                "a": {
-                                                  "width": "18",
-                                                  "height": "18",
-                                                  "viewBox": "0 0 24 24",
-                                                  "fill": "none",
-                                                  "stroke": "currentColor",
-                                                  "stroke-width": "2",
-                                                  "stroke-linecap": "round",
-                                                  "stroke-linejoin": "round"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "rect",
-                                                    "a": {
-                                                      "x": "3",
-                                                      "y": "4",
-                                                      "width": "18",
-                                                      "height": "18",
-                                                      "rx": "2",
-                                                      "ry": "2"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "16",
-                                                      "y1": "2",
-                                                      "x2": "16",
-                                                      "y2": "6"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "8",
-                                                      "y1": "2",
-                                                      "x2": "8",
-                                                      "y2": "6"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "line",
-                                                    "a": {
-                                                      "x1": "3",
-                                                      "y1": "10",
-                                                      "x2": "21",
-                                                      "y2": "10"
-                                                    },
-                                                    "c": []
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "kbook-diary-notice-body"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "kbook-diary-notice-tag"
-                                                },
-                                                "c": [
-                                                  "DIARY FULL · {{ bDayLong }}"
-                                                ]
-                                              },
-                                              {
-                                                "t": "p",
-                                                "a": {
-                                                  "class": "kbook-diary-notice-msg"
-                                                },
-                                                "c": [
-                                                  "The artist’s diary is fully booked on this date. Kindly choose another day."
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "div",
-                                    "a": {
-                                      "class": "kdiary-slots",
-                                      "style": "display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "sc-for",
-                                        "a": {
-                                          "list": "{{ slotL }}",
-                                          "as": "s",
-                                          "hint-placeholder-count": "4"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "button",
-                                            "a": {
-                                              "class": "kdiary-slot",
-                                              "sc-camel-on-click": "{{ s.pick }}",
-                                              "aria-label": "{{ s.aria }}",
-                                              "aria-pressed": "{{ s.on }}",
-                                              "style": "{{ s.style }}"
-                                            },
-                                            "c": [
-                                              "{{ s.label }} ",
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "kdiary-slot-status",
-                                                  "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-left: 6px"
-                                                },
-                                                "c": [
-                                                  "{{ s.status }}"
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "sc-if",
-                        "a": {
-                          "value": "{{ tabReviewsOn }}"
-                        },
-                        "c": [
-                          {
-                            "t": "div",
-                            "a": {
-                              "role": "tabpanel",
-                              "id": "kprofile-panel-reviews",
-                              "aria-labelledby": "kprofile-tab-reviews",
-                              "class": "kprofile-tabpanel"
-                            },
-                            "c": [
-                              {
-                                "t": "div",
-                                "a": {
-                                  "class": "krev-wrap"
-                                },
-                                "c": [
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ sel.hasRating }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "krev-summary"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kf-corner kf-tl",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": []
-                                          },
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kf-corner kf-tr",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": []
-                                          },
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kf-corner kf-bl",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": []
-                                          },
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kf-corner kf-br",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": []
-                                          },
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "krev-kicker"
-                                            },
-                                            "c": [
-                                              "❦ PATRON COMMENDATIONS · HOUSE OF KALZO ❦"
-                                            ]
-                                          },
-                                          {
-                                            "t": "div",
-                                            "a": {
-                                              "class": "krev-summary-grid"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "div",
-                                                "a": {
-                                                  "class": "krev-score-box"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "strong",
-                                                    "a": {
-                                                      "class": "krev-score-num"
-                                                    },
-                                                    "c": [
-                                                      "{{ sel.rating }}"
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kstars-row",
-                                                      "aria-label": "{{ sel.rating }} out of 5 stars",
-                                                      "style": "font-size: 26px"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "sc-for",
-                                                        "a": {
-                                                          "list": "{{ sel.starItems }}",
-                                                          "as": "st",
-                                                          "hint-placeholder-count": "5"
-                                                        },
-                                                        "c": [
-                                                          {
-                                                            "t": "span",
-                                                            "a": {
-                                                              "class": "kstar",
-                                                              "aria-hidden": "true",
-                                                              "style": "{{ st.style }}"
-                                                            },
-                                                            "c": [
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "class": "kstar-empty"
-                                                                },
-                                                                "c": [
-                                                                  "★"
-                                                                ]
-                                                              }
-                                                            ]
-                                                          }
-                                                        ]
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "krev-patron-count"
-                                                    },
-                                                    "c": [
-                                                      "{{ sel.reviews }} VERIFIED PATRONS"
-                                                    ]
-                                                  }
-                                                ]
-                                              },
-                                              {
-                                                "t": "sc-if",
-                                                "a": {
-                                                  "value": "{{ sel.hasDist }}"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "krev-dist-box"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "sc-for",
-                                                        "a": {
-                                                          "list": "{{ sel.dist }}",
-                                                          "as": "r",
-                                                          "hint-placeholder-count": "5"
-                                                        },
-                                                        "c": [
-                                                          {
-                                                            "t": "div",
-                                                            "a": {
-                                                              "class": "krev-dist-row"
-                                                            },
-                                                            "c": [
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "style": "width: 28px; color: #2A1D18; font-weight: 600"
-                                                                },
-                                                                "c": [
-                                                                  "{{ r.n }}★"
-                                                                ]
-                                                              },
-                                                              {
-                                                                "t": "div",
-                                                                "a": {
-                                                                  "class": "krev-dist-track"
-                                                                },
-                                                                "c": [
-                                                                  {
-                                                                    "t": "div",
-                                                                    "a": {
-                                                                      "style": "{{ r.bar }}"
-                                                                    },
-                                                                    "c": []
-                                                                  }
-                                                                ]
-                                                              },
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "style": "width: 34px; text-align: right; color: #6B5246"
-                                                                },
-                                                                "c": [
-                                                                  "{{ r.countParen }}"
-                                                                ]
-                                                              }
-                                                            ]
-                                                          }
-                                                        ]
-                                                      }
-                                                    ]
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "div",
-                                    "a": {
-                                      "class": "krev-tags-summary"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "sc-for",
-                                        "a": {
-                                          "list": "{{ sel.tagCounts }}",
-                                          "as": "t",
-                                          "hint-placeholder-count": "6"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "krev-summary-pill"
-                                            },
-                                            "c": [
-                                              "{{ t.label }}",
-                                              {
-                                                "t": "span",
-                                                "a": {
-                                                  "class": "krev-summary-pill-count"
-                                                },
-                                                "c": [
-                                                  "×{{ t.count }}"
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ sel.hasReviewRows }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "krev-list"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "sc-for",
-                                            "a": {
-                                              "list": "{{ sel.reviewList }}",
-                                              "as": "r",
-                                              "hint-placeholder-count": "3"
-                                            },
-                                            "c": [
-                                              {
-                                                "t": "article",
-                                                "a": {
-                                                  "class": "krev-card"
-                                                },
-                                                "c": [
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kf-corner kf-tl",
-                                                      "aria-hidden": "true"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kf-corner kf-tr",
-                                                      "aria-hidden": "true"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kf-corner kf-bl",
-                                                      "aria-hidden": "true"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "span",
-                                                    "a": {
-                                                      "class": "kf-corner kf-br",
-                                                      "aria-hidden": "true"
-                                                    },
-                                                    "c": []
-                                                  },
-                                                  {
-                                                    "t": "div",
-                                                    "a": {
-                                                      "class": "krev-card-head"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "class": "krev-stars-badge",
-                                                          "aria-hidden": "true"
-                                                        },
-                                                        "c": [
-                                                          "{{ r.stars }}"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "t": "span",
-                                                        "a": {
-                                                          "class": "krev-byline"
-                                                        },
-                                                        "c": [
-                                                          "{{ r.byline }}"
-                                                        ]
-                                                      }
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "blockquote",
-                                                    "a": {
-                                                      "class": "krev-quote"
-                                                    },
-                                                    "c": [
-                                                      "“{{ r.text }}”"
-                                                    ]
-                                                  },
-                                                  {
-                                                    "t": "sc-if",
-                                                    "a": {
-                                                      "value": "{{ r.hasTags }}",
-                                                      "hint-placeholder-val": "{{ false }}"
-                                                    },
-                                                    "c": [
-                                                      {
-                                                        "t": "div",
-                                                        "a": {
-                                                          "class": "krev-card-foot"
-                                                        },
-                                                        "c": [
-                                                          {
-                                                            "t": "div",
-                                                            "a": {
-                                                              "class": "kf-filigree-divider",
-                                                              "aria-hidden": "true"
-                                                            },
-                                                            "c": [
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "class": "kf-line"
-                                                                },
-                                                                "c": []
-                                                              },
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "class": "kf-gem"
-                                                                },
-                                                                "c": [
-                                                                  "❦"
-                                                                ]
-                                                              },
-                                                              {
-                                                                "t": "span",
-                                                                "a": {
-                                                                  "class": "kf-line"
-                                                                },
-                                                                "c": []
-                                                              }
-                                                            ]
-                                                          },
-                                                          {
-                                                            "t": "div",
-                                                            "a": {
-                                                              "class": "kreview-tags",
-                                                              "aria-label": "Review tags"
-                                                            },
-                                                            "c": [
-                                                              {
-                                                                "t": "sc-for",
-                                                                "a": {
-                                                                  "list": "{{ r.tagItems }}",
-                                                                  "as": "tg",
-                                                                  "hint-placeholder-count": "3"
-                                                                },
-                                                                "c": [
-                                                                  {
-                                                                    "t": "span",
-                                                                    "a": {
-                                                                      "class": "kpill kreview-tag"
-                                                                    },
-                                                                    "c": [
-                                                                      "{{ tg.label }}"
-                                                                    ]
-                                                                  }
-                                                                ]
-                                                              }
-                                                            ]
-                                                          }
-                                                        ]
-                                                      }
-                                                    ]
-                                                  }
-                                                ]
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ sel.reviewsLoading }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kprofile-skeleton is-lines",
-                                          "aria-label": "Loading reviews",
-                                          "role": "status"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "i",
-                                            "a": {},
-                                            "c": []
-                                          },
-                                          {
-                                            "t": "i",
-                                            "a": {},
-                                            "c": []
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ sel.reviewsEmpty }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kprofile-state",
-                                          "role": "status"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kprofile-state-gem",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": [
-                                              "❦"
-                                            ]
-                                          },
-                                          {
-                                            "t": "p",
-                                            "a": {},
-                                            "c": [
-                                              "{{ sel.reviewsEmptyText }}"
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "t": "sc-if",
-                                    "a": {
-                                      "value": "{{ sel.reviewsFailed }}"
-                                    },
-                                    "c": [
-                                      {
-                                        "t": "div",
-                                        "a": {
-                                          "class": "kprofile-state",
-                                          "role": "status"
-                                        },
-                                        "c": [
-                                          {
-                                            "t": "span",
-                                            "a": {
-                                              "class": "kprofile-state-gem",
-                                              "aria-hidden": "true"
-                                            },
-                                            "c": [
-                                              "❦"
-                                            ]
-                                          },
-                                          {
-                                            "t": "p",
-                                            "a": {},
-                                            "c": [
-                                              "The reviews could not be loaded."
-                                            ]
-                                          },
-                                          {
-                                            "t": "button",
-                                            "a": {
-                                              "type": "button",
-                                              "class": "kprofile-textbtn",
-                                              "sc-camel-on-click": "{{ retryDetail }}"
-                                            },
-                                            "c": [
-                                              "Try again"
-                                            ]
-                                          }
                                         ]
                                       }
                                     ]
