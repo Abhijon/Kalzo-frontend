@@ -1861,78 +1861,105 @@
                             },
                             "c": [
                               {
-                                "t": "label",
+                                "t": "div",
                                 "a": {
-                                  "style": "display: flex; flex-direction: column; gap: 6px"
+                                  "class": "kprice",
+                                  "role": "group",
+                                  "aria-labelledby": "kprice-title"
                                 },
                                 "c": [
                                   {
                                     "t": "span",
                                     "a": {
-                                      "style": "font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #6B5246; text-transform: uppercase"
+                                      "style": "font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #6B5246; text-transform: uppercase",
+                                      "id": "kprice-title"
                                     },
                                     "c": [
-                                      "6. MAX RATE / HR"
+                                      "6. PRICE RANGE"
                                     ]
                                   },
                                   {
                                     "t": "div",
                                     "a": {
-                                      "style": "display: flex; flex-direction: column; gap: 2px"
+                                      "class": "kprice-fields"
                                     },
                                     "c": [
                                       {
-                                        "t": "span",
+                                        "t": "label",
                                         "a": {
-                                          "style": "font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #8A6D3B; text-transform: uppercase"
+                                          "class": "kprice-box"
                                         },
                                         "c": [
-                                          "{{ ratePrefix }}"
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "aria-hidden": "true"
+                                            },
+                                            "c": [
+                                              "₹"
+                                            ]
+                                          },
+                                          {
+                                            "t": "input",
+                                            "a": {
+                                              "type": "text",
+                                              "inputmode": "numeric",
+                                              "autocomplete": "off",
+                                              "placeholder": "Min",
+                                              "aria-label": "Minimum price in rupees",
+                                              "value": "{{ minPriceV }}",
+                                              "sc-camel-on-change": "{{ setMinPrice }}"
+                                            },
+                                            "c": []
+                                          }
                                         ]
                                       },
                                       {
-                                        "t": "span",
+                                        "t": "label",
                                         "a": {
-                                          "class": "krate-amount",
-                                          "style": "font-family: Newsreader, serif; font-size: 17px; color: #2A1D18; font-weight: 500; font-style: italic; line-height: 1.15; padding: 1px 0"
+                                          "class": "kprice-box"
                                         },
                                         "c": [
-                                          "{{ rateAmount }}"
+                                          {
+                                            "t": "span",
+                                            "a": {
+                                              "aria-hidden": "true"
+                                            },
+                                            "c": [
+                                              "₹"
+                                            ]
+                                          },
+                                          {
+                                            "t": "input",
+                                            "a": {
+                                              "type": "text",
+                                              "inputmode": "numeric",
+                                              "autocomplete": "off",
+                                              "placeholder": "Max",
+                                              "aria-label": "Maximum price in rupees",
+                                              "value": "{{ maxPriceV }}",
+                                              "sc-camel-on-change": "{{ setMaxPrice }}"
+                                            },
+                                            "c": []
+                                          }
                                         ]
                                       }
                                     ]
                                   },
                                   {
-                                    "t": "input",
+                                    "t": "sc-if",
                                     "a": {
-                                      "type": "range",
-                                      "min": "500",
-                                      "max": "20000",
-                                      "step": "500",
-                                      "value": "{{ maxRateV }}",
-                                      "sc-camel-on-change": "{{ setMaxRate }}",
-                                      "style": "width: 100%; accent-color: #7A4A2E; cursor: pointer; margin: 6px 0 0"
-                                    },
-                                    "c": []
-                                  },
-                                  {
-                                    "t": "div",
-                                    "a": {
-                                      "class": "krate-scale"
+                                      "value": "{{ priceReversed }}"
                                     },
                                     "c": [
                                       {
                                         "t": "span",
-                                        "a": {},
+                                        "a": {
+                                          "class": "kprice-note",
+                                          "role": "status"
+                                        },
                                         "c": [
-                                          "₹500"
-                                        ]
-                                      },
-                                      {
-                                        "t": "span",
-                                        "a": {},
-                                        "c": [
-                                          "₹20k+"
+                                          "Max should be more than min"
                                         ]
                                       }
                                     ]
