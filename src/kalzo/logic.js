@@ -18,6 +18,7 @@ const ART = Object.keys(artGlob)
 import musicianPhoto from "@/assets/musician-performer.jpg";
 import sampleReel from "@/assets/artist-sample-reel.mp4.asset.json";
 import { nextSaved, savedCounts } from "./extras/saved";
+import { cleanPrice, inPriceRange, isRangeReversed } from "./extras/priceRange";
 import indiaMap from "./india-map.json";
 import { getStoredUser, getAuthToken, api, unwrapData } from "@/lib/api";
 import { openArtistCannotBookModal, openArtistCannotFavoriteModal, openGuestBookingModal, openGuestFavoriteModal } from "./extras/JoinArtistModal";
@@ -97,7 +98,8 @@ export class KalzoLogic extends DCLogic {
       flowOpen: false,
       roomOpen: false,
       tier: "all",
-      maxRate: 20000,
+      minPrice: "",
+      maxPrice: "",
       payBusy: false,
       payErr: "",
       payRetry: false,
@@ -1893,7 +1895,7 @@ export class KalzoLogic extends DCLogic {
       .filter(function (a) {
         if (s.onlySaved) return true;
         if (arts.length && arts.indexOf(a.cat) < 0) return false;
-        if (s.maxRate < 20000 && (a.unit !== "hour" || a.rate > s.maxRate)) return false;
+        if (!inPriceRange(cardPrice(a).rate || a.rate, s.minPrice, s.maxPrice)) return false;
         // Ratings not live yet — keep minStar unused.
         // if (a.rating < s.minStar) return false;
         if (s.hrs && a.unit === "hour" && maxHrs(a) < s.hrs) return false;
@@ -1964,6 +1966,10 @@ export class KalzoLogic extends DCLogic {
         travel: state === a.state ? 1500 + ((k >>> 3) % 6) * 500 : 6000 + ((k >>> 3) % 10) * 1000,
         note: "travel",
       };
+    }
+    /** Price shown on the listing card for the chosen place; the price filter uses it too. */
+    function cardPrice(a) {
+      return loc && loc.type === "city" ? priceIn(a, loc.city, loc.state) : priceIn(a, null);
     }
     var PERFORMS = {
       "Folk singers": "weddings, sangeets and festival nights",
@@ -2076,7 +2082,7 @@ export class KalzoLogic extends DCLogic {
         listWord = s.saved[a.id] || (a.isFavorited || a.is_favorited ? "look" : "");
       var vv = currentOf(a),
         mm = loc ? matchOf(a) : vv ? "current" : "base";
-      var pc = loc && loc.type === "city" ? priceIn(a, loc.city, loc.state) : priceIn(a, null);
+      var pc = cardPrice(a);
       var plc = (
         loc ? (loc.type === "state" ? loc.state : loc.city) : vv ? vv.city || a.city : a.city
       ).toUpperCase();
@@ -3939,12 +3945,14 @@ export class KalzoLogic extends DCLogic {
           },
         };
       }),
-      maxRateV: s.maxRate,
-      rateLabel: s.maxRate >= 20000 ? "ANY RATE" : "UP TO " + rupees(s.maxRate),
-      ratePrefix: s.maxRate >= 20000 ? "" : "UP TO",
-      rateAmount: s.maxRate >= 20000 ? "ANY RATE" : rupees(s.maxRate),
-      setMaxRate: function (ev) {
-        self.setState({ maxRate: +ev.target.value, limit: 24 });
+      minPriceV: s.minPrice,
+      maxPriceV: s.maxPrice,
+      priceReversed: isRangeReversed(s.minPrice, s.maxPrice),
+      setMinPrice: function (ev) {
+        self.setState({ minPrice: cleanPrice(ev.target.value), limit: 24 });
+      },
+      setMaxPrice: function (ev) {
+        self.setState({ maxPrice: cleanPrice(ev.target.value), limit: 24 });
       },
       sortOpts: sortOpts,
       sortV: s.sort,
@@ -4179,7 +4187,8 @@ export class KalzoLogic extends DCLogic {
           minStar: 0,
           hrs: 0,
           tier: "all",
-          maxRate: 20000,
+          minPrice: "",
+          maxPrice: "",
           sort: "renown",
           q: "",
           onlyFree: true,
